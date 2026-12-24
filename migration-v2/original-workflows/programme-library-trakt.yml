@@ -1,0 +1,260 @@
+name: Programme Library - TRAKT
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-trakt
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Collect catalogue
+        env:
+          PROVIDER: trakt
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > /tmp/collect.py <<'PYTHON'
+          import html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error
+          P=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+19000
+          workers,rate={'tmdb':(20,10),'tvdb':(10,2),'trakt':(10,1),'tvmaze':(10,2),'apple':(5,.25)}[P]
+          lock=threading.Lock(); next_call=0; token=None; authlock=threading.Lock(); stop=threading.Event()
+          def norm(s): return ''.join(c for c in unicodedata.normalize('NFKC',str(s or '')).casefold() if c.isalnum())
+          def slug(s): return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKC',s).casefold()).strip('-')[:100] or 'unknown'
+          def save(p,x):
+           p.parent.mkdir(parents=True,exist_ok=True); t=p.with_suffix('.tmp'); t.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n'); t.replace(p)
+          def synopsis_body(text):
+           text=html.unescape(str(text or ''))
+           text=re.sub(r'<[^>]+>',' ',text)
+           return ' '.join(text.split())
+          def complete(text):
+           return bool(re.search(r'[.!?…][\"”’\')\]]*$',text)) and not bool(re.search(r'\bread more\b|\bcontinue reading\b|\[truncated\]',text,re.I))
+          def clean_candidate(desc,source,typ,ep=None,title=None):
+           text=synopsis_body(desc)
+           if not text:return None
+           text=re.sub(r'\s*\((?:\d{2}/\d{2}/\d{4}|\d{4})\)\s*$','',text).strip()
+           text=re.sub(r'^(?:(.*?)\s*[-–]\s*)?S\d+\s*E\d+(?:\.\s*|\s+|$)','',text,flags=re.I)
+           for prefix in (ep,title):
+            if prefix and text.casefold().startswith(str(prefix).casefold()+' - '):text=text[len(prefix)+3:].strip()
+           # A 200-character TVGuide grid description is accepted only with a complete ending.
+           # Longer complete descriptions are allowed; historical guide files may be enriched.
+           if not complete(text):return None
+           if typ in ('movie','episode'):
+            # Conservative actor-credit cleanup: parenthesized personal names after a character name.
+            text=re.sub(r'(?<=\w)\s*\((?:[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\s+){1,3}[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\)', '',text)
+            text=re.sub(r'\s*\((?:played by|portrayed by|voiced by)\s+[^)]+\)','',text,flags=re.I)
+           text=re.split(r'\s+(?:Cast|Starring|Directed by|Director|Produced by|Producer|Featuring)\s*:\s*',text,maxsplit=1,flags=re.I)[0]
+           text=re.sub(r'\s+(?:Starring|Directed by|Produced by)\s+[A-Z][^.!?]*[.!?]$','',text)
+           text=' '.join(text.split()).strip()
+           return text if complete(text) else None
+          SOURCE={'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze','apple':'Apple'}[P]
+          changed=set(); write_lock=threading.RLock(); stats_lock=threading.Lock(); stats={}
+          def bump(k,n=1):
+           with stats_lock:stats[k]=stats.get(k,0)+n
+          def emit(base,typ,row,season=None,episode=None):
+           if not isinstance(row,dict):return
+           name=row.get('name') or row.get('title') or row.get('trackName') or row.get('collectionName')
+           date=row.get('air_date') or row.get('airdate') or row.get('first_aired') or row.get('aired') or row.get('releaseDate')
+           v={'type':typ,'name':name,'season':season,'episode':episode,'originalAirDate':date,'providerIds':row.get('ids') or {P:row.get('id') or row.get('trackId') or row.get('collectionId')},'duration':row.get('runtime') or row.get('duration'),'sourcePath':SOURCE}
+           if typ=='episode':v['entertainmentProduct']={'type':'episode','name':name,'id':row.get('id') or row.get('trackId')}
+           path=base/SOURCE/'metadata.json'
+           with write_lock:
+            obj=json.loads(path.read_text()) if path.exists() else {'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}}
+            item=obj['data']['item']; variants=item.setdefault('metadataVariants',[])
+            if v not in variants:variants.append(v)
+            for field in ('overview','description','summary','plot','longDescription','shortDescription'):
+             text=clean_candidate(row.get(field),SOURCE,typ,name)
+             if not text:continue
+             entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)
+             if entry is None:
+              entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')
+             if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
+            save(path,obj);changed.add(path);bump('records_written')
+          def emit_episode(folder,n,row):
+           e=row.get('episode_number',row.get('number',row.get('episodeNumber',row.get('trackNumber'))))
+           if not isinstance(e,int):return
+           emit(folder/f'Season-{int(n):02d}'/f'Episode-{e:02d}','episode',row,n,e)
+          def get(url,params=None,headers=None,body=None):
+           global next_call
+           if params: url+='?'+urllib.parse.urlencode(params)
+           for attempt in range(5):
+            if stop.is_set() or time.monotonic()>deadline: raise RuntimeError('deferred')
+            with lock:
+             wait=max(0,next_call-time.monotonic()); next_call=max(next_call,time.monotonic())+1/rate
+            if wait>5: bump('rate_waits')
+            if stop.wait(wait):raise RuntimeError('deferred')
+            bump('requests')
+            try:
+             req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'User-Agent':'ProgrammeLibrary/1.0','Content-Type':'application/json',**(headers or {})})
+             with urllib.request.urlopen(req,timeout=30) as r:
+              result=json.load(r);bump('responses');return result
+            except urllib.error.HTTPError as e:
+             bump('http_'+str(e.code))
+             if e.code==404: return None
+             if e.code in (401,403): stop.set(); raise RuntimeError('provider access denied')
+             if e.code==429:
+              try: delay=max(1,float(e.headers.get('Retry-After',60)))
+              except ValueError: delay=60
+              with lock: next_call=max(next_call,time.monotonic()+delay)
+              print(f"{P}: rate limited; cooldown {delay:.0f}s",flush=True)
+             elif e.code<500: raise RuntimeError('HTTP '+str(e.code))
+            except (OSError,ValueError): bump('network_errors')
+            time.sleep(min(30,2**attempt))
+           raise RuntimeError('request failed after retries')
+          def api(path,params=None):
+           global token
+           params=params or {}
+           if P=='tmdb': return get('https://api.themoviedb.org/3'+path,{'api_key':os.environ['TMDB_API_KEY'],**params})
+           if P=='tvmaze': return get('https://api.tvmaze.com'+path,params)
+           if P=='trakt': return get('https://api.trakt.tv'+path,params,{'trakt-api-version':'2','trakt-api-key':os.environ['TRAKT_CLIENT_ID']})
+           if P=='apple': return get('https://itunes.apple.com'+path,params)
+           with authlock:
+            if not token: token=get('https://api4.thetvdb.com/v4/login',body={'apikey':os.environ['TVDB_API_KEY']})['data']['token']
+           return get('https://api4.thetvdb.com/v4'+path,params,{'Authorization':'Bearer '+token})
+          def search(r,movie):
+           title=r['name']; kind='movie' if movie else 'tv'; year=str(r.get('year') or '')
+           if P=='tmdb': rows=(api('/search/'+kind,{'query':title}) or {}).get('results',[]); candidates=[(x['id'],x.get('title') or x.get('name'),(x.get('release_date') or x.get('first_air_date') or '')[:4]) for x in rows]
+           elif P=='tvmaze':
+            if movie:return []
+            candidates=[(x['show']['id'],x['show']['name'],(x['show'].get('premiered') or '')[:4]) for x in api('/search/shows',{'q':title}) or []]
+           elif P=='trakt':
+            k='movie' if movie else 'show'; candidates=[(x[k]['ids']['trakt'],x[k]['title'],str(x[k].get('year') or '')) for x in api('/search/'+k,{'query':title}) or [] if k in x]
+           elif P=='tvdb': candidates=[(x.get('tvdb_id'),x.get('name'),str(x.get('year') or '')) for x in (api('/search',{'query':title,'type':'movie' if movie else 'series'}) or {}).get('data',[]) if x.get('tvdb_id')]
+           else:
+            rows=(api('/search',{'term':title,'country':'US','media':'movie' if movie else 'tvShow','entity':'movie' if movie else 'tvSeason','limit':200}) or {}).get('results',[])
+            candidates=[(x.get('trackId') if movie else x.get('collectionId'),x.get('trackName') if movie else re.sub(r',?\s+(?:Season|Series)\s+\d+.*$','',x.get('collectionName',''),flags=re.I),(x.get('releaseDate') or '')[:4]) for x in rows]
+           return list(dict.fromkeys(i for i,n,y in candidates if i and norm(n)==norm(title) and (not year or y==year or (P=='apple' and not movie))))
+          def season(folder,n,rows):
+           for row in rows:emit_episode(folder,n,row)
+           emit(folder/f'Season-{int(n):02d}','season',{'name':f'Season {n}','observedEpisodeCount':len(rows)},n)
+          def collect(r,folder,movie,ids):
+           i=ids[0]; overview=None
+           if P=='tmdb':
+            path=('/movie/' if movie else '/tv/')+str(i); overview=api(path)
+            if overview is None: raise RuntimeError('missing overview')
+            for s in overview.get('seasons',[]):
+             n=s['season_number']; p=folder/f'Season-{n:02d}'/(P+'.json')
+             # Refresh provider records; never skip an entire season merely because a file exists.
+             data=api(path+'/season/'+str(n));
+             if data is None:raise RuntimeError('missing season')
+             season(folder,n,data.get('episodes',[]))
+           elif P=='tvmaze':
+            overview=api('/shows/'+str(i)); rows=api('/shows/'+str(i)+'/episodes',{'specials':1});
+            if rows is None:raise RuntimeError('missing episodes')
+            for n in sorted({x['season'] for x in rows}):season(folder,n,[x for x in rows if x['season']==n])
+           elif P=='trakt':
+            path=('/movies/' if movie else '/shows/')+str(i); overview=api(path,{'extended':'full'})
+            if not movie:
+             seasons=api(path+'/seasons',{'extended':'full'});
+             if seasons is None:raise RuntimeError('missing seasons')
+             for s in seasons:
+              n=s['number']; p=folder/f'Season-{n:02d}'/(P+'.json')
+              # Refresh provider records; never skip an entire season merely because a file exists.
+              rows=api(path+'/seasons/'+str(n),{'extended':'full'});
+              if rows is None:raise RuntimeError('missing season')
+              season(folder,n,rows)
+           elif P=='tvdb':
+            path=('/movies/' if movie else '/series/')+str(i); overview=api(path+'/extended')
+            if not movie:
+             for s in (overview or {}).get('data',{}).get('seasons',[]):
+              n=s.get('number'); sid=s.get('id'); typ=s.get('type') or {}; order=typ.get('name') or str(typ.get('id','unknown'))
+              if n is None or not sid:continue
+              p=folder/f'Season-{n:02d}'/('tvdb-'+slug(order)+'-'+str(sid)+'.json')
+              # Refresh provider records; never skip an entire season merely because a file exists.
+              data=api('/seasons/'+str(sid)+'/extended');
+              if data is None:raise RuntimeError('missing season')
+              season(folder,n,(data.get('data') or {}).get('episodes',[]))
+           else:
+            overview=[]
+            for i in ids:
+             data=api('/lookup',{'id':i,'country':'US',**({} if movie else {'entity':'tvEpisode','limit':200})});
+             if data is None:raise RuntimeError('missing lookup')
+             overview.extend(data.get('results',[]))
+            if not movie:
+             for n in sorted({x.get('collectionId') for x in overview if x.get('kind')=='tv-episode' and x.get('collectionId')}):
+          
+               for x in overview:
+                if x.get('collectionId')!=n or x.get('kind')!='tv-episode':continue
+                m=re.search(r'(?:Season|Series)\s+(\d+)',x.get('collectionName',''),re.I)
+                if m:emit_episode(folder,int(m[1]),x)
+           if overview is None:raise RuntimeError('missing overview')
+          
+           if P=='tvdb':overview=overview.get('data') or {}
+           for row in (overview if isinstance(overview,list) else [overview]):
+            if row.get('kind')=='tv-episode':continue
+            emit(folder if movie else folder/'Overview','movie' if movie else 'series',row)
+          def work(pair):
+           key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'
+           if status.exists():
+            old=json.loads(status.read_text()); age=time.time()-old.get('time',0)
+            if (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7):return 'cached'
+           if stop.is_set() or time.monotonic()>deadline:return 'deferred'
+           try:
+            ids=search(r,movie)
+            if P=='tvmaze' and movie:state='unsupported'
+            elif not ids:state='unmatched'
+            elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'
+            else:bump('matched');collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
+            with write_lock:
+             save(status,{'status':state,'time':time.time(),'providerIds':ids});changed.add(status)
+            return state
+           except Exception as e:
+            print(P,r['name'],str(e),flush=True);return 'deferred'
+          def git(*args):return sp.run(['git',*args],check=True)
+          def checkpoint():
+           # Pause file writes only during git operations, not while waiting for network workers.
+           with write_lock:
+            paths=sorted(changed)
+            if not paths:return
+            print(f'Checkpoint starting: {len(paths)} files',flush=True)
+            for j in range(0,len(paths),500):git('add','--',*[str(p) for p in paths[j:j+500]])
+            if sp.run(['git','diff','--cached','--quiet']).returncode==0:changed.clear();return
+            git('commit','-m',f'Checkpoint {P} programme library [skip ci]')
+            for _ in range(8):
+             if sp.run(['git','push','origin','HEAD:'+os.environ['TARGET_BRANCH']]).returncode==0:
+              changed.clear();print(f'Checkpoint saved: {len(paths)} files',flush=True);return
+             git('pull','--rebase','--autostash','origin',os.environ['TARGET_BRANCH']);time.sleep(2)
+            raise RuntimeError('push failed')
+          manifest=ROOT/'index.json'
+          if not manifest.exists():raise SystemExit('Waiting for partitioned discovery inventory')
+          records={}
+          for part in json.loads(manifest.read_text())['partitions']:records.update(json.loads((ROOT/part).read_text()))
+          print('Inventory:',len(records),flush=True)
+          counts={}; last=time.monotonic(); started=last; last_report=0
+          print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
+          def report(active):
+           finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)
+           with stats_lock:snapshot=dict(stats)
+           elapsed=max(1,time.monotonic()-started)
+           eta=(total-finished)*elapsed/finished if finished else None
+           print(f"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h" if eta is not None else f"[{'-'*20}] 0.00% | 0/{total} | active={active} | ETA pending",flush=True)
+           print(f'Outcomes: {counts} | API/storage: {snapshot}',flush=True)
+          with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+           it=iter(records.items()); pending=set()
+           def fill():
+            while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:
+             pair=next(it,None)
+             if pair is None:break
+             pending.add(pool.submit(work,pair))
+           fill();report(len(pending));last_report=time.monotonic()
+           while pending:
+            done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
+            for f in done:
+             state=f.result();counts[state]=counts.get(state,0)+1
+            if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()
+            if time.monotonic()-last>=300:checkpoint();last=time.monotonic()
+            fill()
+          checkpoint();report(0);print('Receipt:',counts,flush=True)
+          PYTHON
+          python -u /tmp/collect.py

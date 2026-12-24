@@ -1,0 +1,83 @@
+name: Apple Catalogue Diagnostic
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Test 10 movies and 10 television series
+        run: |
+          python3 -u - <<'PYTHON'
+          import json, urllib.request, urllib.parse, urllib.error, time, re, unicodedata
+          from collections import Counter
+          MOVIES = [('Avengers: Endgame',2019),('Apollo 13',1995),('American Beauty',1999),('Annie',1982),('Air Bud',1997),('A Star Is Born',2018),('Alien',1979),('Home Alone',1990),('Elf',2003),('The Matrix',1999)]
+          SHOWS = ['Friends','The X-Files','South Park','Stargate SG-1','Grimm','The Office','Breaking Bad','Lost','Seinfeld','The Simpsons']
+          counts=Counter()
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKC',str(s or '')).casefold() if c.isalnum())
+          def request(path, params):
+              url='https://itunes.apple.com'+path+'?'+urllib.parse.urlencode(params)
+              for attempt in range(3):
+                  time.sleep(4)
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'ProgrammeLibrary/1.0','Accept':'application/json'})
+                      with urllib.request.urlopen(req,timeout=30) as response:
+                          raw=response.read(); data=json.loads(raw)
+                          if not isinstance(data,dict) or not isinstance(data.get('results'),list):
+                              raise ValueError('Unexpected response schema: '+str(data)[:300])
+                          print('HTTP',response.status,'bytes',len(raw),'resultCount',data.get('resultCount'),'actual',len(data['results']),flush=True)
+                          counts['responses']+=1
+                          return data['results']
+                  except urllib.error.HTTPError as e:
+                      print('HTTP ERROR',e.code,e.read(300),flush=True); counts['http_errors']+=1
+                      if e.code==429:
+                          try: delay=float(e.headers.get('Retry-After',60))
+                          except ValueError: delay=60
+                          time.sleep(max(60,delay))
+                      elif e.code<500: break
+                  except (OSError,ValueError) as e:
+                      print('REQUEST ERROR',repr(e),flush=True); counts['request_errors']+=1
+              return None
+          def describe(rows):
+              for x in rows[:5]:
+                  print(json.dumps({k:x.get(k) for k in ('wrapperType','kind','trackId','collectionId','trackName','collectionName','artistName','releaseDate','longDescription','shortDescription','description') if k in x},ensure_ascii=False),flush=True)
+          def synopsis(x):
+              return next((x[k] for k in ('longDescription','description','shortDescription') if isinstance(x.get(k),str) and x[k].strip()),'')
+          def show_name(x):
+              return re.sub(r',?\s+(?:Season|Series)\s+\d+.*$','',x.get('collectionName',''),flags=re.I)
+          for movie,items in ((True,MOVIES),(False,[(s,None) for s in SHOWS])):
+              for title,year in items:
+                  print('\n===', 'MOVIE' if movie else 'TV',title,year or '', '===',flush=True)
+                  params={'term':title,'country':'US','media':'movie' if movie else 'tvShow','entity':'movie' if movie else 'tvSeason','limit':200}
+                  rows=request('/search',params)
+                  if rows is None: counts['failed_titles']+=1; continue
+                  describe(rows)
+                  if not rows: counts['empty_searches']+=1
+                  exact=[x for x in rows if norm(x.get('trackName') if movie else show_name(x))==norm(title)]
+                  strict=[x for x in exact if not movie or str(x.get('releaseDate',''))[:4]==str(year)]
+                  print('Exact title matches:',len(exact),'Strict matches:',len(strict),'Search synopses:',sum(bool(synopsis(x)) for x in strict),flush=True)
+                  if not strict:
+                      counts['unmatched_titles']+=1
+                      if exact: print('YEAR MISMATCH:',[x.get('releaseDate') for x in exact],flush=True)
+                      continue
+                  counts['matched_titles']+=1
+                  if movie:
+                      chosen=strict[0]; ident=chosen.get('trackId')
+                  else:
+                      chosen=strict[0]; ident=chosen.get('collectionId')
+                  if not ident: print('Missing ID',flush=True); continue
+                  lookup=request('/lookup',{'id':ident,'country':'US',**({} if movie else {'entity':'tvEpisode','limit':200})})
+                  if lookup is None: continue
+                  describe(lookup)
+                  episodes=[x for x in lookup if x.get('kind')=='tv-episode']
+                  available=[x for x in lookup if synopsis(x)]
+                  print('Lookup rows:',len(lookup),'Episodes:',len(episodes),'Rows with synopsis:',len(available),flush=True)
+                  counts['lookup_synopses']+=len(available)
+                  counts['episode_synopses']+=sum(bool(synopsis(x)) for x in episodes)
+                  if available or any(synopsis(x) for x in strict): counts['titles_with_synopses']+=1
+          print('FINAL DIAGNOSTIC:',json.dumps(dict(counts),sort_keys=True),flush=True)
+          if not counts['titles_with_synopses']: raise SystemExit('No synopsis-bearing matches: do not restart full collector')
+          PYTHON
