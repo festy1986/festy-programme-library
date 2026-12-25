@@ -1,0 +1,120 @@
+name: Programme Library - APPLE compressed V2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-apple
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Collect Apple catalogue into compressed updates
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -u - <<'PY'
+          import pathlib, re, os, time, threading, json, html, unicodedata, urllib.request, urllib.parse, urllib.error, concurrent.futures as cf
+          from library_storage import LibraryStorage
+          started=time.monotonic(); deadline=started+19000
+          store=LibraryStorage('apple'); root=pathlib.Path('config/programme-library')
+          lock=threading.Lock(); write=threading.RLock(); next_call=0; stop=threading.Event()
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKC',str(s or '')).casefold() if c.isalnum())
+          def api(path,params):
+              global next_call
+              for attempt in range(5):
+                  if stop.is_set() or time.monotonic()>deadline:raise RuntimeError('deferred')
+                  with lock:
+                      wait=max(0,next_call-time.monotonic());next_call=max(next_call,time.monotonic())+4
+                  if stop.wait(wait):raise RuntimeError('deferred')
+                  try:
+                      req=urllib.request.Request('https://itunes.apple.com'+path+'?'+urllib.parse.urlencode(params),headers={'User-Agent':'ProgrammeLibrary/1.0'})
+                      with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)['results']
+                  except urllib.error.HTTPError as e:
+                      if e.code in (401,403):stop.set();raise
+                      if e.code==429:
+                          try:delay=max(1,float(e.headers.get('Retry-After',60)))
+                          except ValueError:delay=60
+                          with lock:next_call=max(next_call,time.monotonic()+delay)
+                      elif e.code<500:raise
+                  except (OSError,ValueError):pass
+                  time.sleep(min(30,2**attempt))
+              raise RuntimeError('request failed')
+          def clean(s):
+              s=' '.join(re.sub(r'<[^>]+>',' ',html.unescape(str(s or ''))).split())
+              s=re.sub(r'\s*\((?:\d{2}/\d{2}/\d{4}|\d{4})\)\s*$','',s).strip()
+              s=re.sub(r'\s*\((?:played by|portrayed by|voiced by)\s+[^)]+\)','',s,flags=re.I)
+              s=re.split(r'\s+(?:Cast|Starring|Directed by|Produced by)\s*:\s*',s,maxsplit=1,flags=re.I)[0].strip()
+              return s if re.search(r'[.!?…]["”’\')\]]*$',s) and not re.search(r'\bread more\b|\bcontinue reading\b|\[truncated\]',s,re.I) else None
+          def emit(folder,typ,row,n=None,e=None):
+              p=folder/'Apple'/'metadata.json';v={'type':typ,'name':row.get('trackName') or row.get('collectionName'),'season':n,'episode':e,'originalAirDate':row.get('releaseDate'),'providerIds':{'apple':row.get('trackId') or row.get('collectionId')},'sourcePath':'Apple'}
+              with write:
+                  obj=store.read(p,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}});item=obj['data']['item']
+                  if v not in item.setdefault('metadataVariants',[]):item['metadataVariants'].append(v)
+                  for field in ('longDescription','shortDescription','description'):
+                      s=clean(row.get(field))
+                      if not s:continue
+                      candidates=item.setdefault('synopsisCandidates',[]);entry=next((x for x in candidates if x['description']==s),None)
+                      if entry is None:
+                          entry={'description':s,'characterCount':len(s),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};candidates.append(entry)
+                      if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
+                  store.save(p,obj)
+          def kind(r):
+              k=r.get('type');cats=' '.join(map(str,r.get('categories') or []))
+              if k in ('local-news','news','sports') or re.search(r'\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\b',r['name']+' '+cats,re.I):return None
+              if k=='movies' or re.search(r'\b(?:movies?|films?|made.for.tv)\b',cats,re.I):return 'movies'
+              if k in ('shows','specials') or r.get('seasons') or r.get('observedEpisodes') or re.search(r'\b(?:series|shows?|sitcom|miniseries|drama|comedy|reality|documentar\w+|animation|animated|specials?)\b',cats,re.I):return 'shows'
+          def work(r):
+              folder=root/r['folder'];movie=kind(r)=='movies';p=folder/'progress'/'apple-strict-v3.json';old=store.read(p,{})
+              if old.get('status') in ('complete','available-catalogue','unmatched','ambiguous','unsupported') and time.time()-old.get('time',0)<86400*(90 if movie and old.get('status')=='complete' else 7):return 'cached'
+              try:
+                  params={'term':r['name'],'country':'US','entity':'movie' if movie else 'tvSeason','limit':200}
+                  rows=api('/search',params)
+                  if not rows:rows=api('/search',{**params,'media':'movie' if movie else 'tvShow'})
+                  ids={}
+                  for x in rows:
+                      title=x.get('trackName') if movie else x.get('artistName') or re.sub(r',?\s+(?:Season|Series)\s+\d+.*$','',x.get('collectionName',''),flags=re.I)
+                      i=x.get('trackId') if movie else x.get('collectionId')
+                      if i and norm(title)==norm(r['name']) and (not movie or not r.get('year') or str(r['year'])==(x.get('releaseDate') or '')[:4]):ids[i]=x
+                  state='unmatched' if not ids else 'ambiguous' if movie and len(ids)>1 else 'available-catalogue'
+                  if state=='available-catalogue':
+                      for i in ids:
+                          rows=api('/lookup',{'id':i,'country':'US',**({} if movie else {'entity':'tvEpisode','limit':200})})
+                          if not rows:raise RuntimeError('empty lookup')
+                          for x in rows:
+                              if movie and x.get('trackId')==i:emit(folder,'movie',x)
+                              elif not movie and x.get('collectionId')==i:
+                                  m=re.search(r'(?:Season|Series)\s+(\d+)',x.get('collectionName',''),re.I)
+                                  if not m:continue
+                                  n=int(m[1]);e=x.get('trackNumber')
+                                  if x.get('kind')=='tv-episode' and isinstance(e,int):emit(folder/f'Season-{n:02d}'/f'Episode-{e:02d}','episode',x,n,e)
+                                  elif x.get('wrapperType')=='collection':emit(folder/f'Season-{n:02d}','season',x,n)
+                  store.save(p,{'status':state,'time':time.time(),'providerIds':list(ids)});return state
+              except Exception as e:print(r['name'],str(e),flush=True);return 'deferred'
+          records=store.inventory();eligible=[r for r in records.values() if kind(r)];print(f'Inventory {len(records)}; eligible {len(eligible)}',flush=True)
+          counts={};last=time.monotonic();report=last;it=iter(eligible)
+          with cf.ThreadPoolExecutor(max_workers=5) as pool:
+              pending=set()
+              while True:
+                  while len(pending)<5 and not stop.is_set() and time.monotonic()<deadline:
+                      r=next(it,None)
+                      if r is None:break
+                      pending.add(pool.submit(work,r))
+                  if not pending:break
+                  done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
+                  for f in done:
+                      s=f.result();counts[s]=counts.get(s,0)+1
+                  if time.monotonic()-report>=30:print(f'{sum(counts.values())}/{len(eligible)} {counts}',flush=True);report=time.monotonic()
+                  if time.monotonic()-last>=300:store.checkpoint();last=time.monotonic()
+          store.checkpoint();print('Receipt:',counts,flush=True)
+          PY
