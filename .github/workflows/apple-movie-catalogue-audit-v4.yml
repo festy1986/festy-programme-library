@@ -1,0 +1,91 @@
+name: Apple Movie Catalogue Audit V4 - Dynamic Web Configuration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Audit Apple TV web movie endpoints
+        run: |
+          python -u - <<'PYTHON'
+          import json,re,time,urllib.request as r,urllib.parse as u,urllib.error,unicodedata
+          from html.parser import HTMLParser
+          class Page(HTMLParser):
+              def __init__(self): super().__init__(); self.active=False; self.parts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script' and dict(attrs).get('id')=='serialized-server-data': self.active=True
+              def handle_endtag(self,tag):
+                  if tag=='script': self.active=False
+              def handle_data(self,data):
+                  if self.active: self.parts.append(data)
+          def config(text):
+              p=Page();p.feed(text)
+              return next(x['data']['configuration']['applicationProps'] for x in json.loads(''.join(p.parts))['data'] if x.get('intent',{}).get('$kind')=='UtsConfigureIntent')
+          def fetch(url):
+              for attempt in range(3):
+                  time.sleep(1)
+                  try:
+                      with r.urlopen(r.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json,text/html','Accept-Language':'en-US','Referer':'https://tv.apple.com/'}),timeout=30) as f: return f.read().decode('utf-8')
+                  except urllib.error.HTTPError as e:
+                      print('HTTP',e.code,'path',u.urlsplit(url).path)
+                      if e.code==429:
+                          delay=e.headers.get('Retry-After','60');time.sleep(min(120,int(delay)) if delay.isdigit() else 60)
+                      elif e.code>=500: time.sleep(5*(attempt+1))
+                      else: return None
+                  except (OSError,ValueError) as e: print('Transport failure:',type(e).__name__);time.sleep(5)
+              return None
+          def norm(s): return ''.join(c for c in unicodedata.normalize('NFKC',str(s)).casefold() if c.isalnum())
+          def title(x): return x.get('title') or x.get('name') or ''
+          def year(x):
+              for k in ('releaseYear','year','releaseDate'):
+                  v=x.get(k)
+                  if v is not None:
+                      m=re.match(r'(18|19|20)\d{2}',str(v))
+                      if m:return m.group()
+                      if isinstance(v,(int,float)) and abs(v)>100000000:
+                          try:return str(time.gmtime(v/1000 if abs(v)>100000000000 else v).tm_year)
+                          except (ValueError,OverflowError,OSError):pass
+              return ''
+          def fields(x):
+              return {k:len(v.strip()) for k,v in x.items() if isinstance(v,str) and any(w in k.lower() for w in ('description','synopsis','overview','plot')) and v.strip()}
+          def main():
+              a=config(fetch('https://tv.apple.com/us') or '')
+              params=a['requiredParamsMap']['Default'];routes=a['routes'];assert all(params.get(k) for k in ('utsk','utscf','sf','locale','v','caller','pfm'))
+              print('Dynamic configuration OK; parameter names:',sorted(params))
+              def api(route,mid=None,**extra):
+                  path=routes[route]['path'];path=path.replace('{movieId}',u.quote(mid or '',safe=''))
+                  raw=fetch('https://tv.apple.com/api'+path+'?'+u.urlencode({**params,**extra}))
+                  if raw is None:return {}
+                  try:return json.loads(raw).get('data',{})
+                  except ValueError:print('Non-JSON response',route);return {}
+              control=api('getMovieDetailById','umc.cmc.1vrwat5k1ucm5k42q97ioqyq3');print('Direct Interstellar control:',title(control.get('content',{})),fields(control.get('content',{})))
+              browse=api('browseMovies');print('Browse response keys:',sorted(browse))
+              verified=0; found=0
+              for name,y in MOVIES:
+                  print('\nMOVIE',name,y); candidates={}
+                  for query in (name,f'{name} ({y})'):
+                      data=api('getSearchResults',searchTerm=query)
+                      shelves=data.get('canvas',{}).get('shelves',[]);print('Search',query,'shelves',len(shelves),'missingContent',data.get('isMissingContent'))
+                      for shelf in shelves:
+                          for item in shelf.get('items',[]):
+                              if not isinstance(item,dict):continue
+                              mid=item.get('id'); typ=item.get('localizedType') or item.get('type')
+                              print('Result',title(item),year(item),typ,mid)
+                              if isinstance(mid,str) and mid.startswith('umc.cmc.') and norm(title(item))==norm(name) and str(typ).lower()=='movie':candidates[mid]=item
+                  if candidates:found+=1
+                  good=False
+                  for mid,item in candidates.items():
+                      detail=api('getMovieDetailById',mid); c=detail.get('content',{}); actual=year(c) or year(item)
+                      print('Detail',mid,'title',title(c),'year',actual,'keys',sorted(c),'synopsis lengths',fields(c))
+                      meta=api('getMovieMetadataById',mid); print('Metadata keys',sorted(meta),'root synopsis lengths',fields(meta),'content synopsis lengths',fields(meta.get('content',{})))
+                      if norm(title(c))==norm(name) and actual==y and (fields(c) or fields(meta) or fields(meta.get('content',{}))):good=True
+                  verified+=int(good);print('Outcome:', 'verified' if good else 'not verified')
+              print('\nSUMMARY',len(MOVIES),'tested;',found,'title matches;',verified,'year-verified with synopsis; no library writes')
+              if not verified:raise SystemExit('No verified movie synopsis; inspect logs')
+
+          MOVIES=[('Avengers: Endgame', '2019'), ('Apollo 13', '1995'), ('American Beauty', '1999'), ('Annie', '1982'), ('Air Bud', '1997'), ('A Star Is Born', '2018'), ('Alien', '1979'), ('Home Alone', '1990'), ('Elf', '2003'), ('The Matrix', '1999'), ('Meg 2: The Trench', '2023'), ('The Hunger Games: The Ballad of Songbirds & Snakes', '2023'), ('The Big Lebowski', '1998'), ('ParaNorman', '2012'), ('The Comeback Trail', '2020'), ('Casablanca', '1942'), ('The Godfather', '1972'), ('Jaws', '1975'), ('Halloween', '1978'), ('Halloween', '2018'), ('King Kong', '1933'), ('King Kong', '2005'), ('The Thing', '1982'), ('The Thing', '2011'), ('Dune', '1984'), ('Dune', '2021'), ('The Lion King', '1994'), ('The Lion King', '2019'), ('The Wizard of Oz', '1939'), ('Psycho', '1960'), ('Psycho', '1998'), ('Titanic', '1997'), ('Inception', '2010'), ('Interstellar', '2014'), ('Oppenheimer', '2023'), ('Barbie', '2023'), ('The Shawshank Redemption', '1994'), ('The Dark Knight', '2008'), ('Toy Story', '1995'), ('Finding Nemo', '2003'), ('Shrek', '2001'), ('The Nice Guys', '2016'), ('Moon', '2009'), ('Primer', '2004'), ('Coherence', '2013'), ('The Station Agent', '2003'), ('The Straight Story', '1999'), ('The Florida Project', '2017'), ('The Holdovers', '2023'), ('Past Lives', '2023')]
+          if __name__ == "__main__": main()
+          PYTHON
