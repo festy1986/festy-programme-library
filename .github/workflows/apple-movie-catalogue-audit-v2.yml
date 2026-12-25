@@ -1,0 +1,95 @@
+name: Apple Movie Catalogue Audit V2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Audit storefronts, lookup IDs and Apple TV pages
+        run: |
+          python -u - <<'PY'
+          import urllib.request as u, urllib.parse as q, urllib.error as e, json, time, re, unicodedata, collections, html
+          from html.parser import HTMLParser
+          titles = [('Avengers: Endgame',2019),('Apollo 13',1995),('American Beauty',1999),('Annie',1982),('Air Bud',1997),('A Star Is Born',2018),('Alien',1979),('Home Alone',1990),('Elf',2003),('The Matrix',1999),('Meg 2: The Trench',2023),('The Hunger Games: The Ballad of Songbirds & Snakes',2023),('The Big Lebowski',1998),('ParaNorman',2012),('The Comeback Trail',2020)]
+          # Candidate IDs are probes, not trusted identities; verify returned title/year.
+          known={'The Matrix':271469518, 'The Big Lebowski':282445791}
+          counts=collections.defaultdict(collections.Counter)
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKC',str(s or '')).casefold().replace('&','and') if c.isalnum())
+          def fetch(url):
+              time.sleep(3.1)
+              try:
+                  with u.urlopen(u.Request(url,headers={'User-Agent':'Mozilla/5.0 ProgrammeLibraryAudit/2.0','Accept':'*/*'}),timeout=20) as r:
+                      raw=r.read(8000000); print('HTTP',r.status,r.geturl(),len(raw)); return raw.decode('utf-8','replace')
+              except e.HTTPError as ex:
+                  print('HTTP ERROR',ex.code,url)
+                  if ex.code==429:
+                      try: delay=int(ex.headers.get('Retry-After','60'))
+                      except ValueError: delay=60
+                      if delay>120: raise SystemExit('Rate limit exceeds audit budget')
+                      time.sleep(max(60,delay))
+                  return None
+              except OSError as ex: print('NETWORK ERROR',repr(ex)); return None
+          def api(path,params):
+              raw=fetch('https://itunes.apple.com/'+path+'?'+q.urlencode(params))
+              if raw is None:return None
+              try:return json.loads(raw)['results']
+              except (ValueError,KeyError,TypeError) as ex: print('PARSE ERROR',repr(ex));return None
+          def inspect(rows,title,year,label,ids,country):
+              c=counts[label];c['tests']+=1
+              if rows is None:c['errors']+=1;return
+              movies=[x for x in rows if x.get('kind')=='feature-movie']
+              print('ROWS',len(rows),'KINDS',dict(collections.Counter(str(x.get('kind')) for x in rows)))
+              c['movie_rows']+=len(movies);c['tests_with_movies']+=bool(movies)
+              exact=False
+              for x in movies:
+                  same=norm(x.get('trackName'))==norm(title); y=str(x.get('releaseDate',''))[:4]; exact |= same and y==str(year)
+                  print('MOVIE',json.dumps({k:x.get(k) for k in ('trackId','trackName','releaseDate','artistName','trackViewUrl','longDescription','shortDescription','description')},ensure_ascii=False),'title_match',same,'year_match',y==str(year))
+                  if same and x.get('trackId'):ids.add((x['trackId'],country))
+              c['verified_tests']+=exact
+          class Page(HTMLParser):
+              def __init__(self):super().__init__();self.links=set();self.meta={};self.scripts=[];self.active=False
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and '/movie/' in a.get('href',''):self.links.add(a['href'])
+                  if tag=='meta':self.meta[a.get('property') or a.get('name') or '']=a.get('content','')
+                  if tag=='script' and a.get('type')=='application/ld+json':self.active=True;self.scripts.append('')
+              def handle_data(self,data):
+                  if self.active:self.scripts[-1]+=data
+              def handle_endtag(self,tag):
+                  if tag=='script':self.active=False
+          for title,year in titles:
+              print('\n===',title,year,'===');ids=set()
+              for country in ('US','GB','CA','AU'):
+                  for label,extra in [('movie',{'media':'movie','entity':'movie'}),('unrestricted',{})]:
+                      params={'term':title,'country':country,'limit':200,**extra};print('SEARCH',params)
+                      inspect(api('search',params),title,year,country+'-'+label,ids,country)
+              for term in dict.fromkeys([title+' '+str(year),title.replace('&','and').replace(':',''),title.removeprefix('The ')]):
+                  params={'term':term,'country':'US','limit':200};print('VARIANT',params)
+                  inspect(api('search',params),title,year,'US-variant',ids,'US')
+              if title in known:ids.add((known[title],'US'))
+              for ident,country in sorted(ids)[:12]:
+                  print('LOOKUP',ident,country);inspect(api('lookup',{'id':ident,'country':country}),title,year,'direct-lookup',set(),country)
+              # Public Apple TV search page: experimental, may be client-rendered.
+              raw=fetch('https://tv.apple.com/us/search?'+q.urlencode({'term':title}))
+              if raw:
+                  page=Page();page.feed(raw)
+                  links=set(page.links)
+                  links.update(re.findall(r'/us/movie/[^"\s<>]+?/umc\.cmc\.[a-zA-Z0-9]+',raw))
+                  print('APPLE TV SEARCH LINKS',len(links),sorted(links)[:20])
+                  for link in sorted(links,key=lambda x:norm(title) not in norm(x))[:3]:
+                      url=q.urljoin('https://tv.apple.com',html.unescape(link))
+                      if q.urlparse(url).hostname!='tv.apple.com':continue
+                      body=fetch(url)
+                      if body:
+                          detail=Page();detail.feed(body)
+                          print('APPLE TV PAGE',url,'META',json.dumps({k:v for k,v in detail.meta.items() if k in ('og:title','og:description','description','og:type')},ensure_ascii=False),'JSON-LD',detail.scripts)
+                          counts['apple-tv']['pages_inspected']+=1
+              else:counts['apple-tv']['search_errors']+=1
+          print('=== SUMMARY ===')
+          for label,c in sorted(counts.items()):print(label,json.dumps(c))
+          print('Audit complete. No library writes.')
+          PY
