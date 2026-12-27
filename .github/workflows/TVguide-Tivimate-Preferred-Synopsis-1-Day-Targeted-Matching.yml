@@ -383,7 +383,7 @@ jobs:
         module.exports = {
           site: 'tvguide.com',
           delay: 200,
-          days: Number(process.env.TVGUIDE_DAYS || 1),
+          days: Number(process.env.TVGUIDE_DAYS || 14),
 
           url({ date, channel }) {
             const [providerId, sourceId] = String(channel.site_id).split('#')
