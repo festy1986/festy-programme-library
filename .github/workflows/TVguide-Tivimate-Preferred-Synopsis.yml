@@ -1,5 +1,5 @@
 # Install in festy1986/festy-programme-library/.github/workflows/
-# TVGuide schedule and display envelope remain authoritative. Only synopsis body changes.
+# Test horizon: TVGUIDE_DAYS=1; change this single job environment value to 14 after approval.
 name: TVGuide-TiviMate Preferred Synopsis
 permissions:
   contents: write
@@ -7,6 +7,11 @@ jobs:
   build-tvguide-tivimate:
     runs-on: ubuntu-latest
     steps:
+    - name: Start workflow progress clock
+      shell: bash
+      run: |
+        date +%s > "$RUNNER_TEMP/preferred-workflow-start"
+        echo "[WORKFLOW] Start $TVGUIDE_DAYS day test; overall ETA pending"
     - name: Checkout repo
       uses: actions/checkout@v4
       with:
@@ -31,6 +36,17 @@ jobs:
         PREVIOUS_COMPRESSED: guides/tvguidetivimateguide.xml.gz
         PREVIOUS_PLAIN: guides/tvguidetivimateguide.xml
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [#-------------------] stage 4/34 | Snapshot previous guide for 48-hour retention | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         mkdir -p "$RUNNER_TEMP/guide-retention"
         if [ -s "$PREVIOUS_COMPRESSED" ]; then
@@ -44,6 +60,17 @@ jobs:
         fi
     - name: Clone IPTV-org EPG engine
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##------------------] stage 5/34 | Clone IPTV-org EPG engine | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         rm -rf epg
         git clone --depth 1 https://github.com/iptv-org/epg.git epg
     - name: Set up Node
@@ -54,10 +81,32 @@ jobs:
         cache-dependency-path: epg/package-lock.json
     - name: Install EPG dependencies
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [###-----------------] stage 7/34 | Install EPG dependencies | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         cd epg
         npm ci
     - name: Build TiviMate channel source from curated list plus raw IDs
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [####----------------] stage 8/34 | Build TiviMate channel source from curated list plus raw IDs | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         mkdir -p epg/sites/tvguide.com
 
         node <<'EOF'
@@ -251,6 +300,17 @@ jobs:
         EOF
     - name: Write enriched TVGuide config
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [####----------------] stage 9/34 | Write enriched TVGuide config | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
         const axios = require('axios')
         const dayjs = require('dayjs')
@@ -313,10 +373,17 @@ jobs:
           } catch (error) { console.warn('[GRID CACHE WRITE] ' + error.message) }
         }
 
+        const gridStarted=Date.now(); let gridDone=0, gridProgrammes=0
+        const gridTotal=Number(process.env.PREFERRED_GRID_TOTAL||0)
+        function gridProgress() {
+          const elapsed=(Date.now()-gridStarted)/1000, p=gridTotal?Math.min(1,gridDone/gridTotal):0, n=Math.floor(p*20)
+          console.log("[TVGUIDE GRID] ["+"#".repeat(n)+"-".repeat(20-n)+"] "+gridDone+"/"+(gridTotal||"?")+" channel-days | programmes="+gridProgrammes+" | elapsed="+Math.round(elapsed)+"s | ETA="+(gridDone&&gridTotal?Math.round(Math.max(0,elapsed*(gridTotal-gridDone)/gridDone))+"s":"pending"))
+        }
+        const gridTimer=setInterval(gridProgress,30000);gridTimer.unref()
         module.exports = {
           site: 'tvguide.com',
           delay: 200,
-          days: 14,
+          days: Number(process.env.TVGUIDE_DAYS || 1),
 
           url({ date, channel }) {
             const [providerId, sourceId] = String(channel.site_id).split('#')
@@ -438,6 +505,7 @@ jobs:
               programs.push(...results)
             }
 
+            gridDone++;gridProgrammes+=programs.length;if(gridDone===gridTotal)gridProgress()
             return programs
           }
         }
@@ -855,18 +923,30 @@ jobs:
           return parsed.format('YYYYMMDD')
         }
         EOF
-    - name: Restore 90-day TVGuide grid, programme-detail and backend response caches
+    - name: Restore 90-day TVGuide grid, programme-detail and backend response caches and TVMaze enrichment cache
       uses: actions/cache/restore@v4
       continue-on-error: true
       with:
         path: |
           ${{ runner.temp }}/tivimate-detail-cache
           ${{ runner.temp }}/preferred-tvguide-backend
+          ${{ runner.temp }}/tivimate-tvmaze-cache.json
         key: preferred-tvguide-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
           preferred-tvguide-v1-${{ runner.os }}-
     - name: Grab TiviMate guide (single selected scrape)
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [#####---------------] stage 11/34 | Grab TiviMate guide (single selected scrape) | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         mkdir -p guides
         : > "$RUNNER_TEMP/preferred-grid.jsonl"
         cd epg
@@ -889,12 +969,13 @@ jobs:
           echo "============================================================"
 
           export TVGUIDE_SCHEDULE_TIMEOUT="$SCHEDULE_TIMEOUT"
+          export PREFERRED_GRID_TOTAL=$(( $(grep -c "<channel " sites/tvguide.com/festy-tivimate.channels.xml) * TVGUIDE_DAYS ))
 
           set +e
           npm run grab -- \
             --channels=sites/tvguide.com/festy-tivimate.channels.xml \
             --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
-            --days=14 \
+            --days="$TVGUIDE_DAYS" \
             --maxConnections="$MAX_CONNECTIONS" \
             2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
@@ -954,6 +1035,1055 @@ jobs:
 
         cp guides/tvguidetivimateguide.xml "$RUNNER_TEMP/preferred-fresh.xml"
         if git ls-files --error-unmatch guides/tvguidetivimateguide.xml >/dev/null 2>&1; then git restore -- guides/tvguidetivimateguide.xml; else rm guides/tvguidetivimateguide.xml; fi
+    - name: Restore TMDB missing-only metadata cache
+      uses: actions/cache/restore@v4
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/festy-tmdb-missing-v1
+        key: tmdb-missing-v1-festy-tvguide-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          tmdb-missing-v1-festy-tvguide-${{ runner.os }}-
+    - name: Original missing-only TVMaze then TMDB enrichment (before synopsis collection)
+      env:
+        TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+      run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [#######-------------] stage 13/34 | Original missing-only TVMaze then TMDB enrichment (before synopsis collection) | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
+        node <<'EOF'
+        const fs = require('fs')
+
+        const guidePath = require('path').join(process.env.RUNNER_TEMP, 'preferred-fresh.xml')
+        const cachePath = require('path').join(process.env.RUNNER_TEMP || '/tmp', 'tivimate-tvmaze-cache.json')
+        const legacyCachePath = 'config/.tvmaze-tivimate-cache.json'
+
+        if (!fs.existsSync(guidePath)) {
+          console.error(`Missing ${guidePath}`)
+          process.exit(1)
+        }
+
+        const xml = fs.readFileSync(guidePath, 'utf8')
+        let cache = {}
+
+        for (const candidate of [cachePath, legacyCachePath]) {
+          try {
+            const value = JSON.parse(fs.readFileSync(candidate, 'utf8'))
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+              cache = value
+              break
+            }
+          } catch {}
+        }
+
+        const cacheTimes = cache.__savedAt || (cache.__savedAt = {})
+        const cacheUsed = cache.__usedAt || (cache.__usedAt = {})
+        const cacheAttempted = new Set()
+        const day = 86400000
+        for (const key of Object.keys(cache)) {
+          if (key.startsWith('__')) continue
+          if (Date.now() - (cacheUsed[key] || cacheTimes[key] || Date.now()) >= 90 * day) {
+            delete cache[key]; delete cacheTimes[key]; delete cacheUsed[key]
+          } else if (!cacheUsed[key]) cacheUsed[key] = cacheTimes[key] || Date.now()
+        }
+        function cachedFresh(key) {
+          if (!Object.prototype.hasOwnProperty.call(cache, key)) return false
+          cacheUsed[key] = Date.now()
+          const positive = cache[key] && (!Array.isArray(cache[key]) || cache[key].length)
+          const ttl = positive ? (key.startsWith('episodes:') ? 7 : 30) : 1
+          return Date.now() - (cacheTimes[key] || 0) < ttl * day
+        }
+
+        const stats = {
+          programmes: 0,
+          skippedMovies: 0,
+          searchedShows: 0,
+          matchedShows: 0,
+          enriched: 0,
+          addedCategories: 0,
+          addedSubtitles: 0,
+          addedEpisodeNums: 0,
+          addedDates: 0,
+          addedDescriptions: 0
+        }
+
+        function sleep(ms) {
+          return new Promise(resolve => setTimeout(resolve, ms))
+        }
+
+        function escapeXml(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+        }
+
+        function decodeXml(s) {
+          return String(s || '')
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&apos;/g, "'")
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+        }
+
+        function stripTags(s) {
+          return decodeXml(String(s || '').replace(/<[^>]+>/g, '').trim())
+        }
+
+        function getTag(block, tag) {
+          const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'))
+          return m ? stripTags(m[1]) : ''
+        }
+
+        function getTags(block, tag) {
+          return [...block.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi'))]
+            .map(m => stripTags(m[1]))
+            .filter(Boolean)
+        }
+
+        function hasTag(block, tag) {
+          return new RegExp(`<${tag}\\b`, 'i').test(block)
+        }
+
+        function hasCategory(block, category) {
+          return getTags(block, 'category').some(c => c.toLowerCase() === category.toLowerCase())
+        }
+
+        function hasAnyCategory(block) {
+          return hasTag(block, 'category')
+        }
+
+        function getStartDate(block) {
+          const m = block.match(/start="(\d{8})/i)
+          if (!m) return ''
+          return `${m[1].slice(0, 4)}-${m[1].slice(4, 6)}-${m[1].slice(6, 8)}`
+        }
+
+        function cleanTitleForSearch(title) {
+          return String(title || '')
+            .replace(/\s+/g, ' ')
+            .replace(/^\s*(New|Live|Repeat)\s*[:\-]\s*/i, '')
+            .replace(/\s*\((New|Live|Repeat)\)\s*$/i, '')
+            .replace(/\s*[-–—]\s*(New|Live|Repeat)\s*$/i, '')
+            .trim()
+        }
+
+        function isMovie(block) {
+          if (hasCategory(block, 'Movie')) return true
+          if (hasCategory(block, 'Film')) return true
+          return false
+        }
+
+        function excludedMetadataProgramme(block) {
+          const categories = getTags(block, 'category')
+          if (categories.some(c => /\b(?:news|sports?|weather|shopping|infomercial|paid programming|religion|religious|radio|lottery|current affairs)\b/i.test(c))) return true
+          const title = getTag(block, 'title')
+          return /^(?:news|breaking news|national news|local news|weather|paid programming|infomercial|live sports?)\b/i.test(title) ||
+            /\b(?:CBS|NBC|ABC|FOX|WCSH|WMTW|WGME|WPFO)\s*(?:\d{1,3}\s*)?(?:(?:evening|nightly|morning|local|world)\s+)?news\b/i.test(title) ||
+            /\b(?:news center maine|good day maine|news at \d{1,2}|news \d{1,2}|\d{1,2}\s+o'clock news|sportscenter|sports central)\b/i.test(title)
+        }
+
+        function needsTvmaze(block) {
+          if (excludedMetadataProgramme(block)) return false
+          if (!hasAnyCategory(block)) return true
+
+          const desc = getTag(block, 'desc')
+          if (!desc) return true
+
+          // Strict rule: TVMaze may only fill fields TVGuide did not find.
+          // It must not rebuild descriptions because an episode title/code is missing.
+          // The only packed-desc edit allowed after TVGuide is appending a missing airdate.
+          const hasPackedDisplayDate = /\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/.test(desc)
+          if (!hasPackedDisplayDate) return true
+
+          return false
+        }
+
+        function tvmazeShowIsMovieLike(show) {
+          const type = String(show?.type || '').toLowerCase()
+          return type === 'movie' || type === 'film'
+        }
+
+        function tvmazeShowIsMiniseries(show) {
+          const type = String(show?.type || '').toLowerCase()
+          const name = String(show?.name || '').toLowerCase()
+          const summary = String(show?.summary || '').toLowerCase()
+
+          return (
+            type.includes('mini') ||
+            type.includes('limited') ||
+            name.includes('miniseries') ||
+            summary.includes('miniseries') ||
+            summary.includes('limited series')
+          )
+        }
+
+        function normalize(s) {
+          return String(s || '')
+            .toLowerCase()
+            .replace(/&/g, 'and')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim()
+        }
+
+        function scoreShow(title, show) {
+          const a = normalize(title)
+          const b = normalize(show?.name || '')
+          if (!a || !b) return 0
+          if (a === b) return 100
+          if (a.includes(b) || b.includes(a)) return 80
+          return 0
+        }
+
+        async function tvmazeSearchShow(title) {
+          const key = `show:${normalize(title)}`
+          if (cachedFresh(key)) return cache[key]
+          if (cacheAttempted.has(key)) return cache[key] || null
+          cacheAttempted.add(key)
+
+          const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
+          const result = await fetchJsonWithRetries(url, `search ${title}`)
+          const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
+
+          let best = null
+          let bestScore = 0
+
+          for (const show of candidates) {
+            if (tvmazeShowIsMovieLike(show)) continue
+
+            const score = scoreShow(title, show)
+            if (score > bestScore) {
+              best = show
+              bestScore = score
+            }
+          }
+
+          if (bestScore < 80) best = null
+
+          if (!Array.isArray(result)) return cache[key] || null
+          cache[key] = best
+          cacheTimes[key] = Date.now()
+          cacheUsed[key] = Date.now()
+          await sleep(250)
+          return best
+        }
+
+        async function tvmazeEpisodes(showId) {
+          const key = `episodes:${showId}`
+          if (cachedFresh(key)) return cache[key]
+          if (cacheAttempted.has(key)) return cache[key] || []
+          cacheAttempted.add(key)
+
+          const url = `https://api.tvmaze.com/shows/${showId}/episodes`
+          const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
+          if (!Array.isArray(episodes)) return cache[key] || []
+          cache[key] = episodes
+          cacheTimes[key] = Date.now()
+          cacheUsed[key] = Date.now()
+          await sleep(250)
+          return cache[key]
+        }
+
+        async function fetchJsonWithRetries(url, label) {
+          const attempts = 4
+
+          for (let attempt = 1; attempt <= attempts; attempt++) {
+            try {
+              const response = await fetch(url, {
+                headers: {
+                  'User-Agent': 'festy-epg-tvmaze-tivimate-fill-missing-only/1.0'
+                }
+              })
+
+              if (response.status === 404) return null
+              if (response.status === 429 || response.status >= 500) {
+                throw new Error(`HTTP ${response.status}`)
+              }
+
+              if (!response.ok) return null
+
+              return await response.json()
+            } catch (err) {
+              if (attempt === attempts) {
+                console.log(`[TVMAZE FAIL] ${label} | ${err.message}`)
+                return null
+              }
+
+              const delay = 1000 * attempt + Math.floor(Math.random() * 500)
+              console.log(`[TVMAZE RETRY] ${label} | ${err.message} | attempt=${attempt}/${attempts}`)
+              await sleep(delay)
+            }
+          }
+
+          return null
+        }
+
+        function findEpisodeForProgramme(episodes, block) {
+          const scheduleDate = getStartDate(block)
+          const subtitle = getTag(block, 'sub-title')
+          const desc = getTag(block, 'desc')
+
+          const codeMatch = desc.match(/\bS(\d+)E(\d+)\b/i)
+          if (codeMatch) {
+            const season = Number(codeMatch[1])
+            const number = Number(codeMatch[2])
+            const byCode = episodes.find(ep => Number(ep.season) === season && Number(ep.number) === number)
+            if (byCode) return byCode
+          }
+
+          if (subtitle) {
+            const subNorm = normalize(subtitle)
+            const byName = episodes.find(ep => normalize(ep.name) === subNorm)
+            if (byName) return byName
+          }
+
+          const packedTitle = getPackedEpisodeTitleFromDesc(desc)
+          if (packedTitle) {
+            const packedNorm = normalize(packedTitle)
+            const byPackedTitle = episodes.find(ep => normalize(ep.name) === packedNorm)
+            if (byPackedTitle) return byPackedTitle
+          }
+
+          // Last fallback only. The schedule date is the current rerun date, so it is usually
+          // not the original TVMaze airdate for syndicated/retro channels.
+          if (scheduleDate) {
+            const exact = episodes.find(ep => ep.airdate === scheduleDate)
+            if (exact) return exact
+          }
+
+          return null
+        }
+
+        function getPackedEpisodeTitleFromDesc(desc) {
+          const cleaned = cleanPackedTvmazeDescription(desc)
+            .replace(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/, '')
+            .trim()
+          if (!cleaned) return ''
+
+          const firstSentence = cleaned.match(/^(.+?)(?:\.\s+|$)/)
+          const first = firstSentence ? firstSentence[1].trim() : ''
+          if (!first) return ''
+
+          const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+          if (prefixMatch) return prefixMatch[1].trim()
+
+          if (/^S\d+E\d+$/i.test(first)) return ''
+          if (first.length > 80) return ''
+          return first
+        }
+
+        function xmltvNs(season, episode) {
+          const s = Number(season)
+          const e = Number(episode)
+          if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+          return `${s - 1}.${e - 1}.`
+        }
+
+        function formatDateXmltv(date) {
+          if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+          return date.replace(/-/g, '')
+        }
+
+        function cleanTvmazeSummary(value) {
+          return decodeXml(String(value || '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim())
+        }
+
+        function formatDateDisplay(date) {
+          if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+          return `${date.slice(5, 7)}/${date.slice(8, 10)}/${date.slice(0, 4)}`
+        }
+
+        function buildTvmazeEpisodeCode(season, episode) {
+          const s = Number(season)
+          const e = Number(episode)
+          if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+          return `S${s}E${e}`
+        }
+
+        function descHasEpisodeName(desc, episodeName) {
+          if (!desc || !episodeName) return false
+          const descNorm = normalize(desc)
+          const nameNorm = normalize(episodeName)
+          return Boolean(nameNorm && descNorm.includes(nameNorm))
+        }
+
+        function descHasEpisodeCode(desc, season, episode) {
+          const code = buildTvmazeEpisodeCode(season, episode)
+          if (!desc || !code) return false
+          return new RegExp(`\\b${code}\\b`, 'i').test(desc)
+        }
+
+        function descHasDisplayDate(desc, airdate) {
+          const displayDate = formatDateDisplay(airdate)
+          if (!desc || !displayDate) return false
+          return desc.includes(`(${displayDate})`) || desc.includes(displayDate)
+        }
+
+
+
+        function shouldSuppressTvmazeDisplayDate(block, airdate) {
+          if (!airdate) return false
+
+          const title = getTag(block, 'title')
+          const desc = getTag(block, 'desc')
+          const categories = getTags(block, 'category')
+          const haystack = [title, desc, categories]
+            .flat()
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase()
+
+          const liveOrCurrent = /\b(live|news|newscast|weather|sports|sporting|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game|paid programming|infomercial)\b/.test(haystack)
+          if (!liveOrCurrent) return false
+
+          const scheduleDateText = getStartDate(block)
+          if (!scheduleDateText || !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDateText) || !/^\d{4}-\d{2}-\d{2}$/.test(airdate)) return true
+
+          const scheduleDate = new Date(`${scheduleDateText}T00:00:00Z`)
+          const parsedAirDate = new Date(`${airdate}T00:00:00Z`)
+
+          if (Number.isNaN(scheduleDate.getTime()) || Number.isNaN(parsedAirDate.getTime())) return true
+
+          // Match the original guide pass: for live/current news, sports, paid programming,
+          // and similar listings, suppress dates when TVMaze only found the current airing date.
+          return Math.abs(scheduleDate.getTime() - parsedAirDate.getTime()) / 86400000 <= 45
+        }
+        function cleanPackedTvmazeDescription(value) {
+          return String(value || '')
+            .replace(/\s+/g, ' ')
+            .replace(/\s+([.,!?;:])/g, '$1')
+            .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
+            .replace(/\s+Aired\s+(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/i, ' ($1)')
+            .replace(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/g, ' ($2)')
+            .trim()
+        }
+
+        function splitTrailingDisplayDate(desc) {
+          const cleaned = cleanPackedTvmazeDescription(desc)
+          const match = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+          if (!match) return { body: cleaned, dateText: '' }
+          return {
+            body: cleaned.slice(0, match.index).trim(),
+            dateText: match[1]
+          }
+        }
+
+        function parsePackedDescription(desc) {
+          const split = splitTrailingDisplayDate(desc)
+          const withoutDate = split.body
+          const firstSentence = withoutDate.match(/^(.+?)(?:\.\s+|$)/)
+          const first = firstSentence ? firstSentence[1].trim() : ''
+          const rest = firstSentence && firstSentence[0].length < withoutDate.length
+            ? withoutDate.slice(firstSentence[0].length).trim()
+            : ''
+
+          const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+          if (prefixMatch) {
+            return {
+              episodeTitle: prefixMatch[1].trim(),
+              episodeCode: prefixMatch[2].toUpperCase(),
+              body: rest,
+              dateText: split.dateText,
+              hadPrefix: true
+            }
+          }
+
+          const codeOnlyMatch = first.match(/^(S\d+E\d+|S\d+|E\d+)$/i)
+          if (codeOnlyMatch) {
+            return {
+              episodeTitle: '',
+              episodeCode: codeOnlyMatch[1].toUpperCase(),
+              body: rest,
+              dateText: split.dateText,
+              hadPrefix: true
+            }
+          }
+
+          // A first sentence that exactly matches the TVMaze episode name is an existing title-only prefix.
+          return {
+            episodeTitle: '',
+            episodeCode: '',
+            body: withoutDate,
+            dateText: split.dateText,
+            hadPrefix: false
+          }
+        }
+
+        function buildTvmazePackedDescription(existingDesc, show, episode, block) {
+          const existing = cleanPackedTvmazeDescription(existingDesc)
+          const parsed = parsePackedDescription(existing)
+
+          const episodeName = cleanTvmazeSummary(episode?.name || '')
+          const episodeCode = buildTvmazeEpisodeCode(episode?.season, episode?.number)
+          const episodeSummary = cleanTvmazeSummary(episode?.summary || '')
+          const showSummary = cleanTvmazeSummary(show?.summary || '')
+          const displayDate = formatDateDisplay(episode?.airdate)
+
+          let titlePart = parsed.episodeTitle
+          let codePart = parsed.episodeCode
+          let bodyPart = parsed.body
+          let datePart = parsed.dateText
+
+          // If TVGuide packed the episode title as the first sentence, e.g.
+          // "Thanksgiving. The Taylor family...", recognize it as the episode title
+          // instead of treating it as synopsis text.
+          const packedTitle = getPackedEpisodeTitleFromDesc(existing)
+          if (!titlePart && episodeName && packedTitle && normalize(packedTitle) === normalize(episodeName)) {
+            titlePart = packedTitle
+            const firstSentence = bodyPart.match(/^(.+?)(?:\.\s+|$)/)
+            if (firstSentence) bodyPart = bodyPart.slice(firstSentence[0].length).trim()
+          }
+
+          // If TVGuide already put the episode title in the desc, leave it.
+          // If it is missing and TVMaze has it, add only that missing title.
+          if (!titlePart && episodeName && !descHasEpisodeName(existing, episodeName)) {
+            titlePart = episodeName
+          }
+
+          // If TVGuide already put SxxExx in the desc, leave it.
+          // If it is missing and TVMaze has it, add only that missing code.
+          if (!codePart && episodeCode && !descHasEpisodeCode(existing, episode?.season, episode?.number)) {
+            codePart = episodeCode
+          }
+
+          // If TVGuide already gave a real description body, leave it untouched.
+          // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
+          if (!bodyPart || bodyPart === titlePart || bodyPart === codePart || bodyPart === `${titlePart} - ${codePart}`) {
+            bodyPart = episodeSummary || showSummary || ''
+          }
+
+          // If TVGuide already put the date/year at the end, leave it.
+          // If it is missing and TVMaze has an airdate, add only that missing date.
+          if (!datePart && displayDate && !shouldSuppressTvmazeDisplayDate(block, episode?.airdate) && !descHasDisplayDate(existing, episode?.airdate)) {
+            datePart = displayDate
+          }
+
+          const parts = []
+          if (titlePart && codePart) parts.push(`${titlePart} - ${codePart}`)
+          else if (titlePart) parts.push(titlePart)
+          else if (codePart) parts.push(codePart)
+
+          if (bodyPart) {
+            const bodyNorm = normalize(bodyPart)
+            const prefixNorm = normalize(parts[0] || '')
+            if (!prefixNorm || bodyNorm !== prefixNorm) parts.push(bodyPart)
+          }
+
+          let desc = cleanPackedTvmazeDescription(parts.join('. '))
+          if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
+          return cleanPackedTvmazeDescription(desc)
+        }
+
+        function replaceTag(block, tag, value) {
+          const escaped = escapeXml(value)
+          const tagXml = `  <${tag} lang="en">${escaped}</${tag}>`
+
+          if (hasTag(block, tag)) {
+            return block.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'i'), tagXml.trim())
+          }
+
+          return insertBeforeProgrammeEnd(block, tagXml)
+        }
+
+        function insertBeforeProgrammeEnd(block, tagXml) {
+          return block.replace(/<\/programme>\s*$/i, `${tagXml}\n</programme>`)
+        }
+
+        function enrichBlockMissingOnly(block, show, episode) {
+          let updated = block
+          let changed = false
+
+          if (!hasAnyCategory(updated)) {
+            const category = tvmazeShowIsMiniseries(show) ? 'Miniseries' : 'Series'
+            updated = insertBeforeProgrammeEnd(updated, `  <category lang="en">${category}</category>`)
+            changed = true
+            stats.addedCategories++
+          }
+
+          // Field-level fill only:
+          // Keep every TVGuide-provided desc component that already exists.
+          // Add only missing episode title, missing SxxExx, missing synopsis, or missing airdate.
+          // Never replace TVGuide's existing synopsis just because one metadata piece is missing.
+          const existingDesc = getTag(updated, 'desc')
+          const packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated)
+
+          if (packedDesc && packedDesc !== existingDesc) {
+            updated = replaceTag(updated, 'desc', packedDesc)
+            changed = true
+            stats.addedDescriptions++
+          }
+
+          if (changed) stats.enriched++
+          return updated
+        }
+
+        // TMDB only: one shared request-start scheduler per guide, including movie and TV endpoints.
+        // 38/s cold start, 40/s ceiling, up to 40 independent workers. Cached responses bypass it.
+        class AdaptiveTmdbLimiter {
+          constructor(directory, hooks = {}) {
+            this.name = 'TMDB'
+            this.fs = require('fs')
+            this.path = require('path').join(directory, 'adaptive-tmdb-rate-v1.json')
+            this.hooks = hooks
+            this.rate = 38
+            this.stopped = false
+            this.cooldownUntil = 0
+            this.nextAllowed = 0
+            this.window = []
+            this.windowLimit = null
+            this.windowMs = 30000
+            this.generation = 0
+            this.successes = 0
+            this.lastAdjust = Date.now()
+            this.lock = Promise.resolve()
+            this.counts = { requests: 0, responses: 0, rateLimited: 0, transient: 0 }
+            try {
+              this.fs.mkdirSync(directory, { recursive: true })
+              const saved = JSON.parse(this.fs.readFileSync(this.path, 'utf8'))
+              if (Number.isFinite(saved.rate)) this.rate = Math.min(40, Math.max(1, saved.rate))
+            } catch {}
+            console.log('[TMDB ADAPTIVE] restored/start rate=' + this.rate.toFixed(2) + '/s; ceiling=40/s; workers=40')
+            process.on('exit', () => {
+              this.save()
+              console.log('[TMDB ADAPTIVE] ' + JSON.stringify({...this.counts, rate:this.rate, stopped:this.stopped}))
+            })
+          }
+          save() {
+            try {
+              this.fs.writeFileSync(this.path+'.tmp', JSON.stringify({rate:this.rate, time:Date.now()}))
+              this.fs.renameSync(this.path+'.tmp', this.path)
+            } catch {}
+          }
+          delay(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))) }
+          retryAfter(headers) {
+            const raw = headers.get('retry-after')
+            if (!raw) return 0
+            const n = Number(raw)
+            if (Number.isFinite(n) && n >= 0) return n*1000
+            const date = Date.parse(raw)
+            return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+          }
+          resetDelay(raw) {
+            if (raw == null || raw === '') return 0
+            const n = Number(raw)
+            if (Number.isFinite(n) && n >= 0) {
+              if (n > 1e12) return Math.max(0,n-Date.now())
+              if (n > 1e9) return Math.max(0,n*1000-Date.now())
+              return n*1000
+            }
+            const date = Date.parse(raw)
+            return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+          }
+          stop(reason) {
+            if (!this.stopped) {
+              this.stopped = true
+              if (this.hooks.onStop) this.hooks.onStop()
+              console.warn('[TMDB ADAPTIVE] provider deferred for this run: '+reason)
+            }
+          }
+          pause(ms) {
+            if (ms > 300000) { this.stop('provider requested cooldown exceeding five minutes'); return }
+            this.cooldownUntil = Math.max(this.cooldownUntil, Date.now()+ms)
+          }
+          observe(headers, status, generation) {
+            const now = Date.now()
+            let limit=0, period=0, remaining=-1, reset=0
+            try {
+              const info=JSON.parse(headers.get('x-ratelimit')||'{}')
+              limit=Number(info.limit)||0; period=Number(info.period)||0
+              if (info.remaining != null) remaining=Number(info.remaining)
+              reset=this.resetDelay(info.reset)
+            } catch {}
+            if (!limit) limit=Number(headers.get('x-ratelimit-limit'))||0
+            if (remaining < 0 && headers.get('x-ratelimit-remaining') != null) remaining=Number(headers.get('x-ratelimit-remaining'))
+            if (!reset) reset=this.resetDelay(headers.get('x-ratelimit-reset'))
+            if (limit>0 && period>0) {
+              this.windowLimit=Math.floor(limit); this.windowMs=period*1000
+            }
+            if (status===429) {
+              this.counts.rateLimited++
+              if (this.hooks.on429) this.hooks.on429()
+              // Several in-flight requests may receive the same limit response. Reduce once
+              // per congestion generation, not forty times for the same event.
+              if (generation===this.generation) {
+                this.rate=Math.max(1,Math.floor(this.rate*0.8))
+                this.generation++; this.successes=0; this.lastAdjust=now; this.save()
+              }
+              const requested=Math.max(this.retryAfter(headers),reset)
+              const cooldown=requested||Math.max(30000,this.windowMs)
+              this.pause(cooldown)
+              console.warn('[TMDB ADAPTIVE] HTTP 429; rate='+this.rate.toFixed(2)+'/s; cooldown='+Math.ceil(cooldown/1000)+'s')
+              return
+            }
+            if (remaining===0) this.pause(Math.max(reset,this.retryAfter(headers))||this.windowMs)
+            if (status>=200 && status<300 && generation===this.generation && !this.stopped && now>=this.cooldownUntil) {
+              this.successes++
+              if (this.rate<40 && this.successes>=100 && now-this.lastAdjust>=30000) {
+                this.rate=Math.min(40,this.rate+1); this.successes=0; this.lastAdjust=now; this.save()
+                console.log('[TMDB ADAPTIVE] increased rate='+this.rate.toFixed(2)+'/s')
+              }
+            }
+          }
+          async acquire() {
+            let release
+            const previous=this.lock
+            this.lock=new Promise(resolve=>{release=resolve})
+            await previous
+            try {
+              while(!this.stopped) {
+                const now=Date.now()
+                while(this.window.length && now-this.window[0]>=this.windowMs)this.window.shift()
+                let wait=Math.max(0,this.nextAllowed-now,this.cooldownUntil-now)
+                if(this.windowLimit && this.window.length>=this.windowLimit) {
+                  wait=Math.max(wait,this.window[this.window.length-this.windowLimit]+this.windowMs-now)
+                }
+                if(wait>0){await this.delay(Math.min(wait,1000));continue}
+                this.window.push(now)
+                this.nextAllowed=now+1000/this.rate
+                return this.generation
+              }
+              return null
+            } finally { release() }
+          }
+          async getJson(url, options={}) {
+            for(let attempt=0;attempt<3;attempt++) {
+              const generation=await this.acquire()
+              if(generation===null)return null
+              this.counts.requests++
+              if(this.hooks.onAttempt)this.hooks.onAttempt()
+              try {
+                const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000)})
+                this.counts.responses++
+                this.observe(response.headers,response.status,generation)
+                if(response.ok)return await response.json()
+                if(response.status===401||response.status===403){this.stop('HTTP '+response.status);return null}
+                if(response.status===429)continue
+                if(response.status<500)return null
+              }catch{
+                // Only retry this failed HTTP request; never repeat a whole guide/enrichment pass.
+              }
+              this.counts.transient++
+              if(attempt<2)await this.delay(500*2**attempt)
+            }
+            return null
+          }
+        }
+
+        function stageProgress(label,done,total,started,extra='') {
+         const elapsed=(Date.now()-started)/1000, pct=total?Math.min(1,done/total):0,n=Math.floor(pct*20)
+         const eta=done&&total?Math.max(0,elapsed*(total-done)/done):null
+         console.log('['+label+'] ['+'#'.repeat(n)+'-'.repeat(20-n)+'] '+(pct*100).toFixed(1)+'% | '+done+'/'+total+' | elapsed='+Math.round(elapsed)+'s | ETA='+(eta===null?'pending':Math.round(eta)+'s')+' | '+extra)
+        }
+
+        async function tmParallel(items, handler) {
+          let next=0, finished=0
+          const total=items.length, programmeTotal=items.filter(x=>/^<programme\b/i.test(x)).length, started=Date.now()
+          const timer=setInterval(()=>stageProgress("TMDB ENRICHMENT",finished,programmeTotal,started,JSON.stringify(tmStats)),30000)
+          try { await Promise.all(Array.from({length:Math.min(40,total)},async()=>{
+            while(true){
+              const index=next++
+              if(index>=total)return
+              await handler(items[index],index)
+              if(/^<programme\b/i.test(items[index])) {finished++;if(finished%1000===0||finished===programmeTotal)console.log('[TMDB] checked '+finished+' / '+programmeTotal)}
+            }
+          })) } finally { clearInterval(timer);stageProgress("TMDB ENRICHMENT",finished,programmeTotal,started,JSON.stringify(tmStats)) }
+        }
+
+        const tmStats = { queued: 0, changed: 0, conflicts: 0, unmatched: 0, requests: 0, cacheHits: 0 }
+        const tmKey = process.env.TMDB_API_KEY || ''
+        const tmToken = process.env.TMDB_API_TOKEN || ''
+        const tmDir = require('path').join(process.env.RUNNER_TEMP || '/tmp', 'festy-tmdb-missing-v1')
+        const tmFs = require('fs')
+        const tmCrypto = require('crypto')
+        tmFs.mkdirSync(tmDir, { recursive: true })
+        const tmAttempted = new Map()
+        const tmPending = new Map()
+        const tmRate = new AdaptiveTmdbLimiter(tmDir, {onAttempt:()=>tmStats.requests++})
+        const tmMazeHints = new Map()
+        async function tmCompatibleShow(show, maze) {
+          if(!maze)return true
+          if(maze.premiered && show.first_air_date && maze.premiered.slice(0,4)!==show.first_air_date.slice(0,4))return false
+          const known=maze.externals||{}
+          if(!known.imdb&&!known.thetvdb)return true
+          const external=await tmGet('/tv/'+show.id+'/external_ids')
+          if(!external)return false
+          if(known.imdb&&external.imdb_id&&String(known.imdb)!==String(external.imdb_id))return false
+          if(known.thetvdb&&external.tvdb_id&&String(known.thetvdb)!==String(external.tvdb_id))return false
+          return true
+        }
+        const tmNorm = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')
+        const tmDecode = s => String(s || '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').trim()
+        const tmEscape = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        function tmTag(block, tag) {
+          const m = block.match(new RegExp('<'+tag+'\\b[^>]*>([\\s\\S]*?)</'+tag+'>','i'))
+          return m ? tmDecode(m[1]) : ''
+        }
+        function tmSet(block, tag, value) {
+          if (!value) return block
+          const rx = new RegExp('(<'+tag+'\\b[^>]*>)[\\s\\S]*?(</'+tag+'>)','i')
+          return rx.test(block) ? block.replace(rx, (_,a,b) => a+tmEscape(value)+b) : block.replace(/<\/programme>\s*$/i, '  <'+tag+' lang="en">'+tmEscape(value)+'</'+tag+'>\n</programme>')
+        }
+        async function tmGet(path, params={}) {
+          if (!tmKey && !tmToken) return null
+          const query = new URLSearchParams({language:'en-US', ...params})
+          const identity = path+'?'+query.toString()
+          if (tmAttempted.has(identity)) return tmAttempted.get(identity)
+          if (tmPending.has(identity)) return tmPending.get(identity)
+          const task = (async()=>{
+            const file = require('path').join(tmDir,tmCrypto.createHash('sha256').update(identity).digest('hex')+'.json')
+            let old
+            try { old = JSON.parse(tmFs.readFileSync(file,'utf8')) } catch {}
+            const now = Date.now()
+            function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
+            const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
+            if(old?.value && now-(old.usedAt||old.fetchedAt)<90*86400000 && now-old.fetchedAt<ttl*86400000) {
+              tmStats.cacheHits++;save(old.value,old.fetchedAt);return old.value
+            }
+            let value=null
+            if(!tmRate.stopped) {
+              if(tmKey)query.set('api_key',tmKey)
+              value=await tmRate.getJson('https://api.themoviedb.org/3'+path+'?'+query,{headers:tmToken&&!tmKey?{Authorization:'Bearer '+tmToken}:{}})
+              if(value)save(value,Date.now())
+            }
+            if(!value&&old?.value&&now-old.usedAt<90*86400000){value=old.value;save(value,old.fetchedAt)}
+            return value
+          })()
+          tmPending.set(identity,task)
+          try {
+            const value=await task
+            tmAttempted.set(identity,value)
+            return value
+          } finally { tmPending.delete(identity) }
+        }
+        function tmInfo(block) {
+          const title=tmTag(block,'title')
+          const desc=tmTag(block,'desc')
+          const cats=[...block.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(x=>tmDecode(x[1]))
+          const movie=cats.some(c=>/^(?:movie|film|cinema)$/i.test(c))
+          const excluded=excludedMetadataProgramme(block)
+          const dateSuffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+          const text=dateSuffix?desc.slice(0,dateSuffix.index).trim():desc
+          const prefix=text.match(/^(?:(.*?)\s+-\s+)?(S\d+\s*E\d+)\s*(?:\.\s*|$)/i)
+          const common=tmTag(block,'episode-num').match(/S(\d+)\s*E(\d+)/i)
+          const code=(prefix?.[2]||common?.[0]||'').match(/S(\d+)\s*E(\d+)/i)
+          const episodeTitle=tmTag(block,'sub-title')||prefix?.[1]||''
+          const body=prefix?text.slice(prefix[0].length).trim():text
+          const tagDate=tmTag(block,'date')
+          const date= dateSuffix?.[1]||tagDate
+          let iso=''
+          if(/^\d{8}$/.test(date))iso=date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6,8)
+          else if(/^\d{4}-\d{2}-\d{2}$/.test(date))iso=date
+          else if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)){const [m,d,y]=date.split('/');iso=y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')}
+          const year=iso.slice(0,4)||(/^\d{4}$/.test(date)?date:'')||title.match(/\((\d{4})\)\s*$/)?.[1]||''
+          return {title,desc,cats,movie,excluded,dateSuffix,text,prefix,code,episodeTitle,body,date,iso,year,tagDate}
+        }
+        function tmDisplay(iso){return /^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso.slice(5,7)+'/'+iso.slice(8,10)+'/'+iso.slice(0,4):''}
+        function tmCompleteSynopsis(text){return typeof text==='string'&&Boolean(text.trim())&&!/(?:\.\.\.|…)[”"’')\]]*$/.test(text.trim())&&!/\b(?:read more|continue reading)\b/i.test(text)}
+        async function tmSeries(block, i) {
+          if(!i.title||i.movie||i.excluded)return block
+          // The same missing-only policy as TVMaze, plus explicit detection of metadata-only descriptions.
+          const needCategory=!i.cats.length, needBody=!i.body, needDate=!i.dateSuffix && !i.iso
+          const needTitle=!!i.code&&!i.episodeTitle, needCode=!!i.episodeTitle&&!i.code
+          if(!needCategory&&!needBody&&!needDate&&!needTitle&&!needCode)return block
+          // No schedule-day approximation: a rerun date is not an original airdate.
+          const cleanTitle=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
+          tmStats.queued++
+          const result=await tmGet('/search/tv',{query:cleanTitle})
+          const maze=tmMazeHints.get(tmNorm(cleanTitle))
+          const shows=[]
+          for(const item of result?.results||[]) {
+            if(tmNorm(item.name)!==tmNorm(cleanTitle)&&tmNorm(item.original_name)!==tmNorm(cleanTitle))continue
+            if(await tmCompatibleShow(item,maze))shows.push(item)
+          }
+          if(shows.length!==1){if(shows.length)tmStats.conflicts++;else tmStats.unmatched++;return block}
+          const show=shows[0]
+          let ep=null
+          if(i.code) {
+            const season=Number(i.code[1]),number=Number(i.code[2])
+            const seasonData=await tmGet('/tv/'+show.id+'/season/'+season)
+            ep=(seasonData?.episodes||[]).find(x=>Number(x.episode_number)===number)||null
+          } else if(i.episodeTitle) {
+            const details=await tmGet('/tv/'+show.id)
+            const matches=[]
+            for(const season of details?.seasons||[]) {
+              if(tmRate.stopped)break
+              const data=await tmGet('/tv/'+show.id+'/season/'+season.season_number)
+              for(const e of data?.episodes||[]) if(tmNorm(e.name)===tmNorm(i.episodeTitle))matches.push(e)
+            }
+            if(matches.length===1)ep=matches[0];else if(matches.length>1){tmStats.conflicts++;return block}
+          }
+          if((i.code||i.episodeTitle)&&!ep){tmStats.unmatched++;return block}
+          if(ep&&((i.episodeTitle&&tmNorm(i.episodeTitle)!==tmNorm(ep.name))||(i.iso&&ep.air_date&&i.iso!==ep.air_date)||(i.year&&ep.air_date&&!i.iso&&i.year!==ep.air_date.slice(0,4)))){tmStats.conflicts++;return block}
+          let updated=block
+          if(needCategory)updated=tmSet(updated,'category','Series')
+          let desc=i.desc
+          // Preserve a real existing synopsis exactly. Only add a missing synopsis, not the show overview in place of an episode.
+          if(needBody&&ep&&tmCompleteSynopsis(ep.overview)){
+            const metadata=i.text
+            const addition=ep.overview.trim()
+            desc=(metadata?metadata.replace(/[.\s]+$/,'')+'. ':'')+addition+(i.dateSuffix?' ('+i.dateSuffix[1]+')':'')
+          } else if(needBody&&!i.code&&!i.episodeTitle&&tmCompleteSynopsis(show.overview)) {
+            desc=show.overview.trim()+(i.dateSuffix?' ('+i.dateSuffix[1]+')':'')
+          }
+          if(ep&&needTitle&&i.prefix&&ep.name){
+            // Existing packed code is authoritative; add only the missing title.
+            desc=ep.name+' - '+desc
+          } else if(ep&&needCode&&i.episodeTitle&&Number.isInteger(ep.season_number)&&Number.isInteger(ep.episode_number)){
+            const code='S'+String(ep.season_number).padStart(2,'0')+'E'+String(ep.episode_number).padStart(2,'0')
+            if(!/\bS\d+E\d+\b/i.test(desc)){
+              const suffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+              const body=suffix?desc.slice(0,suffix.index).trim():desc
+              desc=i.episodeTitle+' - '+code+(body?'. '+body:'')+(suffix?' ('+suffix[1]+')':'')
+            }
+          }
+          if(ep&&needDate&&tmDisplay(ep.air_date))desc=(desc?desc+' ':'')+'('+tmDisplay(ep.air_date)+')'
+          if(desc!==i.desc)updated=tmSet(updated,'desc',desc)
+          if(updated!==block)tmStats.changed++
+          return updated
+        }
+        async function tmMovie(block,i) {
+          if(!i.title||!i.movie||i.excluded||i.code||i.episodeTitle)return block
+          // Reuse any complete source date. Never query a complete movie.
+          const tagIso = /^\d{8}$/.test(i.tagDate) ? i.tagDate.slice(0,4)+'-'+i.tagDate.slice(4,6)+'-'+i.tagDate.slice(6,8) :
+            /^\d{4}-\d{2}-\d{2}$/.test(i.tagDate) ? i.tagDate : ''
+          const sourceIso = i.iso || (tagIso && (!i.year || tagIso.startsWith(i.year)) ? tagIso : '')
+          const sourceDate = sourceIso ? tmDisplay(sourceIso) : (i.dateSuffix?.[1] || '')
+          let body=i.body
+          function finish(date) {
+            const desc=body+(date?(body?' ':'')+'('+date+')':'')
+            if(desc&&desc!==i.desc){tmStats.changed++;return tmSet(block,'desc',desc)}
+            return block
+          }
+          if(body&&sourceIso)return finish(sourceDate)
+          if(!tmKey&&!tmToken)return finish(sourceDate)
+          // Search once, only for missing movie fields. Keep the existing strict
+          // exact normalized title/year identity; an exact source date may
+          // distinguish otherwise ambiguous same-year results.
+          tmStats.queued++
+          const title=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
+          const year=sourceIso.slice(0,4)||i.year
+          const result=await tmGet('/search/movie',{query:title,...(year?{year}:{})})
+          let matches=(result?.results||[]).filter(x=>(tmNorm(x.title)===tmNorm(title)||tmNorm(x.original_title)===tmNorm(title))&&(!year||String(x.release_date||'').startsWith(year)))
+          if(matches.length>1&&sourceIso) {
+            const exact=matches.filter(x=>x.release_date===sourceIso)
+            if(exact.length===1)matches=exact
+          }
+          if(matches.length!==1){if(matches.length)tmStats.conflicts++;else tmStats.unmatched++;return finish(sourceDate)}
+          let movie=matches[0]
+          if(!body&&!tmCompleteSynopsis(movie.overview)&&movie.id){
+            const details=await tmGet('/movie/'+movie.id)
+            if(details)movie={...movie,...details}
+          }
+          if(!body&&tmCompleteSynopsis(movie.overview))body=movie.overview.trim()
+          let date=sourceDate
+          if(!sourceIso&&tmDisplay(movie.release_date)&&(!year||movie.release_date.startsWith(year)))date=tmDisplay(movie.release_date)
+          return finish(date)
+        }
+        async function tmFallback(block, allowMovies=true) {
+          if(!/^<programme\b/i.test(block))return block
+          const i=tmInfo(block)
+          return i.movie?(allowMovies?tmMovie(block,i):block):(!tmKey&&!tmToken?block:tmSeries(block,i))
+        }
+
+        async function main() {
+          const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+          const out = []
+          const total=parts.filter(x=>/^<programme\b/i.test(x)).length, started=Date.now()
+          const timer=setInterval(()=>stageProgress("TVMAZE ENRICHMENT",stats.programmes,total,started,JSON.stringify(stats)),30000)
+          try {
+          for (const part of parts) {
+            if (!/^<programme\b/i.test(part)) {
+              out.push(part)
+              continue
+            }
+
+            stats.programmes++
+
+            let block = part
+            const title = cleanTitleForSearch(getTag(block, 'title'))
+
+            if (!title) {
+              out.push(block)
+              continue
+            }
+
+            if (isMovie(block)) {
+              stats.skippedMovies++
+              out.push(block)
+              continue
+            }
+
+            if (excludedMetadataProgramme(block) || !needsTvmaze(block)) {
+              out.push(block)
+              continue
+            }
+
+            stats.searchedShows++
+            const show = await tvmazeSearchShow(title)
+
+            if (!show) {
+              out.push(block)
+              continue
+            }
+
+            if (tvmazeShowIsMovieLike(show)) {
+              stats.skippedMovies++
+              out.push(block)
+              continue
+            }
+
+            stats.matchedShows++
+            if (tmNorm(show.name) === tmNorm(title)) tmMazeHints.set(tmNorm(title), show)
+
+            const episodes = await tvmazeEpisodes(show.id)
+            const episode = findEpisodeForProgramme(episodes, block)
+
+            block = enrichBlockMissingOnly(block, show, episode)
+            out.push(block)
+          }
+
+          } finally {clearInterval(timer);stageProgress("TVMAZE ENRICHMENT",stats.programmes,total,started,JSON.stringify(stats))}
+
+          // TMDB gets the actual result of the completed TVMaze sweep.
+          await tmParallel(out, async (block,index) => { out[index] = await tmFallback(block) })
+          console.log('[TMDB MISSING ONLY] ' + JSON.stringify(tmStats))
+          fs.writeFileSync(guidePath, out.join(''))
+          try {
+            fs.writeFileSync(cachePath + '.tmp', JSON.stringify(cache, null, 2))
+            fs.renameSync(cachePath + '.tmp', cachePath)
+          } catch (error) { console.warn('[TVMAZE CACHE WRITE] ' + error.message) }
+
+          console.log('[TVMAZE] missing-only enrichment complete')
+          console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
+          console.log(`[TVMAZE] movies skipped: ${stats.skippedMovies}`)
+          console.log(`[TVMAZE] shows searched: ${stats.searchedShows}`)
+          console.log(`[TVMAZE] shows matched: ${stats.matchedShows}`)
+          console.log(`[TVMAZE] programmes enriched: ${stats.enriched}`)
+          console.log(`[TVMAZE] categories added: ${stats.addedCategories}`)
+          console.log(`[TVMAZE] subtitles added: ${stats.addedSubtitles}`)
+          console.log(`[TVMAZE] episode nums added: ${stats.addedEpisodeNums}`)
+          console.log(`[TVMAZE] dates added: ${stats.addedDates}`)
+          console.log(`[TVMAZE] descriptions added: ${stats.addedDescriptions}`)
+        }
+
+        main().catch(err => {
+          console.error(err)
+          process.exit(1)
+        })
+        EOF
     - name: Restore four catalogue HTTP caches (90-day retention)
       uses: actions/cache/restore@v4
       continue-on-error: true
@@ -966,6 +2096,17 @@ jobs:
         TVGUIDE_API_KEY: ${{ secrets.TVGUIDE_API_KEY }}
         TARGET_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [########------------] stage 15/34 | Catalogue grid observations and TVGuide overview, seasons, movie and programme details | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         export PYTHONPATH="$RUNNER_TEMP:$GITHUB_WORKSPACE"
         git config rebase.autoStash true
@@ -1046,10 +2187,14 @@ jobs:
             if a and b and a!=b:return False
             return samecode and bool(a and a==b)
         def candidate_texts(item,row,typ):
-            for c in item.get('synopsisCandidates',[]) or []:
+            entries=list(item.get('synopsisCandidates',[]) or [])
+            if not entries and item.get('description') and not item.get('truncated') and str(item.get('truncationStatus') or '').lower() not in ('truncated','incomplete'):
+                entries.append({'description':item['description'],'metadataVariants':item.get('metadataVariants') or [item]})
+            for c in entries:
                 if not isinstance(c,dict) or not c.get('eligible',True):continue
-                if c.get('truncationStatus','').lower() in ('truncated','incomplete'):continue
+                if str(c.get('truncationStatus') or '').lower() in ('truncated','incomplete'):continue
                 vs=c.get('metadataVariants') or item.get('metadataVariants') or [item]
+                vs=[{**item,**v} for v in vs if isinstance(v,dict)]
                 if typ=='episode' and not any(episode_match(row,v) for v in vs if isinstance(v,dict)):continue
                 if typ=='movie' and not any(v.get('type')=='movie' and (not v.get('name') or norm(lookup_title(v.get('name')))==norm(lookup_title(row['title']))) for v in vs if isinstance(v,dict)):continue
                 if typ=='series' and not any(v.get('type') in ('series','show') for v in vs if isinstance(v,dict)):continue
@@ -1095,6 +2240,56 @@ jobs:
                 for cid in reverse.get(channel,[]):result[cid,start]=vals
             print('[TVPASSPORT] mapped channels',len(mapping),'of',len(wanted),'schedule slots',len(result),flush=True)
             return result
+        import time,threading
+        def distinct_targets(rows):
+            unique={}
+            for row in rows:
+                typ=required_type(row)
+                key=(typ,norm(row.get('episodeTitle')),num(row.get('seasonNumber')),num(row.get('episodeNumber')),datefmt(row.get('airDate'))) if typ=='episode' else (typ,)
+                unique.setdefault(key,row)
+            return list(unique.values())
+        def record_items(store,folder,source=None):
+            prefix=str(folder)+'/'
+            if hasattr(store,'db') and hasattr(store,'lock'):
+                with store.lock:paths=[r[0] for r in store.db.execute('SELECT path FROM records WHERE path>=? AND path<? ORDER BY path',(prefix,prefix+'\U0010ffff'))]
+            else:paths=store.paths(prefix)
+            out=[]
+            for p in paths:
+                if not p.endswith('/metadata.json'):continue
+                if source and not p.endswith('/'+source+'/metadata.json'):continue
+                item=(store.read(p,{}) or {}).get('data',{}).get('item',{})
+                if isinstance(item,dict):out.append((p,item))
+            return out
+        def missing_targets(store,folder,rows,source=None):
+            items=record_items(store,folder,source)
+            return [row for row in distinct_targets(rows) if not any(any(candidate_texts(item,row,required_type(row))) for _,item in items)]
+        class Progress:
+            def __init__(self,name,total=None):
+                self.name=name;self.total=total;self.done=0;self.started=time.monotonic();self.extra='';self.lock=threading.Lock();self.event=threading.Event()
+                self.thread=threading.Thread(target=self._loop,daemon=True);self.thread.start();self.report()
+            def _loop(self):
+                while not self.event.wait(30):self.report()
+            def set(self,done,extra=''):
+                with self.lock:self.done=done;self.extra=extra
+            def report(self):
+                with self.lock:
+                    elapsed=max(.001,time.monotonic()-self.started);ratio=min(1,self.done/self.total) if self.total else (1 if self.total==0 else 0)
+                    n=int(ratio*20);eta=max(0,elapsed*(self.total-self.done)/self.done) if self.total and self.done else None
+                    print(f'[{self.name}] [{"#"*n+"-"*(20-n)}] {ratio*100:.1f}% | {self.done}/{self.total if self.total is not None else "?"} | elapsed={elapsed:.0f}s | ETA={str(round(eta))+"s" if eta is not None else "pending"} | {self.done/elapsed:.2f}/s | {self.extra}',flush=True)
+            def close(self):
+                self.event.set();self.thread.join();self.report()
+        def passport_body(matches):
+            bodies=[]
+            for _,desc,ep,_ in matches:
+                if not isinstance(desc,str) or not desc.strip():continue
+                text=desc.strip()
+                if ep and text.startswith(ep+' - '):text=text[len(ep)+3:].strip()
+                text=re.sub(r'^.*?\s+-\s+S\d+E\d+\.\s*','',text,flags=re.I)
+                text=re.sub(r'^S\d+E\d+\.\s*','',text,flags=re.I)
+                text=re.sub(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$','',text).strip()
+                if text and text not in bodies:bodies.append(text)
+            return bodies[0] if len(bodies)==1 else None
+
         PREFERRED_PY
         cat > "$RUNNER_TEMP/preferred_discovery.py" <<'PREFERRED_PY'
         import os,re,json,gzip,hashlib,subprocess as sp,time,pathlib,xml.etree.ElementTree as ET,unicodedata,datetime,html
@@ -1211,7 +2406,25 @@ jobs:
         # Source template emits authoritative slot metadata before packing.
         rows={}
         for line in (TMP/'preferred-grid.jsonl').open():
-            r=json.loads(line);r['kind']=kind(r);rows[tuple(slot(r['channel'],r['start']))]=r
+            r=json.loads(line);r['kind']=kind(r);r['rawIdentity']={k:r.get(k) for k in ('episodeTitle','seasonNumber','episodeNumber','airDate')};rows[tuple(slot(r['channel'],r['start']))]=r
+        # Read the output of the preserved enrichment stage. Never write guide metadata here.
+        for p in ET.parse(TMP/'preferred-fresh.xml').getroot().iter('programme'):
+            try:r=rows.get(tuple(slot(p.get('channel'),ts(p.get('start')))))
+            except (TypeError,ValueError):continue
+            if not r or r['kind']=='passport':continue
+            if r['kind']=='skip':
+                cats=[c.text or '' for c in p.findall('category')]
+                r['categories']=list(dict.fromkeys((r.get('categories') or [])+cats))
+                r['kind']=kind(r)
+            if r['kind']!='shows':continue
+            text=p.findtext('desc') or ''
+            m=re.match(r'^(?:(.*?)\s+-\s+)?S(\d+)E(\d+)(?:\.\s*|$)',text,re.I)
+            if m:
+                if not r.get('episodeTitle') and m[1]:r['episodeTitle']=m[1]
+                if not r.get('seasonNumber'):r['seasonNumber']=m[2]
+                if not r.get('episodeNumber'):r['episodeNumber']=m[3]
+            date=re.search(r'\((\d{1,2}/\d{1,2}/\d{4})\)\s*$',text)
+            if date and not r.get('airDate'):r['airDate']=date[1]
         targets={}
         # News/sports are retained as schedule-specific observations, never queued for catalogue APIs.
         import gzip,xml.etree.ElementTree as ET
@@ -1233,7 +2446,9 @@ jobs:
                         elif isinstance(v,dict):walk(v)
             walk(r.get('gridIds',{}));walk(r.get('detailIds',{}))
             return {k:sorted(v) for k,v in ids.items()}
-        for row in rows.values():
+        grid_progress=Progress("TVGUIDE CATALOGUE DISCOVERY",len(rows))
+        for row_index,row in enumerate(rows.values(),1):
+            grid_progress.set(row_index-1,f"identities={len(targets)}")
             if row['kind']=='passport':
                 title=row['title'];cats=row['categories']
                 typ='sports' if any(re.search(r'\bsports?\b',c,re.I) for c in cats) or re.search(r'\bsportscenter\b',title,re.I) else 'local-news' if re.search(r'\b(?:local news|news center maine|good day maine|WCSH|WMTW|WGME|WPFO|CBS 13)\b',title,re.I) else 'news'
@@ -1241,9 +2456,8 @@ jobs:
                 k,rec=record(title,typ,None,row['channel'],'TVGuide-Frontend',cats)
                 for src,body in [('TVGuide-Frontend',row.get('gridDescription')),('TVGuide-Programme-Details',row.get('detailDescription'))]:
                     put(rec,src,ep=row.get('episodeTitle'),date=date,desc=body)
-                matches=[x for x in passport_slots.get(tuple(slot(row['channel'],row['start'])),[]) if norm(x[0])==norm(title)]
-                if not matches:matches=[x for x in passport_slots.get(tuple(slot(row['channel'],row['start'])),[]) if x[3] and ts(x[3])==row.get('stop')]
-                if len(matches)==1:put(rec,'TVPassport-Guide',ep=row.get('episodeTitle'),date=date,desc=matches[0][1])
+                body=passport_body(passport_slots.get(tuple(slot(row['channel'],row['start'])),[]))
+                if body:put(rec,'TVPassport-Guide',ep=row.get('episodeTitle'),date=date,desc=body)
                 continue
             if row['kind'] not in ('movies','shows'):continue
             title=lookup_title(row['title']);typ=row['kind']
@@ -1258,7 +2472,8 @@ jobs:
             elif len(compatible)==1:k=compatible[0]
             elif len(compatible)>1:
                 yr=[k for k in compatible if year and str(records[k].get('year'))==year]
-                if len(yr)!=1:continue
+                if len(yr)!=1:
+                    print('[DISCOVERY] ambiguous title/year; no unsafe match:',title,flush=True);continue
                 k=yr[0]
             else:
                 k,rec=record(title,typ,year,row['channel'],'TVGuide-Frontend',row['categories'],ids);by_title.setdefault((norm(title),typ),[]).append(k)
@@ -1268,7 +2483,8 @@ jobs:
             for f,vals in ids.items():rec.setdefault('providerIds',{})[f]=sorted(set(rec['providerIds'].get(f,[])+vals))
             row['key']=k;targets.setdefault(k,[]).append(row)
             for source,body in [('TVGuide-Frontend',row.get('gridDescription')),('TVGuide-Programme-Details',row.get('detailDescription'))]:
-                put(rec,source,num(row.get('seasonNumber')),num(row.get('episodeNumber')),row.get('episodeTitle'),datefmt(row.get('airDate')),body,ids)
+                raw=row['rawIdentity'];put(rec,source,num(raw.get('seasonNumber')),num(raw.get('episodeNumber')),raw.get('episodeTitle'),datefmt(raw.get('airDate')),body,ids)
+        grid_progress.set(len(rows),f"identities={len(targets)}");grid_progress.close()
         def checkpoint():
             partitions={}
             for k,r in records.items():
@@ -1286,17 +2502,20 @@ jobs:
         KEY=os.environ.get('TVGUIDE_API_KEY')
         deadline=time.monotonic()+2700
         blocked=False
-        def fetch(path,params=None):
+        backend_counts={"cache_hits":0,"requests":0}
+        def fetch(path,params=None,force=False):
             global blocked
             cachekey=digest([path,params]);f=CACHE/(cachekey+'.json')
             try:
                 obj=json.loads(f.read_text())
-                if time.time()-obj['time']<86400*(7 if obj['status']=='missing' or '/seasons/' in path else 90):return obj['status'],obj.get('data')
+                if not force and time.time()-obj['time']<86400*(7 if obj['status']=='missing' or '/seasons/' in path else 90):
+                    backend_counts['cache_hits']+=1;return obj['status'],obj.get('data')
             except (OSError,ValueError,KeyError):pass
             if not KEY or blocked or time.monotonic()>deadline:return 'retry',None
             qs=urllib.parse.urlencode(dict(params or {},apiKey=KEY))
             for attempt in range(3):
                 try:
+                    backend_counts['requests']+=1
                     req=urllib.request.Request('https://backend.tvguide.com'+path+'?'+qs,headers={'Referer':'https://www.tvguide.com/','User-Agent':'Mozilla/5.0','Accept':'application/json'})
                     with urllib.request.urlopen(req,timeout=15) as response:data=json.load(response).get('data',{})
                     if not data:return 'ok',{}
@@ -1308,27 +2527,53 @@ jobs:
                 except (OSError,ValueError):pass
                 time.sleep(2**attempt)
             return 'retry',None
-        last=time.monotonic()
+        def source_missing(rec,rows,source):
+            items=[]
+            for path,item in record_items(store,ROOT/rec['folder']):
+                if pathlib.PurePosixPath(path).parent.name in (source_name(source),source) or item.get('sourcePath')==source:items.append(item)
+            return [r for r in distinct_targets(rows) if not any(any(candidate_texts(i,r,required_type(r))) for i in items)]
+        def programme_details_path(r):
+            v=(r.get('gridIds') or {}).get('programDetails') or (r.get('detailIds') or {}).get('programDetails')
+            if isinstance(v,str):
+                parsed=urllib.parse.urlsplit(v)
+                if parsed.netloc in ('','backend.tvguide.com') and re.fullmatch(r'/tvschedules/tvguide/programdetails/[^/]+/web',parsed.path):return parsed.path
+            return None
+        last=time.monotonic();backend_progress=Progress("TVGUIDE BACKEND",len(targets));processed=0
         for k,tr in targets.items():
             if blocked or time.monotonic()>deadline:break
             rec=records[k];ids=rec.get('providerIds',{})
+            # The primary scrape already requested individual programme details; retry only missing synopsis bodies.
+            for row in source_missing(rec,tr,'TVGuide-Programme-Details'):
+                route=programme_details_path(row)
+                if not route:continue
+                status,data=fetch(route,force=True);item=(data or {}).get('item') or {}
+                if status=='ok':
+                    for desc in (item.get('description'),item.get('longDescription'),item.get('overview')):
+                        put(rec,'TVGuide-Programme-Details',num(row.get('seasonNumber')),num(row.get('episodeNumber')),row.get('episodeTitle'),datefmt(row.get('airDate')),desc,ids)
             if rec['type']=='movies':
-                for mid in ids.get('TVGuide:movieId',[]):
-                    status,data=fetch('/movies/tvguide/'+mid+'/web')
-                    item=(data or {}).get('item') or {}
-                    if status=='ok' and norm(lookup_title(item.get('name') or item.get('title')))==norm(lookup_title(rec['name'])) and (not rec.get('year') or not item.get('releaseYear') or str(rec['year'])==str(item['releaseYear'])):
-                        for desc in (item.get('description'),item.get('overview'),item.get('longDescription')):put(rec,'TVGuide-Movie-Backend',desc=desc,ids={'TVGuide:movieId':mid})
+                if source_missing(rec,tr,'TVGuide-Movie-Backend'):
+                    for mid in ids.get('TVGuide:movieId',[]):
+                        status,data=fetch('/movies/tvguide/'+mid+'/web',force=True);item=(data or {}).get('item') or {}
+                        if status=='ok' and norm(lookup_title(item.get('name') or item.get('title')))==norm(lookup_title(rec['name'])) and (not rec.get('year') or not item.get('releaseYear') or str(rec['year'])==str(item['releaseYear'])):
+                            for desc in (item.get('description'),item.get('overview'),item.get('longDescription')):put(rec,'TVGuide-Movie-Backend',desc=desc,ids={'TVGuide:movieId':mid})
             else:
+                overview_row={**tr[0],'episodeTitle':'','seasonNumber':'','episodeNumber':'','airDate':''}
+                need_overview=bool(source_missing(rec,[overview_row],'TVGuide-Series-Backend'))
+                episode_rows=[r for r in tr if required_type(r)=='episode']
+                need_episodes=bool(source_missing(rec,episode_rows,'TVGuide-Season-Backend'))
                 for sid in sorted(set(ids.get('TVGuide:seriesId',[])+ids.get('TVGuide:showId',[]))):
-                    status,data=fetch('/shows/tvguide/'+sid+'/web')
+                    if not need_overview and not need_episodes:break
+                    status,data=fetch('/shows/tvguide/'+sid+'/web',force=need_overview)
                     item=(data or {}).get('item') or {}
                     if status=='ok' and item and norm(lookup_title(item.get('name') or item.get('title')))!=norm(lookup_title(rec['name'])):continue
                     if status=='ok':
                         for desc in (item.get('description'),item.get('overview'),item.get('longDescription')):put(rec,'TVGuide-Series-Backend',desc=desc,ids={'TVGuide:seriesId':sid})
-                    # Empty overview does not stop seasons. Only verified missing responses count.
+                    if not need_episodes:continue
+                    missing_rows=source_missing(rec,episode_rows,'TVGuide-Season-Backend')
+                    target_seasons={num(r.get('seasonNumber')) for r in missing_rows}
                     s=1;missing=0
                     while missing<2 and not blocked and time.monotonic()<deadline:
-                        status,data=fetch(f'/shows/tvguide/{sid}/seasons/{s}/web',{'componentName':'tv-object-episodes','componentDisplayName':'TV Object Episodes','componentType':'TvObjectEpisodes','episodeDetails':'true'})
+                        status,data=fetch(f'/shows/tvguide/{sid}/seasons/{s}/web',{'componentName':'tv-object-episodes','componentDisplayName':'TV Object Episodes','componentType':'TvObjectEpisodes','episodeDetails':'true'},force=(s in target_seasons or None in target_seasons))
                         if status=='retry':break
                         if status=='missing':missing+=1;s+=1;continue
                         item=(data or {}).get('item') or {}
@@ -1340,10 +2585,13 @@ jobs:
                             if n is None and not ep:continue
                             for desc in (e.get('description'),e.get('longDescription'),product.get('description')):put(rec,'TVGuide-Season-Backend',s,n,ep,date,desc,{'TVGuide:seriesId':sid})
                         s+=1
+                        backend_progress.set(processed,f"{rec['name']} season {s}; {backend_counts}")
                         if time.monotonic()-last>300:checkpoint();last=time.monotonic()
+            processed+=1;backend_progress.set(processed,str(backend_counts))
             if time.monotonic()-last>300:checkpoint();last=time.monotonic()
-        checkpoint()
-        print('[TVGUIDE BACKEND] complete or deferred; cached responses retained',flush=True)
+        backend_progress.close();checkpoint()
+        print('[TVGUIDE BACKEND] checked',processed,'/',len(targets),'deferred',len(targets)-processed,backend_counts,flush=True)
+
         PREFERRED_PY
         python -u "$RUNNER_TEMP/preferred_discovery.py"
     - name: Cross-check tvmaze and checkpoint new complete catalogue candidates
@@ -1352,6 +2600,17 @@ jobs:
         TARGET_BRANCH: ${{ github.event.repository.default_branch }}
       continue-on-error: true
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [########------------] stage 16/34 | Cross-check tvmaze and checkpoint new complete catalogue candidates | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         export PYTHONPATH="$RUNNER_TEMP:$GITHUB_WORKSPACE"
         git config rebase.autoStash true
@@ -1361,7 +2620,7 @@ jobs:
         cat > "$RUNNER_TEMP/collect-tvmaze.py" <<'PREFERRED_PY'
         from collections import Counter
         import html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error
-        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm
+        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm, distinct_targets, missing_targets, Progress
         preferred_targets=json.loads((TMP/'preferred-targets.json').read_text())
         P=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+2700
         from library_storage import LibraryStorage
@@ -1415,7 +2674,9 @@ jobs:
           if v not in variants:variants.append(v)
           for field in ('overview','description','summary','plot','longDescription','shortDescription'):
            text=strict_clean(row.get(field),SOURCE,typ,name)
-           if not text:continue
+           if not text:
+            if row.get(field):bump("rejected_incomplete")
+            continue
            entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)
            if entry is None:
             entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')
@@ -1455,6 +2716,7 @@ jobs:
           except (OSError,ValueError): bump('network_errors')
           time.sleep(min(30,2**attempt))
          raise RuntimeError('request failed after retries')
+        local_cache=threading.local()
         _live_get=get
         def get(url,params=None,headers=None,body=None):
          if body is not None:return _live_get(url,params,headers,body)
@@ -1465,7 +2727,9 @@ jobs:
          try:
           o=json.loads(f.read_text())
           # Refresh changing catalogues quickly; retain successful bodies for 90 days.
-          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30):return o['data']
+          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30) and not (getattr(local_cache,'force',False) and key in getattr(local_cache,'used',set())):
+           if hasattr(local_cache,'used'):local_cache.used.add(key)
+           bump('http_cache_hits');return o['data']
          except (OSError,ValueError,KeyError):pass
          data=_live_get(url,params,headers,body)
          if data is not None:
@@ -1486,8 +2750,7 @@ jobs:
          title=r['name']; kind='movie' if movie else 'tv'; year=str(r.get('year') or '')
          if P=='tmdb': rows=(api('/search/'+kind,{'query':title}) or {}).get('results',[]); candidates=[(x['id'],x.get('title') or x.get('name'),(x.get('release_date') or x.get('first_air_date') or '')[:4]) for x in rows]
          elif P=='tvmaze':
-          if movie:return []
-          candidates=[(x['show']['id'],x['show']['name'],(x['show'].get('premiered') or '')[:4]) for x in api('/search/shows',{'q':title}) or []]
+          candidates=[(x['show']['id'],x['show']['name'],(x['show'].get('premiered') or '')[:4]) for x in api('/search/shows',{'q':title}) or [] if not movie or str(x['show'].get('type') or '').lower() in ('movie','film','tv movie','television movie')]
          elif P=='trakt':
           k='movie' if movie else 'show'; candidates=[(x[k]['ids']['trakt'],x[k]['title'],str(x[k].get('year') or '')) for x in api('/search/'+k,{'query':title}) or [] if k in x]
          elif P=='tvdb': candidates=[(x.get('tvdb_id'),x.get('name'),str(x.get('year') or '')) for x in (api('/search',{'query':title,'type':'movie' if movie else 'series'}) or {}).get('data',[]) if x.get('tvdb_id')]
@@ -1510,7 +2773,11 @@ jobs:
            if data is None:raise RuntimeError('missing season')
            season(folder,n,data.get('episodes',[]));emit(folder/f'Season-{n:02d}','season',data,n)
          elif P=='tvmaze':
-          overview=api('/shows/'+str(i)); rows=api('/shows/'+str(i)+'/episodes',{'specials':1});
+          overview=api('/shows/'+str(i));
+          if movie:
+           if not isinstance(overview,dict) or str(overview.get('type') or '').lower() not in ('movie','film','tv movie','television movie'):raise RuntimeError('TVMaze movie unsupported')
+           emit(folder,'movie',overview);return
+          rows=api('/shows/'+str(i)+'/episodes',{'specials':1});
           if rows is None:raise RuntimeError('missing episodes')
           for n in sorted({x['season'] for x in rows}):season(folder,n,[x for x in rows if x['season']==n])
          elif P=='trakt':
@@ -1554,39 +2821,38 @@ jobs:
          for row in (overview if isinstance(overview,list) else [overview]):
           if row.get('kind')=='tv-episode':continue
           emit(folder if movie else folder/'Overview','movie' if movie else 'series',row)
+        def preferred_missing(key):
+         return missing_targets(store,ROOT/records[key]['folder'],preferred_targets[key],SOURCE)
         def preferred_cache(old,movie,key):
-         if not old:return False
-         age=time.time()-old.get('time',0)
-         if age>=90*86400:return False
-         rows=preferred_targets[key]
-         same_signature=old.get('preferredSignature')==target_signature(rows)
-         if old.get('status')!='complete':return same_signature and age<7*86400
-         folder=ROOT/records[key]['folder']
-         paths=[p for p in store.paths(str(folder)+'/') if p.endswith('/'+SOURCE+'/metadata.json')]
-         items=[(store.read(p,{}) or {}).get('data',{}).get('item',{}) for p in paths]
-         seen=set()
-         for row in rows:
-          typ=required_type(row);sig=target_signature([row])
-          if sig in seen:continue
-          seen.add(sig)
-          if not any(any(candidate_texts(i,row,typ)) for i in items if isinstance(i,dict)):return same_signature and age<7*86400
-         return True
+         return not preferred_missing(key)
         def work(pair):
          key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'
-         old=store.read(status,{})
-         if preferred_cache(old,movie,key):return 'cached'
-         if stop.is_set() or time.monotonic()>deadline:return 'deferred'
+         missing=preferred_missing(key)
+         if not missing:return ('cached',0,0)
+         if stop.is_set() or time.monotonic()>deadline:return ('deferred',len(missing),len(missing))
+         local_cache.used=set();local_cache.force=False
          try:
           ids=search(r,movie)
-          if P=='tvmaze' and movie:state='unsupported'
-          elif not ids:state='unmatched'
-          elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'
-          else:bump('matched');collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
+          if not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+          elif len(ids)>1:state='ambiguous'
+          else:
+           bump('matched');collect(r,folder,movie,ids);state='complete'
+          remaining=preferred_missing(key)
+          if remaining and local_cache.used and not stop.is_set() and time.monotonic()<deadline:
+           local_cache.force=True
+           ids=search(r,movie)
+           if len(ids)==1:collect(r,folder,movie,ids);state='complete'
+           elif not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+           else:state='ambiguous'
+           remaining=preferred_missing(key)
+          if remaining and state=='complete':state='partial'
+          if not remaining:state='complete'
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids});changed.add(status)
-          return state
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':7});changed.add(status)
+          return (state,len(missing),len(remaining))
          except Exception as e:
-          print(P,r['name'],type(e).__name__,flush=True);return 'deferred'
+          print(P,r['name'],type(e).__name__,flush=True)
+          return ('deferred',len(missing),len(preferred_missing(key)))
         def git(*args):return sp.run(['git',*args],check=True)
         def checkpoint():
          with write_lock:
@@ -1597,7 +2863,6 @@ jobs:
          title=str(r.get('name') or '').strip(); typ=str(r.get('type') or '').casefold()
          if typ in ('local-news','news','sports'):return 'inventory_'+typ
          if not title:return 'empty_title'
-         if typ=='movies':return 'unsupported_movie_catalogue'
          if re.search(r'\b(?:noticiero|noticias|news summary|news broadcast|ambient thunderstorms)\b',title,re.I):return 'news_or_ambient'
          if re.search(r'\[(?:EVENT ONLY|LIVE[- ]?EVA?N?T|LIVE[- ]?EVENT)\]|\b8K EXCLUSIVE\b|^(?:BTN\+?|ESPN\+|DAZN|BBC EVENT)\s*\d+|\b(?:ESPN\+|SOCCER)\s+PPV\b',title,re.I):return 'event_feed'
          if True:
@@ -1617,31 +2882,39 @@ jobs:
         records=eligible
         print(f'Inventory total: {inventory_total}; excluded: {sum(excluded.values())} {dict(excluded)}',flush=True)
         print('Inventory:',len(records),flush=True)
-        counts={}; last=time.monotonic(); started=last; last_report=0
-        print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
-        def report(active):
-         finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)
-         with stats_lock:snapshot=dict(stats)
-         elapsed=max(1,time.monotonic()-started)
-         eta=(total-finished)*elapsed/finished if finished else None
-         print(f"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h" if eta is not None else f"[{'-'*20}] 0.00% | 0/{total} | active={active} | ETA pending",flush=True)
-         print(f'Outcomes: {counts} | API/storage: {snapshot} | actual_average_requests_per_sec={snapshot.get("requests",0)/elapsed:.2f}',flush=True)
+        coverage=Progress(SOURCE+' STORED SYNOPSIS CHECK',len(records))
+        queue={};total_units=0;initial_missing=0;checked=0
+        for k,r in records.items():
+         units=len(distinct_targets(preferred_targets[k]));total_units+=units
+         missing=preferred_missing(k);initial_missing+=len(missing)
+         if missing:queue[k]=r
+         checked+=1;coverage.set(checked,f"unique units={total_units} stored={total_units-initial_missing} missing={initial_missing}")
+        coverage.close()
+        print(f'[{SOURCE}] unique programmes/episodes={total_units}; stored={total_units-initial_missing}; missing={initial_missing}; title groups needing requests={len(queue)}',flush=True)
+
+        deadline=time.monotonic()+2700
+        counts={'cached':len(records)-len(queue)};last=time.monotonic();processed_units=0;filled_units=0
+        progress=Progress(SOURCE+' MISSING SYNOPSIS COLLECTION',initial_missing)
         with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-         it=iter(records.items()); pending=set()
+         it=iter(queue.items());pending=set()
          def fill():
           while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:
            pair=next(it,None)
            if pair is None:break
            pending.add(pool.submit(work,pair))
-         fill();report(len(pending));last_report=time.monotonic()
+         fill()
          while pending:
           done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
           for f in done:
-           state=f.result();counts[state]=counts.get(state,0)+1
-          if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()
+           state,before,remaining=f.result();counts[state]=counts.get(state,0)+1
+           processed_units+=before;filled_units+=max(0,before-remaining)
+          with stats_lock:snapshot=dict(stats)
+          progress.set(processed_units,f'newly filled={filled_units} | still missing={initial_missing-filled_units} | active={len(pending)} | outcomes={counts} | API/storage={snapshot} | rate={rate:.2f}/s')
           if time.monotonic()-last>=300:checkpoint();last=time.monotonic()
           fill()
-        checkpoint();report(0);print('Receipt:',counts,flush=True)
+        checkpoint();progress.close()
+        print(f'[{SOURCE} RECEIPT] initial missing={initial_missing}; newly filled={filled_units}; still missing={initial_missing-filled_units}; examined missing={processed_units}; unattempted={max(0,initial_missing-processed_units)}; outcomes={counts}',flush=True)
+
         PREFERRED_PY
         python -u "$RUNNER_TEMP/collect-tvmaze.py"
     - name: Cross-check tmdb and checkpoint new complete catalogue candidates
@@ -1650,7 +2923,7 @@ jobs:
         TARGET_BRANCH: ${{ github.event.repository.default_branch }}
         TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       continue-on-error: true
-      run: "set -euo pipefail\nexport PYTHONPATH=\"$RUNNER_TEMP:$GITHUB_WORKSPACE\"\ngit config rebase.autoStash true\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit pull --rebase origin \"$TARGET_BRANCH\"\ncat > \"$RUNNER_TEMP/collect-tmdb.py\" <<'PREFERRED_PY'\nimport html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error\nfrom preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm\npreferred_targets=json.loads((TMP/'preferred-targets.json').read_text())\nP=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+2700\nfrom library_storage import LibraryStorage\nclass ProviderName(str):\n def capitalize(self):return {'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze'}[str(self)]\nstore=LibraryStorage(ProviderName(P))\ndeadline=time.monotonic()+max(0,min(2700,deadline-time.monotonic()))\nworkers,rate={'tmdb':(40,38),'tvdb':(10,2),'trakt':(10,1),'tvmaze':(10,1.5),'apple':(5,.25)}[P]\nlock=threading.Lock(); next_call=0; token=None; authlock=threading.Lock(); stop=threading.Event()\ndef norm(s): return preferred_norm(s)\ndef slug(s): return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKC',s).casefold()).strip('-')[:100] or 'unknown'\ndef save(p,x):store.save(p,x)\ndef synopsis_body(text):\n text=html.unescape(str(text or ''))\n text=re.sub(r'<[^>]+>',' ',text)\n return ' '.join(text.split())\ndef complete(text):\n return bool(re.search(r'[.!?…][\\\"”’\\')\\]]*$',text)) and not bool(re.search(r'\\bread more\\b|\\bcontinue reading\\b|\\[truncated\\]',text,re.I))\ndef clean_candidate(desc,source,typ,ep=None,title=None):\n text=synopsis_body(desc)\n if not text:return None\n text=re.sub(r'\\s*\\((?:\\d{2}/\\d{2}/\\d{4}|\\d{4})\\)\\s*$','',text).strip()\n text=re.sub(r'^(?:(.*?)\\s*[-–]\\s*)?S\\d+\\s*E\\d+(?:\\.\\s*|\\s+|$)','',text,flags=re.I)\n for prefix in (ep,title):\n  if prefix and text.casefold().startswith(str(prefix).casefold()+' - '):text=text[len(prefix)+3:].strip()\n # A 200-character TVGuide grid description is accepted only with a complete ending.\n # Longer complete descriptions are allowed; historical guide files may be enriched.\n if not complete(text):return None\n if typ in ('movie','episode'):\n  # Conservative actor-credit cleanup: parenthesized personal names after a character name.\n  text=re.sub(r'(?<=\\w)\\s*\\((?:[A-Z][a-z]+(?:[-’\\'][A-Z]?[a-z]+)?\\s+){1,3}[A-Z][a-z]+(?:[-’\\'][A-Z]?[a-z]+)?\\)', '',text)\n  text=re.sub(r'\\s*\\((?:played by|portrayed by|voiced by)\\s+[^)]+\\)','',text,flags=re.I)\n text=re.split(r'\\s+(?:Cast|Starring|Directed by|Director|Produced by|Producer|Featuring)\\s*:\\s*',text,maxsplit=1,flags=re.I)[0]\n text=re.sub(r'\\s+(?:Starring|Directed by|Produced by)\\s+[A-Z][^.!?]*[.!?]$','',text)\n text=' '.join(text.split()).strip()\n return text if complete(text) else None\nSOURCE={'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze','apple':'Apple'}[P]\nchanged=set(); write_lock=threading.RLock(); stats_lock=threading.Lock(); stats={}\ndef bump(k,n=1):\n with stats_lock:stats[k]=stats.get(k,0)+n\ndef emit(base,typ,row,season=None,episode=None):\n if not isinstance(row,dict):return\n name=row.get('name') or row.get('title') or row.get('trackName') or row.get('collectionName')\n date=row.get('air_date') or row.get('airdate') or row.get('premiered') or row.get('first_aired') or row.get('aired') or row.get('releaseDate')\n v={'type':typ,'name':name,'season':season,'episode':episode,'originalAirDate':date,'providerIds':row.get('ids') or {P:row.get('id') or row.get('trackId') or row.get('collectionId')},'duration':row.get('runtime') or row.get('duration'),'sourcePath':SOURCE}\n if typ=='episode':v['entertainmentProduct']={'type':'episode','name':name,'id':row.get('id') or row.get('trackId')}\n path=base/SOURCE/'metadata.json'\n with write_lock:\n  obj=store.read(path,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}})\n  item=obj['data']['item']; variants=item.setdefault('metadataVariants',[])\n  if v not in variants:variants.append(v)\n  for field in ('overview','description','summary','plot','longDescription','shortDescription'):\n   text=strict_clean(row.get(field),SOURCE,typ,name)\n   if not text:continue\n   entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)\n   if entry is None:\n    entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')\n   if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)\n  save(path,obj);changed.add(path);bump('records_written')\ndef emit_episode(folder,n,row):\n e=row.get('episode_number',row.get('number',row.get('episodeNumber',row.get('trackNumber'))))\n if not isinstance(e,int):return\n emit(folder/f'Season-{int(n):02d}'/f'Episode-{e:02d}','episode',row,n,e)\nfailure_lock=threading.Lock(); failures=0; fatal=None; cooldown=0\nfrom collections import deque\nfrom email.utils import parsedate_to_datetime\nrequest_window=deque(); window_limit=None; window_seconds=30; successes=0\nrate=38.0; learned=False; last_increase=time.monotonic(); generation=0\nrate_path=ROOT/'_adaptive-rate'/'progress'/'tmdb-strict-v3.json'\ndef retry_delay(headers):\n value=headers.get('Retry-After','60')\n try:return max(1,float(value))\n except (ValueError,TypeError):\n  try:return max(1,parsedate_to_datetime(value).timestamp()-time.time())\n  except (ValueError,TypeError,OverflowError):return 60\ndef feedback(headers,limited=False,request_generation=None):\n global rate,cooldown,successes,window_limit,window_seconds,learned,last_increase,generation\n with lock:\n  now=time.monotonic()\n  try:\n   info=json.loads(headers.get('X-Ratelimit','{}'))\n   limit=int(info.get('limit',0)); period=float(info.get('period',0)); remaining=int(info.get('remaining',-1))\n   if limit>0 and period>0:\n    window_limit=limit;window_seconds=period\n   if remaining==0:\n    reset=info.get('reset')\n    try:delay=max(1,float(reset)-time.time())\n    except (ValueError,TypeError):\n     try:delay=max(1,parsedate_to_datetime(reset).timestamp()-time.time())\n     except (ValueError,TypeError,OverflowError):delay=window_seconds\n    cooldown=max(cooldown,now+delay)\n  except (ValueError,TypeError,AttributeError):pass\n  # Rolling quota is enforced separately from instantaneous pacing.\n  if limited:\n   if request_generation==generation:\n    rate=max(.25,rate-1);generation+=1;learned=True;successes=0\n   delay=max(retry_delay(headers),window_seconds);cooldown=max(cooldown,now+delay)\n   print(f'Rate limited; cooldown {delay:.0f}s; learned rate={rate:.2f}/s',flush=True)\n  elif now>=cooldown and request_generation==generation and not learned:\n   successes+=1\n   if successes>=100 and now-last_increase>=max(30,window_seconds):\n    successes=0;last_increase=now;new=min(40,rate+1)\n    if new>rate:rate=new;print(f'Adaptive rate increased to {rate:.2f}/s',flush=True)\nclient=os.environ['TMDB_API_KEY'] \ndef fail(reason, immediate=False):\n global failures,fatal\n with failure_lock:\n  failures+=1\n  if immediate or failures>=6:\n   fatal=reason;stop.set()\ndef get(url,params=None,headers=None,body=None):\n global next_call,cooldown,failures\n if params: url+='?'+urllib.parse.urlencode(params)\n for attempt in range(3):\n  while True:\n   if stop.is_set() or time.monotonic()>deadline:raise RuntimeError('deferred')\n   with lock:\n    now=time.monotonic(); wait=max(0,next_call-now,cooldown-now)\n    while request_window and now-request_window[0]>=window_seconds:request_window.popleft()\n    if window_limit is not None and len(request_window)>=window_limit:wait=max(wait,request_window[len(request_window)-window_limit]+window_seconds-now)\n    if wait<=0:\n     request_generation=generation;request_window.append(now);next_call=now+1/rate;break\n   if stop.wait(min(wait,1)):raise RuntimeError('deferred')\n  bump('requests')\n  try:\n   req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'User-Agent':'ProgrammeLibrary/7.0','Accept':'application/json','Content-Type':'application/json',**(headers or {})})\n   with urllib.request.urlopen(req,timeout=30) as response:\n    raw=response.read(); content_type=response.headers.get('Content-Type','unknown')\n    try: result=json.loads(raw)\n    except (ValueError,UnicodeError):\n     bump('invalid_json'); reason=f'Non-JSON response: HTTP {response.status}, content-type={content_type}, bytes={len(raw)}';print(reason,flush=True);fail(reason);continue\n    with failure_lock:failures=0\n    feedback(response.headers,request_generation=request_generation);bump('responses');return result\n  except urllib.error.HTTPError as e:\n   bump('http_'+str(e.code)); reason=f'HTTP {e.code}; content-type={e.headers.get(\"Content-Type\",\"unknown\")}';print(reason,flush=True)\n   if e.code==404:\n    with failure_lock:failures=0\n    return None\n   if e.code in (401,403):fail(reason,True);raise RuntimeError(reason)\n   if e.code==429:\n    feedback(e.headers,limited=True,request_generation=request_generation)\n   elif e.code>=500:fail(reason)\n   else:raise RuntimeError(reason)\n  except (OSError,ValueError) as e:\n   bump('network_errors');reason=f'{type(e).__name__}: {str(e).replace(client,\"[REDACTED]\")[:300]}';print(reason,flush=True);fail(reason)\n  if stop.wait(2**attempt):raise RuntimeError('provider stopped')\n raise RuntimeError('request failed after retries')\n_live_get=get\ndef get(url,params=None,headers=None,body=None):\n if body is not None:return _live_get(url,params,headers,body)\n import hashlib\n clean_params={k:v for k,v in (params or {}).items() if k.lower() not in ('api_key','apikey','token')}\n key=hashlib.sha256(json.dumps([url,clean_params],sort_keys=True).encode()).hexdigest()\n f=TMP/'preferred-provider-http'/P/(key+'.json');f.parent.mkdir(parents=True,exist_ok=True)\n try:\n  o=json.loads(f.read_text())\n  # Refresh changing catalogues quickly; retain successful bodies for 90 days.\n  if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30):return o['data']\n except (OSError,ValueError,KeyError):pass\n data=_live_get(url,params,headers,body)\n if data is not None:\n  tmp=f.with_suffix('.'+str(threading.get_ident())+'.tmp')\n  tmp.write_text(json.dumps({'time':time.time(),'data':data}));tmp.replace(f)\n return data\ndef api(path,params=None):\n global token\n params=params or {}\n if P=='tmdb': return get('https://api.themoviedb.org/3'+path,{'api_key':os.environ['TMDB_API_KEY'],**params})\n if P=='tvmaze': return get('https://api.tvmaze.com'+path,params)\n if P=='trakt': return get('https://api.trakt.tv'+path,params,{'trakt-api-version':'2','trakt-api-key':os.environ['TRAKT_CLIENT_ID']})\n if P=='apple': raise RuntimeError('Apple disabled')\n with authlock:\n  if not token: token=get('https://api4.thetvdb.com/v4/login',body={'apikey':os.environ['TVDB_API_KEY']})['data']['token']\n return get('https://api4.thetvdb.com/v4'+path,params,{'Authorization':'Bearer '+token})\nimport tarfile\ndef names_for(r):\n names=[r['name']]; alt=r.get('alternateTitles') or []\n if isinstance(alt,list):names.extend(x for x in alt if isinstance(x,str))\n return list(dict.fromkeys(names))\ndef external_ids(obj):\n out={}\n for k,v in (obj if isinstance(obj,dict) else {}).items():\n  k={'thetvdb':'tvdb'}.get(k.lower(),k.lower())\n  if k not in ('imdb','tmdb','tvdb','trakt','tvmaze'):continue\n  for x in v if isinstance(v,list) else [v]:\n   if x and re.fullmatch(r'tt\\d+' if k=='imdb' else r'\\d+',str(x)):out.setdefault(k,set()).add(str(x))\n return out\ncross={}\ndef index_cross():\n # Read only movie and series overview metadata, never episode IDs.\n folders={str(ROOT/r['folder']):k for k,r in records.items()}\n archives=sorted(pathlib.Path('library-shards-v2').glob('*.tar.gz'))\n for provider in ('tmdb','tvdb','tvmaze','trakt'):\n  archives.extend(sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz')))\n for pos,archive in enumerate(archives):\n  with tarfile.open(archive,'r|gz') as t:\n   for m in t:\n    if not m.isfile() or not m.name.endswith(('/TMDB/metadata.json','/TheTVDB/metadata.json','/TVMaze/metadata.json','/Trakt/metadata.json')):continue\n    base=m.name.rsplit('/',2)[0]; base=base.removesuffix('/Overview'); key=folders.get(base)\n    if key is None:continue\n    try:item=(json.load(t.extractfile(m)).get('data') or {}).get('item') or {}\n    except (ValueError,AttributeError,TypeError):bump('invalid_archive_metadata');continue\n    if not isinstance(item,dict):continue\n    r=records[key]; expected='movie' if r['type']=='movies' else 'series'\n    for v in [item]+(item.get('metadataVariants') or []):\n     if not isinstance(v,dict):continue\n     if v.get('type') not in ('movie','series','show'):continue\n     if r['type'] in ('movies','shows') and (v.get('type')=='movie')!=(expected=='movie'):continue\n     if norm(v.get('name')) not in {norm(n) for n in names_for(r)}:continue\n     for field,values in external_ids(v.get('providerIds')).items():cross.setdefault(key,{}).setdefault(field,set()).update(values)\n  if pos%100==0:print(f'Cross-provider index {pos+1}/{len(archives)}; identities={len(cross)}',flush=True)\ndef resolve(key,r):\n known=external_ids(r.get('providerIds'))\n for field,values in cross.get(key,{}).items():known.setdefault(field,set()).update(values)\n names={norm(n) for n in names_for(r)}; year=str(r.get('year') or '')\n kinds=['movie'] if r['type']=='movies' else ['tv'] if r['type']=='shows' else ['movie','tv']\n def valid(item,kind):\n  return bool(item.get('id')) and any(norm(item.get(k)) in names for k in ('name','title','original_name','original_title')) and (not year or (item.get('release_date' if kind=='movie' else 'first_air_date') or '')[:4]==year)\n found=set()\n for field in ('imdb','tvdb'):\n  values=known.get(field,set())\n  if len(values)!=1:continue\n  value=next(iter(values)); data=api('/find/'+value,{'external_source':'imdb_id' if field=='imdb' else 'tvdb_id'}) or {}\n  for kind in kinds:\n   for item in (data.get(kind+'_results') or []):\n    if not isinstance(item,dict):continue\n    if valid(item,kind):found.add((kind,item['id']))\n if len(known.get('tmdb',set()))==1 and len(kinds)==1:\n  kind=kinds[0]; value=next(iter(known['tmdb'])); item=api('/'+kind+'/'+value) or {}\n  if str(item.get('id'))==value and valid(item,kind):found.add((kind,item['id']))\n if found:bump('id_matches');return sorted(found)\n for kind in kinds:\n  for name in names_for(r):\n   data=api('/search/'+kind,{'query':name}) or {}\n   for item in (data.get('results') or []):\n    if not isinstance(item,dict):continue\n    if valid(item,kind):found.add((kind,item['id']))\n if any(len(known.get(k,set()))==1 for k in ('imdb','tvdb')):\n  verified=set(); compatible=set()\n  for kind,i in found:\n   ext=api('/'+kind+'/'+str(i)+'/external_ids') or {}\n   if any(len(known.get(k,set()))==1 and ext.get(k+'_id') and str(ext[k+'_id']) not in known[k] for k in ('imdb','tvdb')):continue\n   compatible.add((kind,i))\n   if any(len(known.get(k,set()))==1 and str(ext.get(k+'_id')) in known[k] for k in ('imdb','tvdb')):verified.add((kind,i))\n  found=verified or compatible\n return sorted(found)\ndef season(folder,n,rows):\n if not isinstance(rows,list) or any(not isinstance(row,dict) for row in rows):raise RuntimeError('Missing or invalid episode list')\n for row in rows:emit_episode(folder,n,row)\n emit(folder/f'Season-{int(n):02d}','season',{'name':f'Season {n}','observedEpisodeCount':len(rows)},n)\ndef collect(r,folder,movie,ids):\n i=ids[0]; overview=None\n if P=='tmdb':\n  path=('/movie/' if movie else '/tv/')+str(i); overview=api(path)\n  if overview is None or str(overview.get('id'))!=str(i): raise RuntimeError('missing overview')\n  ext=api(path+'/external_ids') or {}\n  overview['ids']={'tmdb':i,**{k:ext[k+'_id'] for k in ('imdb','tvdb') if ext.get(k+'_id')}}\n  seasons=[] if movie else overview.get('seasons')\n  if not isinstance(seasons,list):raise RuntimeError('Missing seasons')\n  for s in seasons:\n   n=s['season_number']; p=folder/f'Season-{n:02d}'/(P+'.json')\n   # Refresh provider records; never skip an entire season merely because a file exists.\n   data=api(path+'/season/'+str(n));\n   if data is None:raise RuntimeError('missing season')\n   season(folder,n,data.get('episodes'));emit(folder/f'Season-{n:02d}','season',data,n)\n elif P=='tvmaze':\n  overview=api('/shows/'+str(i));\n  if not isinstance(overview,dict) or overview.get('id')!=i:raise RuntimeError('unverified overview')\n  overview['ids']={'tvmaze':i,**(overview.get('externals') or {})}; rows=api('/shows/'+str(i)+'/episodes',{'specials':1});\n  if not isinstance(rows,list) or any(not isinstance(x,dict) or not isinstance(x.get('season'),int) for x in rows):raise RuntimeError('missing or invalid episodes')\n  for n in sorted({x['season'] for x in rows}):season(folder,n,[x for x in rows if x['season']==n])\n elif P=='trakt':\n  path=('/movies/' if movie else '/shows/')+str(i); overview=api(path,{'extended':'full'})\n  if not movie:\n   seasons=api(path+'/seasons',{'extended':'full'});\n   if seasons is None:raise RuntimeError('missing seasons')\n   for s in seasons:\n    n=s['number']; p=folder/f'Season-{n:02d}'/(P+'.json')\n    # Refresh provider records; never skip an entire season merely because a file exists.\n    rows=api(path+'/seasons/'+str(n),{'extended':'full'});\n    if rows is None:raise RuntimeError('missing season')\n    season(folder,n,rows);emit(folder/f'Season-{n:02d}','season',s,n)\n elif P=='tvdb':\n  path=('/movies/' if movie else '/series/')+str(i); overview=api(path+'/extended')\n  if not movie:\n   for s in (overview or {}).get('data',{}).get('seasons',[]):\n    n=s.get('number'); sid=s.get('id'); typ=s.get('type') or {}; order=typ.get('name') or str(typ.get('id','unknown'))\n    if n is None or not sid:continue\n    p=folder/f'Season-{n:02d}'/('tvdb-'+slug(order)+'-'+str(sid)+'.json')\n    # Refresh provider records; never skip an entire season merely because a file exists.\n    data=api('/seasons/'+str(sid)+'/extended');\n    if data is None:raise RuntimeError('missing season')\n    season(folder,n,(data.get('data') or {}).get('episodes',[]));emit(folder/f'Season-{n:02d}','season',data.get('data') or {},n)\n else:\n  overview=[]\n  for i in ids:\n   data=api('/lookup',{'id':i,'country':'US',**({} if movie else {'entity':'tvEpisode','limit':200})});\n   if data is None:raise RuntimeError('missing lookup')\n   overview.extend(data.get('results',[]))\n  if not movie:\n   for n in sorted({x.get('collectionId') for x in overview if x.get('kind')=='tv-episode' and x.get('collectionId')}):\n\n     for x in overview:\n      if x.get('collectionId')!=n or x.get('kind')!='tv-episode':continue\n      m=re.search(r'(?:Season|Series)\\s+(\\d+)',x.get('collectionName',''),re.I)\n      if m:emit_episode(folder,int(m[1]),x)\n if overview is None:raise RuntimeError('missing overview')\n\n if P=='tvdb':overview=overview.get('data') or {}\n for row in (overview if isinstance(overview,list) else [overview]):\n  if row.get('kind')=='tv-episode':continue\n  emit(folder if movie else folder/'Overview','movie' if movie else 'series',row)\ndef cache_valid(old,movie):\n if not old:return False\n age=time.time()-old.get('time',0)\n return (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('searchVersion')==5 and old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7)\ndef preferred_cache(old,movie,key):\n if not old:return False\n age=time.time()-old.get('time',0)\n if age>=90*86400:return False\n rows=preferred_targets[key]\n same_signature=old.get('preferredSignature')==target_signature(rows)\n if old.get('status')!='complete':return same_signature and age<7*86400\n folder=ROOT/records[key]['folder']\n paths=[p for p in store.paths(str(folder)+'/') if p.endswith('/'+SOURCE+'/metadata.json')]\n items=[(store.read(p,{}) or {}).get('data',{}).get('item',{}) for p in paths]\n seen=set()\n for row in rows:\n  typ=required_type(row);sig=target_signature([row])\n  if sig in seen:continue\n  seen.add(sig)\n  if not any(any(candidate_texts(i,row,typ)) for i in items if isinstance(i,dict)):return same_signature and age<7*86400\n return True\ndef work(pair):\n key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'\n old=store.read(status,{})\n if preferred_cache(old,movie,key):return 'cached'\n if stop.is_set() or time.monotonic()>deadline:return 'deferred'\n try:\n  matches=resolve(key,r); ids=[i for kind,i in matches]\n  if not ids:state='unmatched'\n  elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'\n  else:\n   movie=matches[0][0]=='movie';bump('matched');collect(r,folder,movie,ids);state='complete'\n  with write_lock:\n   save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'searchVersion':5});changed.add(status)\n  return state\n except Exception as e:\n  print(P,r['name'],str(e).replace(client,\"[REDACTED]\")[:300],flush=True);return 'deferred'\ndef git(*args):return sp.run(['git',*args],check=True)\ndef checkpoint():\n with write_lock:\n  with lock:state={\"rate\":rate,\"learned\":learned,\"time\":time.time()}\n  store.save(rate_path,state)\n  store.checkpoint();changed.clear()\nsaved_rate=store.read(rate_path,{}) or {}\nif saved_rate.get(\"rate\"):\n rate=min(40,max(.25,float(saved_rate[\"rate\"])));learned=bool(saved_rate.get(\"learned\"))\nprint(f\"Restored adaptive rate={rate:.2f}/s; learned={learned}\",flush=True)\nrecords={k:r for k,r in store.inventory().items() if k in preferred_targets}\ninventory_total=len(records)\nrecords={k:r for k,r in records.items() if r.get('type') not in ('local-news','news','sports') and not (P=='tvmaze' and r.get('type')=='movies') and not re.search(r'\\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\\b',str(r.get('name','')),re.I)}\nprint(f'Inventory total: {inventory_total}; excluded: {inventory_total-len(records)}',flush=True)\nprint('Inventory:',len(records),flush=True)\nindex_cross()\nrecords=dict(sorted(records.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get('providerIds'))),p[1]['type'] not in ('shows','movies'),p[0])))\nprint('Cross-provider identities:',len(cross),flush=True)\ncounts={'cached':0}; queue={}\nfor key,r in records.items():\n old=store.read(ROOT/r['folder']/'progress'/(P+'-strict-v3.json'),{})\n if preferred_cache(old,r['type']=='movies',key):counts['cached']+=1\n else:queue[key]=r\nprint(f'Cached at startup: {counts[\"cached\"]}; fresh queue: {len(queue)}',flush=True)\nlast=time.monotonic(); started=last; last_report=0\nprint(f'Workers: {workers}; request rate: {rate}/s',flush=True)\ndef report(active):\n finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)\n with stats_lock:snapshot=dict(stats)\n elapsed=max(1,time.monotonic()-started)\n fresh=finished-counts.get(\"cached\",0)\n eta=(total-finished)*elapsed/fresh if fresh else None\n print(f\"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h\" if eta is not None else f\"[{'#'*filled}{'-'*(20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA pending\",flush=True)\n print(f'Outcomes: {counts} | API/storage: {snapshot} | adaptive rate={rate:.2f}/s',flush=True)\nwith cf.ThreadPoolExecutor(max_workers=workers) as pool:\n it=iter(queue.items()); pending=set()\n def fill():\n  while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:\n   pair=next(it,None)\n   if pair is None:break\n   pending.add(pool.submit(work,pair))\n fill();report(len(pending));last_report=time.monotonic()\n while pending:\n  done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)\n  for f in done:\n   state=f.result();counts[state]=counts.get(state,0)+1\n  if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()\n  if time.monotonic()-last>=300:checkpoint();last=time.monotonic()\n  fill()\ncheckpoint();report(0);print('Receipt:',counts,flush=True)\nif fatal:raise SystemExit('TMDB stopped: '+fatal)\nPREFERRED_PY\npython -u \"$RUNNER_TEMP/collect-tmdb.py\"\n"
+      run: "preferred_stage_start=$(date +%s)\npreferred_workflow_start=$(cat \"$RUNNER_TEMP/preferred-workflow-start\" 2>/dev/null || date +%s)\npython3 -u - \"$preferred_stage_start\" \"$preferred_workflow_start\" <<'WORKFLOW_PULSE' &\nimport sys,time\nstage,overall=map(int,sys.argv[1:])\nwhile True:\n print(f\"[WORKFLOW] [#########-----------] stage 17/34 | Cross-check tmdb and checkpoint new complete catalogue candidates | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending\",flush=True)\n time.sleep(30)\nWORKFLOW_PULSE\npreferred_progress_pid=$!\ntrap 'kill \"$preferred_progress_pid\" 2>/dev/null || true; wait \"$preferred_progress_pid\" 2>/dev/null || true' EXIT\nset -euo pipefail\nexport PYTHONPATH=\"$RUNNER_TEMP:$GITHUB_WORKSPACE\"\ngit config rebase.autoStash true\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit pull --rebase origin \"$TARGET_BRANCH\"\ncat > \"$RUNNER_TEMP/collect-tmdb.py\" <<'PREFERRED_PY'\nimport html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error\nfrom preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm, distinct_targets, missing_targets, Progress, episode_match, num\npreferred_targets=json.loads((TMP/'preferred-targets.json').read_text())\nP=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+2700\nfrom library_storage import LibraryStorage\nclass ProviderName(str):\n def capitalize(self):return {'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze'}[str(self)]\nstore=LibraryStorage(ProviderName(P))\ndeadline=time.monotonic()+max(0,min(2700,deadline-time.monotonic()))\nworkers,rate={'tmdb':(40,38),'tvdb':(10,2),'trakt':(10,1),'tvmaze':(10,1.5),'apple':(5,.25)}[P]\nlock=threading.Lock(); next_call=0; token=None; authlock=threading.Lock(); stop=threading.Event()\ndef norm(s): return preferred_norm(s)\ndef slug(s): return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKC',s).casefold()).strip('-')[:100] or 'unknown'\ndef save(p,x):store.save(p,x)\ndef synopsis_body(text):\n text=html.unescape(str(text or ''))\n text=re.sub(r'<[^>]+>',' ',text)\n return ' '.join(text.split())\ndef complete(text):\n return bool(re.search(r'[.!?…][\\\"”’\\')\\]]*$',text)) and not bool(re.search(r'\\bread more\\b|\\bcontinue reading\\b|\\[truncated\\]',text,re.I))\ndef clean_candidate(desc,source,typ,ep=None,title=None):\n text=synopsis_body(desc)\n if not text:return None\n text=re.sub(r'\\s*\\((?:\\d{2}/\\d{2}/\\d{4}|\\d{4})\\)\\s*$','',text).strip()\n text=re.sub(r'^(?:(.*?)\\s*[-–]\\s*)?S\\d+\\s*E\\d+(?:\\.\\s*|\\s+|$)','',text,flags=re.I)\n for prefix in (ep,title):\n  if prefix and text.casefold().startswith(str(prefix).casefold()+' - '):text=text[len(prefix)+3:].strip()\n # A 200-character TVGuide grid description is accepted only with a complete ending.\n # Longer complete descriptions are allowed; historical guide files may be enriched.\n if not complete(text):return None\n if typ in ('movie','episode'):\n  # Conservative actor-credit cleanup: parenthesized personal names after a character name.\n  text=re.sub(r'(?<=\\w)\\s*\\((?:[A-Z][a-z]+(?:[-’\\'][A-Z]?[a-z]+)?\\s+){1,3}[A-Z][a-z]+(?:[-’\\'][A-Z]?[a-z]+)?\\)', '',text)\n  text=re.sub(r'\\s*\\((?:played by|portrayed by|voiced by)\\s+[^)]+\\)','',text,flags=re.I)\n text=re.split(r'\\s+(?:Cast|Starring|Directed by|Director|Produced by|Producer|Featuring)\\s*:\\s*',text,maxsplit=1,flags=re.I)[0]\n text=re.sub(r'\\s+(?:Starring|Directed by|Produced by)\\s+[A-Z][^.!?]*[.!?]$','',text)\n text=' '.join(text.split()).strip()\n return text if complete(text) else None\nSOURCE={'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze','apple':'Apple'}[P]\nchanged=set(); write_lock=threading.RLock(); stats_lock=threading.Lock(); stats={}\ndef bump(k,n=1):\n with stats_lock:stats[k]=stats.get(k,0)+n\ndef emit(base,typ,row,season=None,episode=None):\n if not isinstance(row,dict):return\n name=row.get('name') or row.get('title') or row.get('trackName') or row.get('collectionName')\n date=row.get('air_date') or row.get('airdate') or row.get('premiered') or row.get('first_aired') or row.get('aired') or row.get('releaseDate')\n v={'type':typ,'name':name,'season':season,'episode':episode,'originalAirDate':date,'providerIds':row.get('ids') or {P:row.get('id') or row.get('trackId') or row.get('collectionId')},'duration':row.get('runtime') or row.get('duration'),'sourcePath':SOURCE}\n if typ=='episode':v['entertainmentProduct']={'type':'episode','name':name,'id':row.get('id') or row.get('trackId')}\n path=base/SOURCE/'metadata.json'\n with write_lock:\n  obj=store.read(path,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}})\n  item=obj['data']['item']; variants=item.setdefault('metadataVariants',[])\n  if v not in variants:variants.append(v)\n  for field in ('overview','description','summary','plot','longDescription','shortDescription'):\n   text=strict_clean(row.get(field),SOURCE,typ,name)\n   if not text:\n    if row.get(field):bump(\"rejected_incomplete\")\n    continue\n   entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)\n   if entry is None:\n    entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')\n   if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)\n  save(path,obj);changed.add(path);bump('records_written')\ndef emit_episode(folder,n,row):\n e=row.get('episode_number',row.get('number',row.get('episodeNumber',row.get('trackNumber'))))\n if not isinstance(e,int):return\n emit(folder/f'Season-{int(n):02d}'/f'Episode-{e:02d}','episode',row,n,e)\nfailure_lock=threading.Lock(); failures=0; fatal=None; cooldown=0\nfrom collections import deque\nfrom email.utils import parsedate_to_datetime\nrequest_window=deque(); window_limit=None; window_seconds=30; successes=0\nrate=38.0; learned=False; last_increase=time.monotonic(); generation=0\nrate_path=ROOT/'_adaptive-rate'/'progress'/'tmdb-strict-v3.json'\ndef retry_delay(headers):\n value=headers.get('Retry-After','60')\n try:return max(1,float(value))\n except (ValueError,TypeError):\n  try:return max(1,parsedate_to_datetime(value).timestamp()-time.time())\n  except (ValueError,TypeError,OverflowError):return 60\ndef feedback(headers,limited=False,request_generation=None):\n global rate,cooldown,successes,window_limit,window_seconds,learned,last_increase,generation\n with lock:\n  now=time.monotonic()\n  try:\n   info=json.loads(headers.get('X-Ratelimit','{}'))\n   limit=int(info.get('limit',0)); period=float(info.get('period',0)); remaining=int(info.get('remaining',-1))\n   if limit>0 and period>0:\n    window_limit=limit;window_seconds=period\n   if remaining==0:\n    reset=info.get('reset')\n    try:delay=max(1,float(reset)-time.time())\n    except (ValueError,TypeError):\n     try:delay=max(1,parsedate_to_datetime(reset).timestamp()-time.time())\n     except (ValueError,TypeError,OverflowError):delay=window_seconds\n    cooldown=max(cooldown,now+delay)\n  except (ValueError,TypeError,AttributeError):pass\n  # Rolling quota is enforced separately from instantaneous pacing.\n  if limited:\n   if request_generation==generation:\n    rate=max(.25,rate-1);generation+=1;learned=True;successes=0\n   delay=max(retry_delay(headers),window_seconds);cooldown=max(cooldown,now+delay)\n   print(f'Rate limited; cooldown {delay:.0f}s; learned rate={rate:.2f}/s',flush=True)\n  elif now>=cooldown and request_generation==generation and not learned:\n   successes+=1\n   if successes>=100 and now-last_increase>=max(30,window_seconds):\n    successes=0;last_increase=now;new=min(40,rate+1)\n    if new>rate:rate=new;print(f'Adaptive rate increased to {rate:.2f}/s',flush=True)\nclient=os.environ['TMDB_API_KEY'] \ndef fail(reason, immediate=False):\n global failures,fatal\n with failure_lock:\n  failures+=1\n  if immediate or failures>=6:\n   fatal=reason;stop.set()\ndef get(url,params=None,headers=None,body=None):\n global next_call,cooldown,failures\n if params: url+='?'+urllib.parse.urlencode(params)\n for attempt in range(3):\n  while True:\n   if stop.is_set() or time.monotonic()>deadline:raise RuntimeError('deferred')\n   with lock:\n    now=time.monotonic(); wait=max(0,next_call-now,cooldown-now)\n    while request_window and now-request_window[0]>=window_seconds:request_window.popleft()\n    if window_limit is not None and len(request_window)>=window_limit:wait=max(wait,request_window[len(request_window)-window_limit]+window_seconds-now)\n    if wait<=0:\n     request_generation=generation;request_window.append(now);next_call=now+1/rate;break\n   if stop.wait(min(wait,1)):raise RuntimeError('deferred')\n  bump('requests')\n  try:\n   req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'User-Agent':'ProgrammeLibrary/7.0','Accept':'application/json','Content-Type':'application/json',**(headers or {})})\n   with urllib.request.urlopen(req,timeout=30) as response:\n    raw=response.read(); content_type=response.headers.get('Content-Type','unknown')\n    try: result=json.loads(raw)\n    except (ValueError,UnicodeError):\n     bump('invalid_json'); reason=f'Non-JSON response: HTTP {response.status}, content-type={content_type}, bytes={len(raw)}';print(reason,flush=True);fail(reason);continue\n    with failure_lock:failures=0\n    feedback(response.headers,request_generation=request_generation);bump('responses');return result\n  except urllib.error.HTTPError as e:\n   bump('http_'+str(e.code)); reason=f'HTTP {e.code}; content-type={e.headers.get(\"Content-Type\",\"unknown\")}';print(reason,flush=True)\n   if e.code==404:\n    with failure_lock:failures=0\n    return None\n   if e.code in (401,403):fail(reason,True);raise RuntimeError(reason)\n   if e.code==429:\n    feedback(e.headers,limited=True,request_generation=request_generation)\n   elif e.code>=500:fail(reason)\n   else:raise RuntimeError(reason)\n  except (OSError,ValueError) as e:\n   bump('network_errors');reason=f'{type(e).__name__}: {str(e).replace(client,\"[REDACTED]\")[:300]}';print(reason,flush=True);fail(reason)\n  if stop.wait(2**attempt):raise RuntimeError('provider stopped')\n raise RuntimeError('request failed after retries')\nlocal_cache=threading.local()\n_live_get=get\ndef get(url,params=None,headers=None,body=None):\n if body is not None:return _live_get(url,params,headers,body)\n import hashlib\n clean_params={k:v for k,v in (params or {}).items() if k.lower() not in ('api_key','apikey','token')}\n key=hashlib.sha256(json.dumps([url,clean_params],sort_keys=True).encode()).hexdigest()\n f=TMP/'preferred-provider-http'/P/(key+'.json');f.parent.mkdir(parents=True,exist_ok=True)\n try:\n  o=json.loads(f.read_text())\n  # Refresh changing catalogues quickly; retain successful bodies for 90 days.\n  if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30) and not (getattr(local_cache,'force',False) and key in getattr(local_cache,'used',set())):\n   if hasattr(local_cache,'used'):local_cache.used.add(key)\n   bump('http_cache_hits');return o['data']\n except (OSError,ValueError,KeyError):pass\n # Reuse exact en-US responses fetched by the original enrichment step.\n if not getattr(local_cache,'force',False) and url.startswith('https://api.themoviedb.org/3'):\n  path=url.removeprefix('https://api.themoviedb.org/3')\n  query=urllib.parse.urlencode({'language':'en-US',**clean_params})\n  cached=TMP/'festy-tmdb-missing-v1'/(hashlib.sha256((path+'?'+query).encode()).hexdigest()+'.json')\n  try:\n   prior=json.loads(cached.read_text())\n   if time.time()-prior['fetchedAt']/1000<86400*(1 if '/season/' in path else 30) and prior.get('value') is not None:\n    local_cache.used.add(key);bump('enrichment_cache_hits');return prior['value']\n  except (OSError,ValueError,KeyError,AttributeError):pass\n data=_live_get(url,params,headers,body)\n if data is not None:\n  tmp=f.with_suffix('.'+str(threading.get_ident())+'.tmp')\n  tmp.write_text(json.dumps({'time':time.time(),'data':data}));tmp.replace(f)\n return data\ndef api(path,params=None):\n global token\n params=params or {}\n if P=='tmdb': return get('https://api.themoviedb.org/3'+path,{'api_key':os.environ['TMDB_API_KEY'],**params})\n if P=='tvmaze': return get('https://api.tvmaze.com'+path,params)\n if P=='trakt': return get('https://api.trakt.tv'+path,params,{'trakt-api-version':'2','trakt-api-key':os.environ['TRAKT_CLIENT_ID']})\n if P=='apple': raise RuntimeError('Apple disabled')\n with authlock:\n  if not token: token=get('https://api4.thetvdb.com/v4/login',body={'apikey':os.environ['TVDB_API_KEY']})['data']['token']\n return get('https://api4.thetvdb.com/v4'+path,params,{'Authorization':'Bearer '+token})\nimport tarfile\ndef names_for(r):\n names=[r['name']]; alt=r.get('alternateTitles') or []\n if isinstance(alt,list):names.extend(x for x in alt if isinstance(x,str))\n return list(dict.fromkeys(names))\ndef external_ids(obj):\n out={}\n for k,v in (obj if isinstance(obj,dict) else {}).items():\n  k={'thetvdb':'tvdb'}.get(k.lower(),k.lower())\n  if k not in ('imdb','tmdb','tvdb','trakt','tvmaze'):continue\n  for x in v if isinstance(v,list) else [v]:\n   if x and re.fullmatch(r'tt\\d+' if k=='imdb' else r'\\d+',str(x)):out.setdefault(k,set()).add(str(x))\n return out\ncross={}\ndef index_cross():\n # Read only movie and series overview metadata, never episode IDs.\n folders={str(ROOT/r['folder']):k for k,r in records.items()}\n archives=sorted(pathlib.Path('library-shards-v2').glob('*.tar.gz'))\n for provider in ('tmdb','tvdb','tvmaze','trakt'):\n  archives.extend(sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz')))\n for pos,archive in enumerate(archives):\n  with tarfile.open(archive,'r|gz') as t:\n   for m in t:\n    if not m.isfile() or not m.name.endswith(('/TMDB/metadata.json','/TheTVDB/metadata.json','/TVMaze/metadata.json','/Trakt/metadata.json')):continue\n    base=m.name.rsplit('/',2)[0]; base=base.removesuffix('/Overview'); key=folders.get(base)\n    if key is None:continue\n    try:item=(json.load(t.extractfile(m)).get('data') or {}).get('item') or {}\n    except (ValueError,AttributeError,TypeError):bump('invalid_archive_metadata');continue\n    if not isinstance(item,dict):continue\n    r=records[key]; expected='movie' if r['type']=='movies' else 'series'\n    for v in [item]+(item.get('metadataVariants') or []):\n     if not isinstance(v,dict):continue\n     if v.get('type') not in ('movie','series','show'):continue\n     if r['type'] in ('movies','shows') and (v.get('type')=='movie')!=(expected=='movie'):continue\n     if norm(v.get('name')) not in {norm(n) for n in names_for(r)}:continue\n     for field,values in external_ids(v.get('providerIds')).items():cross.setdefault(key,{}).setdefault(field,set()).update(values)\n  if pos%100==0:print(f'Cross-provider index {pos+1}/{len(archives)}; identities={len(cross)}',flush=True)\ndef resolve(key,r):\n known=external_ids(r.get('providerIds'))\n for field,values in cross.get(key,{}).items():known.setdefault(field,set()).update(values)\n names={norm(n) for n in names_for(r)}; year=str(r.get('year') or '')\n kinds=['movie'] if r['type']=='movies' else ['tv'] if r['type']=='shows' else ['movie','tv']\n def valid(item,kind):\n  return bool(item.get('id')) and any(norm(item.get(k)) in names for k in ('name','title','original_name','original_title')) and (not year or (item.get('release_date' if kind=='movie' else 'first_air_date') or '')[:4]==year)\n found=set()\n for field in ('imdb','tvdb'):\n  values=known.get(field,set())\n  if len(values)!=1:continue\n  value=next(iter(values)); data=api('/find/'+value,{'external_source':'imdb_id' if field=='imdb' else 'tvdb_id'}) or {}\n  for kind in kinds:\n   for item in (data.get(kind+'_results') or []):\n    if not isinstance(item,dict):continue\n    if valid(item,kind):found.add((kind,item['id']))\n if len(known.get('tmdb',set()))==1 and len(kinds)==1:\n  kind=kinds[0]; value=next(iter(known['tmdb'])); item=api('/'+kind+'/'+value) or {}\n  if str(item.get('id'))==value and valid(item,kind):found.add((kind,item['id']))\n if found:bump('id_matches');return sorted(found)\n for kind in kinds:\n  for name in names_for(r):\n   data=api('/search/'+kind,{'query':name}) or {}\n   for item in (data.get('results') or []):\n    if not isinstance(item,dict):continue\n    if valid(item,kind):found.add((kind,item['id']))\n if any(len(known.get(k,set()))==1 for k in ('imdb','tvdb')):\n  verified=set(); compatible=set()\n  for kind,i in found:\n   ext=api('/'+kind+'/'+str(i)+'/external_ids') or {}\n   if any(len(known.get(k,set()))==1 and ext.get(k+'_id') and str(ext[k+'_id']) not in known[k] for k in ('imdb','tvdb')):continue\n   compatible.add((kind,i))\n   if any(len(known.get(k,set()))==1 and str(ext.get(k+'_id')) in known[k] for k in ('imdb','tvdb')):verified.add((kind,i))\n  found=verified or compatible\n return sorted(found)\ndef season(folder,n,rows):\n if not isinstance(rows,list) or any(not isinstance(row,dict) for row in rows):raise RuntimeError('Missing or invalid episode list')\n for row in rows:emit_episode(folder,n,row)\n emit(folder/f'Season-{int(n):02d}','season',{'name':f'Season {n}','observedEpisodeCount':len(rows)},n)\ndef remaining_for_current():\n return preferred_missing(local_cache.target_key)\ndef season_order(rows,field):\n targets={num(r.get('seasonNumber')) for r in remaining_for_current()}\n return sorted(rows,key=lambda row:(num(row.get(field)) not in targets,num(row.get(field)) if num(row.get(field)) is not None else 99999))\ndef target_episode(n,row,needed):\n v={'type':'episode','name':row.get('name') or row.get('title'),'season':n,'episode':row.get('episode_number',row.get('number',row.get('episodeNumber'))),'originalAirDate':row.get('air_date') or row.get('airdate') or row.get('first_aired') or row.get('aired')}\n return any(episode_match(r,v) for r in needed)\ndef collect(r,folder,movie,ids):\n i=ids[0]; overview=None\n if P=='tmdb':\n  path=('/movie/' if movie else '/tv/')+str(i); overview=api(path)\n  if overview is None or str(overview.get('id'))!=str(i): raise RuntimeError('missing overview')\n  ext=api(path+'/external_ids') or {}\n  overview['ids']={'tmdb':i,**{k:ext[k+'_id'] for k in ('imdb','tvdb') if ext.get(k+'_id')}}\n  seasons=[] if movie else overview.get('seasons')\n  if not isinstance(seasons,list):raise RuntimeError('Missing seasons')\n  emit(folder if movie else folder/'Overview','movie' if movie else 'series',overview)\n  for s in season_order(seasons,'season_number'):\n   if not remaining_for_current():break\n   n=s['season_number']; p=folder/f'Season-{n:02d}'/(P+'.json')\n   # Refresh provider records; never skip an entire season merely because a file exists.\n   data=api(path+'/season/'+str(n));\n   if data is None:raise RuntimeError('missing season')\n   season(folder,n,data.get('episodes'));emit(folder/f'Season-{n:02d}','season',data,n)\n   needed=remaining_for_current()\n   for row in data.get('episodes') or []:\n    if target_episode(n,row,needed) and isinstance(row.get('episode_number'),int):\n     detail=api(path+'/season/'+str(n)+'/episode/'+str(row['episode_number']))\n     if isinstance(detail,dict) and detail.get('episode_number')==row['episode_number']:emit_episode(folder,n,{**row,**detail})\n elif P=='tvmaze':\n  overview=api('/shows/'+str(i));\n  if not isinstance(overview,dict) or overview.get('id')!=i:raise RuntimeError('unverified overview')\n  overview['ids']={'tvmaze':i,**(overview.get('externals') or {})}; rows=api('/shows/'+str(i)+'/episodes',{'specials':1});\n  if not isinstance(rows,list) or any(not isinstance(x,dict) or not isinstance(x.get('season'),int) for x in rows):raise RuntimeError('missing or invalid episodes')\n  for n in sorted({x['season'] for x in rows}):season(folder,n,[x for x in rows if x['season']==n])\n elif P=='trakt':\n  path=('/movies/' if movie else '/shows/')+str(i); overview=api(path,{'extended':'full'})\n  if not movie:\n   seasons=api(path+'/seasons',{'extended':'full'});\n   if seasons is None:raise RuntimeError('missing seasons')\n   for s in seasons:\n    n=s['number']; p=folder/f'Season-{n:02d}'/(P+'.json')\n    # Refresh provider records; never skip an entire season merely because a file exists.\n    rows=api(path+'/seasons/'+str(n),{'extended':'full'});\n    if rows is None:raise RuntimeError('missing season')\n    season(folder,n,rows);emit(folder/f'Season-{n:02d}','season',s,n)\n elif P=='tvdb':\n  path=('/movies/' if movie else '/series/')+str(i); overview=api(path+'/extended')\n  if not movie:\n   for s in (overview or {}).get('data',{}).get('seasons',[]):\n    n=s.get('number'); sid=s.get('id'); typ=s.get('type') or {}; order=typ.get('name') or str(typ.get('id','unknown'))\n    if n is None or not sid:continue\n    p=folder/f'Season-{n:02d}'/('tvdb-'+slug(order)+'-'+str(sid)+'.json')\n    # Refresh provider records; never skip an entire season merely because a file exists.\n    data=api('/seasons/'+str(sid)+'/extended');\n    if data is None:raise RuntimeError('missing season')\n    season(folder,n,(data.get('data') or {}).get('episodes',[]));emit(folder/f'Season-{n:02d}','season',data.get('data') or {},n)\n else:\n  overview=[]\n  for i in ids:\n   data=api('/lookup',{'id':i,'country':'US',**({} if movie else {'entity':'tvEpisode','limit':200})});\n   if data is None:raise RuntimeError('missing lookup')\n   overview.extend(data.get('results',[]))\n  if not movie:\n   for n in sorted({x.get('collectionId') for x in overview if x.get('kind')=='tv-episode' and x.get('collectionId')}):\n\n     for x in overview:\n      if x.get('collectionId')!=n or x.get('kind')!='tv-episode':continue\n      m=re.search(r'(?:Season|Series)\\s+(\\d+)',x.get('collectionName',''),re.I)\n      if m:emit_episode(folder,int(m[1]),x)\n if overview is None:raise RuntimeError('missing overview')\n\n if P=='tvdb':overview=overview.get('data') or {}\n for row in (overview if isinstance(overview,list) else [overview]):\n  if row.get('kind')=='tv-episode':continue\n  emit(folder if movie else folder/'Overview','movie' if movie else 'series',row)\ndef cache_valid(old,movie):\n if not old:return False\n age=time.time()-old.get('time',0)\n return (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('searchVersion')==5 and old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7)\ndef preferred_missing(key):\n return missing_targets(store,ROOT/records[key]['folder'],preferred_targets[key],SOURCE)\ndef preferred_cache(old,movie,key):\n return not preferred_missing(key)\ndef work(pair):\n key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'\n missing=preferred_missing(key)\n if not missing:return ('cached',0,0)\n if stop.is_set() or time.monotonic()>deadline:return ('deferred',len(missing),len(missing))\n local_cache.used=set();local_cache.force=False;local_cache.target_key=key\n try:\n  ids=[i for _,i in resolve(key,r)]\n  if not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'\n  elif len(ids)>1:state='ambiguous'\n  else:\n   bump('matched');collect(r,folder,movie,ids);state='complete'\n  remaining=preferred_missing(key)\n  if remaining and local_cache.used and not stop.is_set() and time.monotonic()<deadline:\n   local_cache.force=True\n   ids=[i for _,i in resolve(key,r)]\n   if len(ids)==1:collect(r,folder,movie,ids);state='complete'\n   elif not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'\n   else:state='ambiguous'\n   remaining=preferred_missing(key)\n  if remaining and state=='complete':state='partial'\n  if not remaining:state='complete'\n  with write_lock:\n   save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':7});changed.add(status)\n  return (state,len(missing),len(remaining))\n except Exception as e:\n  print(P,r['name'],type(e).__name__,flush=True)\n  return ('deferred',len(missing),len(preferred_missing(key)))\ndef git(*args):return sp.run(['git',*args],check=True)\ndef checkpoint():\n with write_lock:\n  with lock:state={\"rate\":rate,\"learned\":learned,\"time\":time.time()}\n  store.save(rate_path,state)\n  store.checkpoint();changed.clear()\nsaved_rate=store.read(rate_path,{}) or {}\nif saved_rate.get(\"rate\"):\n rate=min(40,max(.25,float(saved_rate[\"rate\"])));learned=bool(saved_rate.get(\"learned\"))\nprint(f\"Restored adaptive rate={rate:.2f}/s; learned={learned}\",flush=True)\nrecords={k:r for k,r in store.inventory().items() if k in preferred_targets}\ninventory_total=len(records)\nrecords={k:r for k,r in records.items() if r.get('type') not in ('local-news','news','sports') and not (P=='tvmaze' and r.get('type')=='movies') and not re.search(r'\\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\\b',str(r.get('name','')),re.I)}\nprint(f'Inventory total: {inventory_total}; excluded: {inventory_total-len(records)}',flush=True)\nprint('Inventory:',len(records),flush=True)\ncoverage=Progress(SOURCE+' STORED SYNOPSIS CHECK',len(records))\nqueue={};total_units=0;initial_missing=0;checked=0\nfor k,r in records.items():\n units=len(distinct_targets(preferred_targets[k]));total_units+=units\n missing=preferred_missing(k);initial_missing+=len(missing)\n if missing:queue[k]=r\n checked+=1;coverage.set(checked,f\"unique units={total_units} stored={total_units-initial_missing} missing={initial_missing}\")\ncoverage.close()\nprint(f'[{SOURCE}] unique programmes/episodes={total_units}; stored={total_units-initial_missing}; missing={initial_missing}; title groups needing requests={len(queue)}',flush=True)\nif queue:\n index_cross()\n queue=dict(sorted(queue.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get(\"providerIds\"))),p[0])))\ndeadline=time.monotonic()+2700\ncounts={'cached':len(records)-len(queue)};last=time.monotonic();processed_units=0;filled_units=0\nprogress=Progress(SOURCE+' MISSING SYNOPSIS COLLECTION',initial_missing)\nwith cf.ThreadPoolExecutor(max_workers=workers) as pool:\n it=iter(queue.items());pending=set()\n def fill():\n  while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:\n   pair=next(it,None)\n   if pair is None:break\n   pending.add(pool.submit(work,pair))\n fill()\n while pending:\n  done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)\n  for f in done:\n   state,before,remaining=f.result();counts[state]=counts.get(state,0)+1\n   processed_units+=before;filled_units+=max(0,before-remaining)\n  with stats_lock:snapshot=dict(stats)\n  progress.set(processed_units,f'newly filled={filled_units} | still missing={initial_missing-filled_units} | active={len(pending)} | outcomes={counts} | API/storage={snapshot} | rate={rate:.2f}/s')\n  if time.monotonic()-last>=300:checkpoint();last=time.monotonic()\n  fill()\ncheckpoint();progress.close()\nprint(f'[{SOURCE} RECEIPT] initial missing={initial_missing}; newly filled={filled_units}; still missing={initial_missing-filled_units}; examined missing={processed_units}; unattempted={max(0,initial_missing-processed_units)}; outcomes={counts}',flush=True)\nif fatal:raise SystemExit(SOURCE+' stopped: '+fatal)\n\nPREFERRED_PY\npython -u \"$RUNNER_TEMP/collect-tmdb.py\"\n"
     - name: Cross-check tvdb and checkpoint new complete catalogue candidates
       env:
         PROVIDER: tvdb
@@ -1658,6 +2931,17 @@ jobs:
         TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
       continue-on-error: true
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##########----------] stage 18/34 | Cross-check tvdb and checkpoint new complete catalogue candidates | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         export PYTHONPATH="$RUNNER_TEMP:$GITHUB_WORKSPACE"
         git config rebase.autoStash true
@@ -1666,7 +2950,7 @@ jobs:
         git pull --rebase origin "$TARGET_BRANCH"
         cat > "$RUNNER_TEMP/collect-tvdb.py" <<'PREFERRED_PY'
         import html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error
-        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm
+        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm, distinct_targets, missing_targets, Progress, episode_match, num
         preferred_targets=json.loads((TMP/'preferred-targets.json').read_text())
         P=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+2700
         from library_storage import LibraryStorage
@@ -1726,7 +3010,9 @@ jobs:
           if v not in variants:variants.append(v)
           for field in ('overview','description','summary','plot','longDescription','shortDescription'):
            text=strict_clean(row.get(field),SOURCE,typ,name)
-           if not text:continue
+           if not text:
+            if row.get(field):bump("rejected_incomplete")
+            continue
            entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)
            if entry is None:
             entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')
@@ -1828,6 +3114,7 @@ jobs:
            bump('network_errors');reason=f'{type(e).__name__}: {str(e).replace(client,"[REDACTED]")[:300]}';print(reason,flush=True);fail(reason)
           if stop.wait(2**attempt):raise RuntimeError('provider stopped')
          raise RuntimeError('request failed after retries')
+        local_cache=threading.local()
         _live_get=get
         def get(url,params=None,headers=None,body=None):
          if body is not None:return _live_get(url,params,headers,body)
@@ -1838,7 +3125,9 @@ jobs:
          try:
           o=json.loads(f.read_text())
           # Refresh changing catalogues quickly; retain successful bodies for 90 days.
-          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30):return o['data']
+          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30) and not (getattr(local_cache,'force',False) and key in getattr(local_cache,'used',set())):
+           if hasattr(local_cache,'used'):local_cache.used.add(key)
+           bump('http_cache_hits');return o['data']
          except (OSError,ValueError,KeyError):pass
          data=_live_get(url,params,headers,body)
          if data is not None:
@@ -1899,7 +3188,7 @@ jobs:
         def resolve(key,r):
          known=external_ids(r.get('providerIds')); names={norm(n) for n in names_for(r)}
          for field,values in cross.get(key,{}).items():known.setdefault(field,set()).update(values)
-         kinds=[True] if r['type']=='movies' else [False,True]
+         kinds=[True] if r['type']=='movies' else [False]
          found=set()
          for field in ('tvdb','imdb'):
           values=known.get(field,set())
@@ -1934,6 +3223,14 @@ jobs:
         def season(folder,n,rows):
          for row in rows:emit_episode(folder,n,row)
          emit(folder/f'Season-{int(n):02d}','season',{'name':f'Season {n}','observedEpisodeCount':len(rows)},n)
+        def remaining_for_current():
+         return preferred_missing(local_cache.target_key)
+        def season_order(rows,field):
+         targets={num(r.get('seasonNumber')) for r in remaining_for_current()}
+         return sorted(rows,key=lambda row:(num(row.get(field)) not in targets,num(row.get(field)) if num(row.get(field)) is not None else 99999))
+        def target_episode(n,row,needed):
+         v={'type':'episode','name':row.get('name') or row.get('title'),'season':n,'episode':row.get('episode_number',row.get('number',row.get('episodeNumber'))),'originalAirDate':row.get('air_date') or row.get('airdate') or row.get('first_aired') or row.get('aired')}
+         return any(episode_match(r,v) for r in needed)
         def collect(r,folder,movie,ids):
          i=ids[0]; overview=None
          if P=='tmdb':
@@ -1965,7 +3262,9 @@ jobs:
           if str(((overview or {}).get('data') or {}).get('id'))!=str(i):raise RuntimeError('Unverified overview')
           if not movie:
            if not isinstance((overview.get('data') or {}).get('seasons'),list):raise RuntimeError('missing series seasons')
-           for s in overview['data']['seasons']:
+           emit(folder/'Overview','series',overview['data'])
+           for s in season_order(overview['data']['seasons'],'number'):
+            if not remaining_for_current():break
             n=s.get('number'); sid=s.get('id'); typ=s.get('type') or {}; order=typ.get('name') or str(typ.get('id','unknown'))
             if n is None or not sid:continue
             p=folder/f'Season-{n:02d}'/('tvdb-'+slug(order)+'-'+str(sid)+'.json')
@@ -1975,6 +3274,11 @@ jobs:
 
             if not isinstance((data.get('data') or {}).get('episodes'),list):raise RuntimeError('missing season episodes')
             season(folder,n,data['data']['episodes']);emit(folder/f'Season-{n:02d}','season',data.get('data') or {},n)
+            needed=remaining_for_current()
+            for row in data['data']['episodes']:
+             if target_episode(n,row,needed) and row.get('id'):
+              detail=(api('/episodes/'+str(row['id'])+'/extended') or {}).get('data') or {}
+              if str(detail.get('id'))==str(row['id']):emit_episode(folder,n,{**row,**detail})
          else:
           overview=[]
           for i in ids:
@@ -2000,46 +3304,38 @@ jobs:
          if not old:return False
          age=time.time()-old.get('time',0)
          return (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('searchVersion')==5 and old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7)
+        def preferred_missing(key):
+         return missing_targets(store,ROOT/records[key]['folder'],preferred_targets[key],SOURCE)
         def preferred_cache(old,movie,key):
-         if not old:return False
-         age=time.time()-old.get('time',0)
-         if age>=90*86400:return False
-         rows=preferred_targets[key]
-         same_signature=old.get('preferredSignature')==target_signature(rows)
-         if old.get('status')!='complete':return same_signature and age<7*86400
-         folder=ROOT/records[key]['folder']
-         paths=[p for p in store.paths(str(folder)+'/') if p.endswith('/'+SOURCE+'/metadata.json')]
-         items=[(store.read(p,{}) or {}).get('data',{}).get('item',{}) for p in paths]
-         seen=set()
-         for row in rows:
-          typ=required_type(row);sig=target_signature([row])
-          if sig in seen:continue
-          seen.add(sig)
-          if not any(any(candidate_texts(i,row,typ)) for i in items if isinstance(i,dict)):return same_signature and age<7*86400
-         return True
+         return not preferred_missing(key)
         def work(pair):
          key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'
-         old=store.read(status,{})
-         if preferred_cache(old,movie,key):return 'cached'
-         if stop.is_set() or time.monotonic()>deadline:return 'deferred'
+         missing=preferred_missing(key)
+         if not missing:return ('cached',0,0)
+         if stop.is_set() or time.monotonic()>deadline:return ('deferred',len(missing),len(missing))
+         local_cache.used=set();local_cache.force=False;local_cache.target_key=key
          try:
-          ids=old.get('providerIds',[]) if old.get('status')=='complete' else []
-          if ids and old.get('movie') is not None:movie=old['movie']
-          elif ids and r['type']!='movies':ids=[]
-          if not ids:
-           matches=resolve(key,r)
-           if len(matches)==1:movie,i=matches[0];ids=[i]
-           elif len(matches)>1:ids=[i for _,i in matches]
-           else:ids=[]
-          if P=='tvmaze' and movie:state='unsupported'
-          elif not ids:state='unmatched'
-          elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'
-          else:bump('matched');collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
+          ids=[i for _,i in resolve(key,r)]
+          if not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+          elif len(ids)>1:state='ambiguous'
+          else:
+           bump('matched');collect(r,folder,movie,ids);state='complete'
+          remaining=preferred_missing(key)
+          if remaining and local_cache.used and not stop.is_set() and time.monotonic()<deadline:
+           local_cache.force=True
+           ids=[i for _,i in resolve(key,r)]
+           if len(ids)==1:collect(r,folder,movie,ids);state='complete'
+           elif not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+           else:state='ambiguous'
+           remaining=preferred_missing(key)
+          if remaining and state=='complete':state='partial'
+          if not remaining:state='complete'
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'searchVersion':5});changed.add(status)
-          return state
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':7});changed.add(status)
+          return (state,len(missing),len(remaining))
          except Exception as e:
-          print(P,r['name'],str(e).replace(client,"[REDACTED]")[:300],flush=True);return 'deferred'
+          print(P,r['name'],type(e).__name__,flush=True)
+          return ('deferred',len(missing),len(preferred_missing(key)))
         def git(*args):return sp.run(['git',*args],check=True)
         def checkpoint():
          with write_lock:
@@ -2051,42 +3347,42 @@ jobs:
         records={k:r for k,r in records.items() if r.get('type') not in ('local-news','news','sports') and not (P=='tvmaze' and r.get('type')=='movies') and not re.search(r'\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\b',str(r.get('name','')),re.I)}
         print(f'Inventory total: {inventory_total}; excluded: {inventory_total-len(records)}',flush=True)
         print('Inventory:',len(records),flush=True)
-        index_cross()
-        records=dict(sorted(records.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get('providerIds'))),p[1]['type'] not in ('shows','movies'),p[0])))
-        print('Cross-provider identities:',len(cross),flush=True)
-        counts={'cached':0}; queue={}
-        for key,r in records.items():
-         old=store.read(ROOT/r['folder']/'progress'/(P+'-strict-v3.json'),{})
-         if preferred_cache(old,r['type']=='movies',key):counts['cached']+=1
-         else:queue[key]=r
-        print(f'Cached at startup: {counts["cached"]}; fresh queue: {len(queue)}',flush=True)
-        last=time.monotonic(); started=last; last_report=0
-        print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
-        def report(active):
-         finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)
-         with stats_lock:snapshot=dict(stats)
-         elapsed=max(1,time.monotonic()-started)
-         fresh=finished-counts.get("cached",0)
-         eta=(total-finished)*elapsed/fresh if fresh else None
-         print(f"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h" if eta is not None else f"[{'-'*20}] 0.00% | 0/{total} | active={active} | ETA pending",flush=True)
-         print(f'Outcomes: {counts} | API/storage: {snapshot} | adaptive rate={rate:.2f}/s',flush=True)
+        coverage=Progress(SOURCE+' STORED SYNOPSIS CHECK',len(records))
+        queue={};total_units=0;initial_missing=0;checked=0
+        for k,r in records.items():
+         units=len(distinct_targets(preferred_targets[k]));total_units+=units
+         missing=preferred_missing(k);initial_missing+=len(missing)
+         if missing:queue[k]=r
+         checked+=1;coverage.set(checked,f"unique units={total_units} stored={total_units-initial_missing} missing={initial_missing}")
+        coverage.close()
+        print(f'[{SOURCE}] unique programmes/episodes={total_units}; stored={total_units-initial_missing}; missing={initial_missing}; title groups needing requests={len(queue)}',flush=True)
+        if queue:
+         index_cross()
+         queue=dict(sorted(queue.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get("providerIds"))),p[0])))
+        deadline=time.monotonic()+2700
+        counts={'cached':len(records)-len(queue)};last=time.monotonic();processed_units=0;filled_units=0
+        progress=Progress(SOURCE+' MISSING SYNOPSIS COLLECTION',initial_missing)
         with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-         it=iter(queue.items()); pending=set()
+         it=iter(queue.items());pending=set()
          def fill():
           while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:
            pair=next(it,None)
            if pair is None:break
            pending.add(pool.submit(work,pair))
-         fill();report(len(pending));last_report=time.monotonic()
+         fill()
          while pending:
           done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
           for f in done:
-           state=f.result();counts[state]=counts.get(state,0)+1
-          if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()
+           state,before,remaining=f.result();counts[state]=counts.get(state,0)+1
+           processed_units+=before;filled_units+=max(0,before-remaining)
+          with stats_lock:snapshot=dict(stats)
+          progress.set(processed_units,f'newly filled={filled_units} | still missing={initial_missing-filled_units} | active={len(pending)} | outcomes={counts} | API/storage={snapshot} | rate={rate:.2f}/s')
           if time.monotonic()-last>=300:checkpoint();last=time.monotonic()
           fill()
-        checkpoint();report(0);print('Receipt:',counts,flush=True)
-        if fatal:raise SystemExit('TVDB stopped: '+fatal)
+        checkpoint();progress.close()
+        print(f'[{SOURCE} RECEIPT] initial missing={initial_missing}; newly filled={filled_units}; still missing={initial_missing-filled_units}; examined missing={processed_units}; unattempted={max(0,initial_missing-processed_units)}; outcomes={counts}',flush=True)
+        if fatal:raise SystemExit(SOURCE+' stopped: '+fatal)
+
         PREFERRED_PY
         python -u "$RUNNER_TEMP/collect-tvdb.py"
     - name: Cross-check trakt and checkpoint new complete catalogue candidates
@@ -2096,6 +3392,17 @@ jobs:
         TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       continue-on-error: true
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##########----------] stage 19/34 | Cross-check trakt and checkpoint new complete catalogue candidates | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         export PYTHONPATH="$RUNNER_TEMP:$GITHUB_WORKSPACE"
         git config rebase.autoStash true
@@ -2104,7 +3411,7 @@ jobs:
         git pull --rebase origin "$TARGET_BRANCH"
         cat > "$RUNNER_TEMP/collect-trakt.py" <<'PREFERRED_PY'
         import tarfile, html,os,json,time,threading,pathlib,re,unicodedata,subprocess as sp,concurrent.futures as cf,urllib.request,urllib.parse,urllib.error
-        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm
+        from preferred_common import clean_candidate as strict_clean, target_signature, candidate_texts, required_type, TMP, norm as preferred_norm, distinct_targets, missing_targets, Progress, episode_match, num
         preferred_targets=json.loads((TMP/'preferred-targets.json').read_text())
         P=os.environ['PROVIDER']; ROOT=pathlib.Path('config/programme-library'); deadline=time.monotonic()+2700
         from library_storage import LibraryStorage
@@ -2158,7 +3465,9 @@ jobs:
           if v not in variants:variants.append(v)
           for field in ('overview','description','summary','plot','longDescription','shortDescription'):
            text=strict_clean(row.get(field),SOURCE,typ,name)
-           if not text:continue
+           if not text:
+            if row.get(field):bump("rejected_incomplete")
+            continue
            entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)
            if entry is None:
             entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')
@@ -2254,6 +3563,7 @@ jobs:
            bump('network_errors');reason=f'{type(e).__name__}: {str(e).replace(client,"[REDACTED]")[:300]}';print(reason,flush=True);fail(reason)
           if stop.wait(2**attempt):raise RuntimeError('provider stopped')
          raise RuntimeError('request failed after retries')
+        local_cache=threading.local()
         _live_get=get
         def get(url,params=None,headers=None,body=None):
          if body is not None:return _live_get(url,params,headers,body)
@@ -2264,7 +3574,9 @@ jobs:
          try:
           o=json.loads(f.read_text())
           # Refresh changing catalogues quickly; retain successful bodies for 90 days.
-          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30):return o['data']
+          if time.time()-o['time']<86400*(1 if '/season' in url or '/episodes' in url else 30) and not (getattr(local_cache,'force',False) and key in getattr(local_cache,'used',set())):
+           if hasattr(local_cache,'used'):local_cache.used.add(key)
+           bump('http_cache_hits');return o['data']
          except (OSError,ValueError,KeyError):pass
          data=_live_get(url,params,headers,body)
          if data is not None:
@@ -2322,7 +3634,7 @@ jobs:
         def resolve(key,r):
          known=external_ids(r.get('providerIds')); names={norm(n) for n in names_for(r)}
          for field,values in cross.get(key,{}).items():known.setdefault(field,set()).update(values)
-         kinds=['movie'] if r['type']=='movies' else ['show','movie']
+         kinds=['movie'] if r['type']=='movies' else ['show']
          verified=set()
          for field in ('trakt','imdb','tmdb','tvdb'):
           values=known.get(field,set())
@@ -2347,6 +3659,14 @@ jobs:
         def season(folder,n,rows):
          for row in rows:emit_episode(folder,n,row)
          emit(folder/f'Season-{int(n):02d}','season',{'name':f'Season {n}','observedEpisodeCount':len(rows)},n)
+        def remaining_for_current():
+         return preferred_missing(local_cache.target_key)
+        def season_order(rows,field):
+         targets={num(r.get('seasonNumber')) for r in remaining_for_current()}
+         return sorted(rows,key=lambda row:(num(row.get(field)) not in targets,num(row.get(field)) if num(row.get(field)) is not None else 99999))
+        def target_episode(n,row,needed):
+         v={'type':'episode','name':row.get('name') or row.get('title'),'season':n,'episode':row.get('episode_number',row.get('number',row.get('episodeNumber'))),'originalAirDate':row.get('air_date') or row.get('airdate') or row.get('first_aired') or row.get('aired')}
+         return any(episode_match(r,v) for r in needed)
         def collect(r,folder,movie,ids):
          i=ids[0];path=('/movies/' if movie else '/shows/')+str(i)
          overview=api(path,{'extended':'full'})
@@ -2355,78 +3675,59 @@ jobs:
          if not movie:
           seasons=api(path+'/seasons',{'extended':'full,episodes'})
           if not isinstance(seasons,list):raise RuntimeError('Missing seasons')
-          for s in seasons:
+          for s in season_order(seasons,'number'):
+           if not remaining_for_current():break
            n=s['number'];rows=s.get('episodes')
            if not isinstance(rows,list):rows=api(path+'/seasons/'+str(n),{'extended':'full'})
            if not isinstance(rows,list):raise RuntimeError('Missing season episodes')
            season(folder,n,rows);emit(folder/f'Season-{n:02d}','season',s,n)
+           needed=remaining_for_current()
+           for row in rows:
+            if target_episode(n,row,needed) and isinstance(row.get('number'),int):
+             detail=api(path+'/seasons/'+str(n)+'/episodes/'+str(row['number']),{'extended':'full'})
+             if isinstance(detail,dict) and detail.get('number')==row['number']:emit_episode(folder,n,{**row,**detail})
         def cache_valid(old,movie):
          if not old:return False
          age=time.time()-old.get('time',0)
          return (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('searchVersion')==6 and old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7)
+        def preferred_missing(key):
+         return missing_targets(store,ROOT/records[key]['folder'],preferred_targets[key],SOURCE)
         def preferred_cache(old,movie,key):
-         if not old:return False
-         age=time.time()-old.get('time',0)
-         if age>=90*86400:return False
-         rows=preferred_targets[key]
-         same_signature=old.get('preferredSignature')==target_signature(rows)
-         if old.get('status')!='complete':return same_signature and age<7*86400
-         folder=ROOT/records[key]['folder']
-         paths=[p for p in store.paths(str(folder)+'/') if p.endswith('/'+SOURCE+'/metadata.json')]
-         items=[(store.read(p,{}) or {}).get('data',{}).get('item',{}) for p in paths]
-         seen=set()
-         for row in rows:
-          typ=required_type(row);sig=target_signature([row])
-          if sig in seen:continue
-          seen.add(sig)
-          if not any(any(candidate_texts(i,row,typ)) for i in items if isinstance(i,dict)):return same_signature and age<7*86400
-         return True
+         return not preferred_missing(key)
         def work(pair):
          key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'
-         old=store.read(status,{})
-         if preferred_cache(old,movie,key):return 'cached'
-         if stop.is_set() or time.monotonic()>deadline:return 'deferred'
+         missing=preferred_missing(key)
+         if not missing:return ('cached',0,0)
+         if stop.is_set() or time.monotonic()>deadline:return ('deferred',len(missing),len(missing))
+         local_cache.used=set();local_cache.force=False;local_cache.target_key=key
          try:
-          ids=old.get('providerIds',[]) if old.get('status')=='complete' else []
-          if ids and old.get('movie') is not None:movie=old['movie']
-          elif ids and r['type']!='movies':ids=[]
-          if not ids:
-           matches=resolve(key,r)
-           if len(matches)==1:movie,i=matches[0];ids=[i]
-           elif len(matches)>1:ids=[i for _,i in matches]
-           else:ids=[]
-          if P=='tvmaze' and movie:state='unsupported'
-          elif not ids:state='unmatched'
-          elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'
-          else:bump('matched');collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
+          ids=[i for _,i in resolve(key,r)]
+          if not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+          elif len(ids)>1:state='ambiguous'
+          else:
+           bump('matched');collect(r,folder,movie,ids);state='complete'
+          remaining=preferred_missing(key)
+          if remaining and local_cache.used and not stop.is_set() and time.monotonic()<deadline:
+           local_cache.force=True
+           ids=[i for _,i in resolve(key,r)]
+           if len(ids)==1:collect(r,folder,movie,ids);state='complete'
+           elif not ids:state='unsupported' if P=='tvmaze' and movie else 'unmatched'
+           else:state='ambiguous'
+           remaining=preferred_missing(key)
+          if remaining and state=='complete':state='partial'
+          if not remaining:state='complete'
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'searchVersion':6});changed.add(status)
-          return state
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':7});changed.add(status)
+          return (state,len(missing),len(remaining))
          except Exception as e:
-          print(P,r['name'],str(e).replace(client,"[REDACTED]")[:300],flush=True);return 'deferred'
+          print(P,r['name'],type(e).__name__,flush=True)
+          return ('deferred',len(missing),len(preferred_missing(key)))
         def git(*args):return sp.run(['git',*args],check=True)
         def checkpoint():
          with write_lock:
           with lock:state={"rate":rate,"learned":learned,"time":time.time()}
           store.save(rate_path,state)
           store.checkpoint();changed.clear()
-        # Verify the API before indexing archives or writing statuses.
-        probes=[('The Big Lebowski',1998,True),('The Matrix',1999,True),('Breaking Bad',2008,False),('Seinfeld',1989,False)]
-        matched=0
-        for title,year,movie in probes:
-         ids=search({'name':title,'year':year},movie)
-         print(f'Probe {title}: {len(ids)} matches',flush=True)
-         if len(ids)==1:
-          path=('/movies/' if movie else '/shows/')+str(ids[0]);data=api(path,{'extended':'full'})
-          if isinstance(data,dict) and data.get('overview'):
-           matched+=1
-           print(f'Overview characters: {len(data["overview"])}',flush=True)
-           if not movie:
-            seasons=api(path+'/seasons',{'extended':'full,episodes'})
-            print(f'Seasons: {len(seasons or [])}; embedded episodes: {sum(len(s.get("episodes") or []) for s in (seasons or []))}',flush=True)
-        if fatal or not matched:raise SystemExit(f'Trakt preflight failed: {fatal or "no verified catalogue overviews"}')
-        if os.environ.get('DIAGNOSTIC_ONLY','').lower()=='true':
-         print(f'Diagnostic complete: {matched}/{len(probes)} verified overviews; no writes',flush=True);raise SystemExit(0)
         store=LibraryStorage(ProviderName(P))
         saved_rate=store.read(rate_path,{}) or {}
         with lock:
@@ -2438,52 +3739,74 @@ jobs:
         records={k:r for k,r in records.items() if r.get('type') not in ('local-news','news','sports') and not (P=='tvmaze' and r.get('type')=='movies') and not re.search(r'\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\b',str(r.get('name','')),re.I) and not re.search(r'\[EVENT ONLY\]|^#+|^(?:ESPN\+|DAZN)\s+\d+\b',str(r.get('name','')),re.I)}
         print(f'Inventory total: {inventory_total}; excluded: {inventory_total-len(records)}',flush=True)
         print('Inventory:',len(records),flush=True)
-        index_cross()
-        records=dict(sorted(records.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get('providerIds'))),p[1]['type'] not in ('shows','movies'),p[0])))
-        print('Cross-provider identities:',len(cross),flush=True)
-        counts={'cached':0}; queue={}
-        for key,r in records.items():
-         old=store.read(ROOT/r['folder']/'progress'/(P+'-strict-v3.json'),{})
-         if preferred_cache(old,r['type']=='movies',key):counts['cached']+=1
-         else:queue[key]=r
-        print(f'Cached at startup: {counts["cached"]}; fresh queue: {len(queue)}',flush=True)
-        last=time.monotonic(); started=last; last_report=0
-        print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
-        def report(active):
-         finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)
-         with stats_lock:snapshot=dict(stats)
-         elapsed=max(1,time.monotonic()-started)
-         fresh=finished-counts.get("cached",0)
-         eta=(total-finished)*elapsed/fresh if fresh else None
-         print(f"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h" if eta is not None else f"[{'-'*20}] 0.00% | 0/{total} | active={active} | ETA pending",flush=True)
-         print(f'Outcomes: {counts} | API/storage: {snapshot} | adaptive rate={rate:.2f}/s',flush=True)
+        coverage=Progress(SOURCE+' STORED SYNOPSIS CHECK',len(records))
+        queue={};total_units=0;initial_missing=0;checked=0
+        for k,r in records.items():
+         units=len(distinct_targets(preferred_targets[k]));total_units+=units
+         missing=preferred_missing(k);initial_missing+=len(missing)
+         if missing:queue[k]=r
+         checked+=1;coverage.set(checked,f"unique units={total_units} stored={total_units-initial_missing} missing={initial_missing}")
+        coverage.close()
+        print(f'[{SOURCE}] unique programmes/episodes={total_units}; stored={total_units-initial_missing}; missing={initial_missing}; title groups needing requests={len(queue)}',flush=True)
+        if queue:
+         index_cross()
+         queue=dict(sorted(queue.items(),key=lambda p:(not bool(cross.get(p[0]) or external_ids(p[1].get("providerIds"))),p[0])))
+        deadline=time.monotonic()+2700
+        counts={'cached':len(records)-len(queue)};last=time.monotonic();processed_units=0;filled_units=0
+        progress=Progress(SOURCE+' MISSING SYNOPSIS COLLECTION',initial_missing)
         with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-         it=iter(queue.items()); pending=set()
+         it=iter(queue.items());pending=set()
          def fill():
           while len(pending)<workers and not stop.is_set() and time.monotonic()<deadline:
            pair=next(it,None)
            if pair is None:break
            pending.add(pool.submit(work,pair))
-         fill();report(len(pending));last_report=time.monotonic()
+         fill()
          while pending:
           done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
           for f in done:
-           state=f.result();counts[state]=counts.get(state,0)+1
-          if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()
+           state,before,remaining=f.result();counts[state]=counts.get(state,0)+1
+           processed_units+=before;filled_units+=max(0,before-remaining)
+          with stats_lock:snapshot=dict(stats)
+          progress.set(processed_units,f'newly filled={filled_units} | still missing={initial_missing-filled_units} | active={len(pending)} | outcomes={counts} | API/storage={snapshot} | rate={rate:.2f}/s')
           if time.monotonic()-last>=300:checkpoint();last=time.monotonic()
           fill()
-        checkpoint();report(0);print('Receipt:',counts,flush=True)
-        if fatal:raise SystemExit('Trakt stopped: '+fatal)
+        checkpoint();progress.close()
+        print(f'[{SOURCE} RECEIPT] initial missing={initial_missing}; newly filled={filled_units}; still missing={initial_missing-filled_units}; examined missing={processed_units}; unattempted={max(0,initial_missing-processed_units)}; outcomes={counts}',flush=True)
+        if fatal:raise SystemExit(SOURCE+' stopped: '+fatal)
+
         PREFERRED_PY
         python -u "$RUNNER_TEMP/collect-trakt.py"
     - name: Restore fresh source guide after catalogue checkpoints
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [###########---------] stage 20/34 | Restore fresh source guide after catalogue checkpoints | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         cp "$RUNNER_TEMP/preferred-fresh.xml" guides/tvguidetivimateguide.xml
     - name: Merge previous 48 hours of guide listings
       shell: bash
       env:
         NEW_GUIDE: guides/tvguidetivimateguide.xml
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [###########---------] stage 21/34 | Merge previous 48 hours of guide listings | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         python3 <<'PYRETENTION'
         import datetime as dt
@@ -2587,6 +3910,17 @@ jobs:
         PYRETENTION
     - name: Validate TiviMate output
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [############--------] stage 22/34 | Validate TiviMate output | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
         PR=$(grep -c '<programme ' guides/tvguidetivimateguide.xml || true)
         DESC=$(grep -c '<desc ' guides/tvguidetivimateguide.xml || true)
@@ -2611,6 +3945,17 @@ jobs:
         fi
     - name: Inject curated TiviMate logos into generated guide
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [############--------] stage 23/34 | Inject curated TiviMate logos into generated guide | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         node <<'EOF'
         const fs = require('fs')
 
@@ -2733,11 +4078,33 @@ jobs:
         EOF
     - name: Normalize Air Disasters title
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [#############-------] stage 24/34 | Normalize Air Disasters title | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         perl -0pi -e 's/Mayday: Air Disaster/Air Disasters/g' guides/tvguidetivimateguide.xml
     - name: Choose preferred synopsis once; TVPassport authoritative for news and sports
       env:
         TARGET_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##############------] stage 25/34 | Choose preferred synopsis once; TVPassport authoritative for news and sports | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
         export PYTHONPATH="$RUNNER_TEMP:$GITHUB_WORKSPACE"
         git config rebase.autoStash true
@@ -2781,32 +4148,38 @@ jobs:
                 if isinstance(item,dict):out.update(candidate_texts(item,r,typ))
             cache[ck]=sorted(out,key=lambda s:(rank(s),s.casefold(),s))
             return cache[ck]
-        def packed(r,body):
-            prefix=r.get('prefix','');suffix=r.get('suffix','')
+        def packed(r,body,original):
+            date=re.search(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$',original)
+            suffix=date.group(0).strip() if date else ''
+            text=original[:date.start()].strip() if date else original.strip()
+            prefix='';old=r.get('prefix') or ''
+            if r.get('kind')!='movies' or old:
+                m=re.match(r'^(?:(.*?)\s+-\s+)?(S\d+E\d+|S\d+|E\d+)(?:\.\s*|$)',text,re.I)
+                if m:prefix=text[:m.end()].rstrip('. ').strip()
+                elif old and (text==old or text.startswith(old+'. ')):prefix=old
             return '. '.join(x for x in (prefix,body) if x)+((' ' if prefix or body else '')+suffix if suffix else '')
         def update(m):
             block=m.group()
+            stats["programmes_checked"]+=1
+            selection_progress.set(stats["programmes_checked"]-1,str(dict(stats)))
             try:p=ET.fromstring(block);key=tuple(slot(p.get('channel'),ts(p.get('start'))))
             except (ValueError,TypeError,ET.ParseError):return block
             r=rows.get(key)
-            if not r:return block # retained history stays untouched
+            if not r:
+                # Retained history is already a preferred guide; still apply the same TVPassport slot rule.
+                candidate={'title':p.findtext('title') or '', 'categories':[c.text or '' for c in p.findall('category')]}
+                if kind(candidate)!='passport':return block
+                r={**candidate,'kind':'passport'}
             original=p.findtext('desc') or ''
             if r['kind']=='passport':
-                choices=passport.get(key,[])
-                matches=[x for x in choices if norm(x[0])==norm(r['title'])]
-                if not matches:
-                    # Slot authority for local news/sports titles that differ slightly; require unique same end.
-                    matches=[x for x in choices if x[3] and ts(x[3])==ts(p.get('stop'))]
-                if len(matches)!=1:stats['passport_no_verified_slot']+=1;return block
-                body=matches[0][1]
-                ep=matches[0][2]
-                if ep and body.startswith(ep+' - '):body=body[len(ep)+3:]
-                body=clean_candidate(body,typ='episode',ep=ep)
-                if not body:stats['passport_incomplete']+=1;return block
+                body=passport_body(passport.get(key,[]))
+                if not body:stats['passport_no_verified_slot']+=1;return block
                 stats['passport']+=1
             elif r['kind'] in ('movies','shows'):
                 candidates=options(r)
-                for raw in (r.get('gridDescription'),r.get('detailDescription')):
+                raw_identity=r.get('rawIdentity') or r
+                raw_is_episode=any(raw_identity.get(f) not in ('',None) for f in ('episodeTitle','seasonNumber','episodeNumber','airDate'))
+                for raw in (r.get('gridDescription'),r.get('detailDescription')) if required_type(r)!='episode' or raw_is_episode else ():
                     c=clean_candidate(raw,typ=required_type(r),ep=r.get('episodeTitle'))
                     if c:candidates=sorted(set(candidates+[c]),key=lambda s:(rank(s),s.casefold(),s))
                 if not candidates:
@@ -2814,7 +4187,7 @@ jobs:
                 body=candidates[0];stats['tier_'+str(rank(body)[0]+1)]+=1
                 if len(body)>400:stats['review_over_400']+=1
             else:return block
-            desc=packed(r,body)
+            desc=packed(r,body,original)
             if desc==original:return block
             stats['changed']+=1
             xml=html.escape(desc,quote=False)
@@ -2822,7 +4195,9 @@ jobs:
             return re.sub(r'(</programme>)',lambda x:'<desc lang="en">'+xml+'</desc>'+x[1],block,count=1)
         original=GUIDE.read_text()
         pattern=r'<programme\b[^>]*>[\s\S]*?</programme>'
+        selection_progress=Progress("FINAL SYNOPSIS SELECTION",len(re.findall(pattern,original)))
         final=re.sub(pattern,update,original)
+        selection_progress.set(stats["programmes_checked"],str(dict(stats)));selection_progress.close()
         # Only desc may change, including attributes on existing desc nodes.
         def non_desc(s):return re.sub(r'<desc\b[^>]*>[\s\S]*?</desc>','',s)
         assert non_desc(original)==non_desc(final),'Non-synopsis XML changed'
@@ -2833,12 +4208,45 @@ jobs:
         python -u "$RUNNER_TEMP/preferred_select.py"
     - name: Compress TiviMate guide
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##############------] stage 26/34 | Compress TiviMate guide | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         gzip -c guides/tvguidetivimateguide.xml > guides/tvguidetivimateguide.xml.gz
     - name: Package generated files for publishing
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [###############-----] stage 27/34 | Package generated files for publishing | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         tar -czf /tmp/tvguide-publish.tar.gz guides/tvguidetivimateguide.xml guides/tvguidetivimateguide.xml.gz
     - name: Publish with retry protection
       run: |-
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [###############-----] stage 28/34 | Publish with retry protection | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         set -euo pipefail
 
         git config user.name "github-actions[bot]"
@@ -2882,12 +4290,23 @@ jobs:
     - name: Prune expired TVGuide cache entries
       if: ${{ always() }}
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [################----] stage 29/34 | Prune expired TVGuide cache entries | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         mkdir -p "$RUNNER_TEMP/tivimate-detail-cache"
         find "$RUNNER_TEMP/tivimate-detail-cache" -type f -name '*.json' -mmin +129600 -delete
 
         mkdir -p "$RUNNER_TEMP/preferred-tvguide-backend"
         find "$RUNNER_TEMP/preferred-tvguide-backend" -type f -name "*.json" -mmin +129600 -delete
-    - name: Save 90-day TVGuide response caches
+    - name: Save 90-day TVGuide response caches and TVMaze enrichment cache
       if: ${{ always() }}
       uses: actions/cache/save@v4
       continue-on-error: true
@@ -2895,10 +4314,22 @@ jobs:
         path: |
           ${{ runner.temp }}/tivimate-detail-cache
           ${{ runner.temp }}/preferred-tvguide-backend
+          ${{ runner.temp }}/tivimate-tvmaze-cache.json
         key: preferred-tvguide-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: Prune catalogue HTTP cache older than 90 days
       if: ${{ always() }}
       run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [#################---] stage 31/34 | Prune catalogue HTTP cache older than 90 days | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
         mkdir -p "$RUNNER_TEMP/preferred-provider-http"
         find "$RUNNER_TEMP/preferred-provider-http" -type f -name "*.json" -mmin +129600 -delete
     - name: Save four catalogue HTTP caches
@@ -2908,7 +4339,32 @@ jobs:
       with:
         path: ${{ runner.temp }}/preferred-provider-http
         key: preferred-catalogue-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+    - name: Prune expired TMDB cache
+      if: always()
+      run: |
+        preferred_stage_start=$(date +%s)
+        preferred_workflow_start=$(cat "$RUNNER_TEMP/preferred-workflow-start" 2>/dev/null || date +%s)
+        python3 -u - "$preferred_stage_start" "$preferred_workflow_start" <<'WORKFLOW_PULSE' &
+        import sys,time
+        stage,overall=map(int,sys.argv[1:])
+        while True:
+         print(f"[WORKFLOW] [##################--] stage 33/34 | Prune expired TMDB cache | stage elapsed={int(time.time())-stage}s | total elapsed={int(time.time())-overall}s | overall ETA pending",flush=True)
+         time.sleep(30)
+        WORKFLOW_PULSE
+        preferred_progress_pid=$!
+        trap 'kill "$preferred_progress_pid" 2>/dev/null || true; wait "$preferred_progress_pid" 2>/dev/null || true' EXIT
+        mkdir -p "$RUNNER_TEMP/festy-tmdb-missing-v1"
+        find "$RUNNER_TEMP/festy-tmdb-missing-v1" -type f -name '*.json' -mmin +129600 -delete
+    - name: Save TMDB missing-only metadata cache
+      if: always()
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/festy-tmdb-missing-v1
+        key: tmdb-missing-v1-festy-tvguide-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 360
+    env:
+      TVGUIDE_DAYS: '1'
 'on':
   workflow_dispatch: null
   schedule:
