@@ -5875,7 +5875,7 @@ jobs:
         key: preferred-shared-index-v3-${{ hashFiles('migration-v2/receipt.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 360
     env:
-      TVGUIDE_DAYS: '1'
+      TVGUIDE_DAYS: '14'
 'on':
   workflow_dispatch: null
   schedule:
