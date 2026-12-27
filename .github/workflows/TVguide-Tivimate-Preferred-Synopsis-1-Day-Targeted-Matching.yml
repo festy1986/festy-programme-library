@@ -1,5 +1,5 @@
 # Install in festy1986/festy-programme-library/.github/workflows/
-# One-day test; targeted scheduled-episode collection, same synopsis policy and output.
+# 14-day guide; targeted scheduled-episode collection, same synopsis policy and output.
 name: TVGuide-TiviMate Preferred Synopsis
 permissions:
   contents: write
@@ -2209,9 +2209,9 @@ jobs:
             if v.get('type')!='movie':return False
             if v.get('name') and not any(title_keys(t)&title_keys(n) for t in [row['title'],*(row.get('lookupTitles') or [])] for n in (v.get('name'),v.get('verifiedCatalogueTitle')) if isinstance(n,str)):return False
             year=str(row.get('releaseYear') or '')[:4]
-            candidate_year=production_year(v)
-            return not (year.isdigit() and candidate_year.isdigit() and year!=candidate_year)
-        def candidate_texts(item,row,typ):
+            candidate_year=production_year(v) or str(v.get('archiveFolderYear') or '')
+            return not (year.isdigit() and ((candidate_year.isdigit() and year!=candidate_year) or (not candidate_year and v.get('archiveUnverifiedMovieYear'))))
+        def candidate_entries(item):
             entries=list(item.get('synopsisCandidates',[]) or [])
             if not entries and item.get('description') and not item.get('truncated') and str(item.get('truncationStatus') or '').lower() not in ('truncated','incomplete'):
                 entries.append({'description':item['description'],'metadataVariants':item.get('metadataVariants') or [item]})
@@ -2220,6 +2220,10 @@ jobs:
                 if str(c.get('truncationStatus') or '').lower() in ('truncated','incomplete'):continue
                 vs=c.get('metadataVariants') or item.get('metadataVariants') or [item]
                 vs=[{**item,**v} for v in vs if isinstance(v,dict)]
+                yield c,vs
+
+        def candidate_texts(item,row,typ):
+            for c,vs in candidate_entries(item):
                 if typ=='episode' and not any(episode_match(row,v) for v in vs if isinstance(v,dict)):continue
                 if typ=='movie' and not any(movie_match(row,v) for v in vs):continue
                 if typ=='series' and not any(v.get('type') in ('series','show') for v in vs if isinstance(v,dict)):continue
@@ -2273,6 +2277,16 @@ jobs:
                 key=(typ,norm(row.get('episodeTitle')),num(row.get('seasonNumber')),num(row.get('episodeNumber')),datefmt(row.get('airDate'))) if typ=='episode' else (typ,)
                 unique.setdefault(key,row)
             return list(unique.values())
+        def folder_movie_year(folder):
+            m=re.search(r'\((\d{4})\)(?: \[[0-9a-f]{8}\])?$',pathlib.PurePosixPath(str(folder)).name)
+            return m[1] if m and str(folder).startswith(str(ROOT/'movies')+'/') else ''
+        _VERIFIED_MOVIE_ALIASES=None
+        def verified_alias_year(folder,base):
+            global _VERIFIED_MOVIE_ALIASES
+            if _VERIFIED_MOVIE_ALIASES is None:
+                try:_VERIFIED_MOVIE_ALIASES=json.loads((TMP/'preferred-verified-movie-aliases.json').read_text())
+                except (OSError,ValueError):_VERIFIED_MOVIE_ALIASES={}
+            return folder_movie_year(base) or (folder_movie_year(folder) if str(base) in _VERIFIED_MOVIE_ALIASES.get(str(folder),[]) else '')
         def record_items(store,folder,source=None,include_aliases=True):
             out=[]
             for base in aliases_for(folder) if include_aliases else [str(folder)]:
@@ -2282,11 +2296,66 @@ jobs:
                 for p,data in rows:
                     if '/Apple/' in p:continue
                     item=(json.loads(data) or {}).get('data',{}).get('item',{})
-                    if isinstance(item,dict):out.append((p,item))
+                    if isinstance(item,dict):
+                        # Archive folder years are corroboration only when an actual candidate year is absent.
+                        yr=verified_alias_year(folder,base)
+                        if yr:item={**item,'archiveFolderYear':yr}
+                        elif folder_movie_year(folder):item={**item,'archiveUnverifiedMovieYear':True}
+                        out.append((p,item))
             return out
+        def candidate_target_key(row):
+            # Raw title is retained because cleanup removes exact textual episode prefixes.
+            return (required_type(row),row.get('title'),tuple(row.get('lookupTitles') or ()),row.get('episodeTitle'),
+                    num(row.get('seasonNumber')),num(row.get('episodeNumber')),datefmt(row.get('airDate')),str(row.get('releaseYear') or ''))
+        def candidate_sort(s):
+            return (rank(s),s.casefold(),s)
+        def indexed_candidates(items,rows,coverage_only=False):
+            """One pass over archived records. The index is a conservative prefilter, never the matcher."""
+            from collections import defaultdict
+            by_title=defaultdict(set);by_code=defaultdict(set);generic_date=defaultdict(set);by_type=defaultdict(set)
+            targets=list(rows);best={}
+            for i,r in enumerate(targets):
+                typ=required_type(r);by_type[typ].add(i)
+                if typ!='episode':continue
+                for name in title_keys(r.get('episodeTitle'))|{norm(r.get('episodeTitle'))}:
+                    if name:by_title[name].add(i)
+                code=(num(r.get('seasonNumber')),num(r.get('episodeNumber')))
+                if None not in code:by_code[code].add(i)
+                ep=norm(r.get('episodeTitle'))
+                if ep in ('episode','untitled','tba','pilot','special') or re.fullmatch(r'(?:episode|part|chapter)\d+',ep):
+                    d=datefmt(r.get('airDate'))
+                    if d:generic_date[d].add(i)
+            for _,item in items:
+                for c,variants in candidate_entries(item):
+                    possible=set()
+                    for v in variants:
+                        typ=v.get('type')
+                        if typ in ('series','show'):possible.update(by_type['series'])
+                        elif typ=='movie':possible.update(by_type['movie'])
+                        elif typ=='episode':
+                            name=v.get('name') or (v.get('entertainmentProduct') or {}).get('name')
+                            for key in title_keys(name)|{norm(name)}:possible.update(by_title[key])
+                            # Equal normalized forms can exist even when title_keys strips a cut suffix.
+                            code=(num(v.get('season')),num(v.get('episode')))
+                            if None not in code:possible.update(by_code[code])
+                            d=datefmt(v.get('originalAirDate'))
+                            if d:possible.update(generic_date[d])
+                    for i in possible:
+                        if coverage_only and i in best:continue
+                        r=targets[i];typ=required_type(r)
+                        if typ=='movie' and not any(movie_match(r,v) for v in variants):continue
+                        if typ=='episode' and not any(episode_match(r,v) for v in variants):continue
+                        if typ=='series' and not any(v.get('type') in ('series','show') for v in variants):continue
+                        body=clean_candidate(c.get('description'),typ=typ,ep=r.get('episodeTitle'))
+                        if body and (i not in best or candidate_sort(body)<candidate_sort(best[i])):best[i]=body
+                if coverage_only and len(best)==len(targets):break
+            return best
+        def missing_from_items(items,rows):
+            rows=distinct_targets(rows)
+            found=indexed_candidates(items,rows,coverage_only=True)
+            return [r for i,r in enumerate(rows) if i not in found]
         def missing_targets(store,folder,rows,source=None):
-            items=record_items(store,folder,source)
-            return [row for row in distinct_targets(rows) if not any(any(candidate_texts(item,row,required_type(row))) for _,item in items)]
+            return missing_from_items(record_items(store,folder,source),rows)
         class Progress:
             def __init__(self,name,total=None):
                 self.name=name;self.total=total;self.done=0;self.started=time.monotonic();self.extra='';self.lock=threading.Lock();self.event=threading.Event()
@@ -2347,12 +2416,13 @@ jobs:
                         if rec['type']=='movies' and v.get('type')!='movie':continue
                         if rec['type']=='shows' and v.get('type') not in ('series','show'):continue
                         if not title_matches(rec,v.get('name')) and not title_matches(rec,v.get('verifiedCatalogueTitle')):continue
-                        yr=str(rec.get('year') or '');vy=production_year(v)
-                        if yr and vy.isdigit() and yr!=vy:continue
+                        yr=str(rec.get('year') or '');vy=production_year(v) or verified_alias_year(base,folder)
+                        if yr and (not vy or yr!=vy):continue
                         for k,values in external_identity(v.get('providerIds')).items():ids.setdefault(k,set()).update(values)
             return ids
         def build_folder_aliases(store,records,targets):
-            global _ALIAS_MAP
+            global _ALIAS_MAP,_VERIFIED_MOVIE_ALIASES
+            verified_movie_aliases={}
             inv_by_name={};inv_by_folder={};inv_by_id={}
             # Use the existing once-built folder table; add a lightweight per-run spelling lookup.
             folder_spelling={}
@@ -2372,7 +2442,7 @@ jobs:
                 for field,values in external_identity(r.get('providerIds')).items():
                     if field not in ('tvguide:seriesid','tvguide:movieid','imdb'):continue
                     for value in values:inv_by_id.setdefault((field,value),set()).add(folder)
-            result={};progress=Progress('HISTORICAL FOLDER MATCH',len(targets));count=0;ambiguous=0
+            result={};progress=Progress('HISTORICAL FOLDER MATCH',len(targets));count=0;ambiguous=0;alias_count=0
             for key in targets:
                 rec=records[key];folder=rec['folder'];typ=rec['type']
                 ownids=external_identity(rec.get('providerIds'));names={norm(lookup_title(rec['name']))}
@@ -2406,18 +2476,21 @@ jobs:
                     if len(years|({ownyear} if ownyear else set()))>1 and not agree and not (ownyear and y==ownyear):
                         ambiguous+=1;continue
                     matched.append(str(ROOT/f))
+                    if typ=='movies' and agree:verified_movie_aliases.setdefault(str(ROOT/folder),[]).append(str(ROOT/f))
                     if agree and old.get('name') and old['name'] not in catalogue_names(rec):
                         rec['alternateTitles']=list(dict.fromkeys((rec.get('alternateTitles') or [])+[old['name']]))
                 result[str(ROOT/folder)]=sorted(set(matched))
                 for row in targets[key]:row['lookupTitles']=catalogue_names(rec)
-                count+=1;progress.set(count,f'reused aliases={sum(len(v) for v in result.values())} ambiguous skipped={ambiguous}')
+                count+=1;alias_count+=len(result[str(ROOT/folder)]);progress.set(count,f'reused aliases={alias_count} ambiguous skipped={ambiguous}')
             progress.close()
             (TMP/'preferred-folder-aliases.json').write_text(json.dumps(result,ensure_ascii=False))
             _ALIAS_MAP=result
+            _VERIFIED_MOVIE_ALIASES=verified_movie_aliases
+            (TMP/'preferred-verified-movie-aliases.json').write_text(json.dumps(verified_movie_aliases,ensure_ascii=False))
             print(f'[HISTORICAL FOLDERS] identities={len(result)} aliases={sum(len(v) for v in result.values())} ambiguous excluded={ambiguous}',flush=True)
         def own_missing_without_alias(store,folder,rows,source):
             items=record_items(store,folder,source,include_aliases=False)
-            return [row for row in distinct_targets(rows) if not any(any(candidate_texts(item,row,required_type(row))) for _,item in items)]
+            return missing_from_items(items,rows)
 
         # The lookup metadata below is catalogue-only. TVGuide's published identity is never overwritten.
         def title_keys(value):
@@ -2432,7 +2505,8 @@ jobs:
             return bool(set().union(*(title_keys(n) for n in catalogue_names(rec))) & title_keys(value))
         def production_year(item):
             for key in ('releaseYear','release_date','released','year','first_air_date','premiered','firstAired','originalAirDate','releaseDate'):
-                v=str(item.get(key) or '')[:4]
+                raw=item.get(key);d=datefmt(raw)
+                v=d[:4] if d else str(raw or '')[:4]
                 if v.isdigit() and 1800<=int(v)<=2100:return v
             return ''
         def year_compatible(rec,item,require=False):
@@ -2758,9 +2832,11 @@ jobs:
             if before!=after:
                 label=before+'->'+after;classification_changes[label]=classification_changes.get(label,0)+1
                 if classification_changes[label]<=20:print('[LOOKUP CLASSIFICATION]',label,repr(row.get('title')),flush=True)
-            if after=='movies' and not re.fullmatch(r'\d{4}',str(row.get('releaseYear') or '')):
+            if after=='movies':
+                explicit=str(row.get('releaseYear') or '')[:4]
+                if re.fullmatch(r'\d{4}',explicit):row['releaseYear']=explicit;return after
                 date=datefmt(row.get('movieReleaseDate') or row.get('airDate'))
-                if date:row['releaseYear']=date[:4]
+                if date and re.fullmatch(r'\d{4}',date[:4]):row['releaseYear']=date[:4]
             return after
 
         rows={}
@@ -2833,8 +2909,18 @@ jobs:
             choices=by_title.get((norm(title),typ),[])
             def agrees(k):
                 rec=records[k];return any(set(rec.get('providerIds',{}).get(f,[]))&set(v) for f,v in ids.items())
-            exact=[k for k in choices if agrees(k)]
-            compatible=[k for k in choices if not year or not records[k].get('year') or str(records[k]['year'])==year]
+            def conflicts(k):
+                old=records[k].get('providerIds',{})
+                return typ=='movies' and bool(year) and any(old.get(f) and not (set(old[f])&set(v)) for f,v in ids.items())
+            # A known film year must not be absorbed into a year-unknown production.
+            # Keep the legacy folder intact; historical aliases can still provide verified candidates.
+            if typ=='movies' and year:
+                choices=[k for k in choices if str(records[k].get('year') or '')==year and not conflicts(k)]
+                canonical=keyfor(title,typ,year)
+                if not choices and canonical in records:
+                    print('[DISCOVERY] conflicting movie identity; no unsafe match:',title,year,flush=True);continue
+            exact=[k for k in choices if agrees(k) and not conflicts(k)]
+            compatible=[k for k in choices if (not year or not records[k].get('year') or str(records[k]['year'])==year) and not conflicts(k)]
             if len(exact)==1:k=exact[0]
             elif len(compatible)==1:k=compatible[0]
             elif len(compatible)>1:
@@ -2899,31 +2985,65 @@ jobs:
         def source_missing(rec,rows,source):
             items=[]
             for path,item in record_items(store,ROOT/rec['folder']):
-                if pathlib.PurePosixPath(path).parent.name in (source_name(source),source) or item.get('sourcePath')==source:items.append(item)
-            return [r for r in distinct_targets(rows) if not any(any(candidate_texts(i,r,required_type(r))) for i in items)]
+                if pathlib.PurePosixPath(path).parent.name in (source_name(source),source) or item.get('sourcePath')==source:items.append((path,item))
+            return missing_from_items(items,rows)
         def programme_details_path(r):
             v=(r.get('gridIds') or {}).get('programDetails') or (r.get('detailIds') or {}).get('programDetails')
             if isinstance(v,str):
                 parsed=urllib.parse.urlsplit(v)
                 if parsed.netloc in ('','backend.tvguide.com') and re.fullmatch(r'/tvschedules/tvguide/programdetails/[^/]+/web',parsed.path):return parsed.path
             return None
+        BACKEND_STATE=CACHE/'backend-progress-v2.json'
+        try: backend_state=json.loads(BACKEND_STATE.read_text())
+        except (OSError,ValueError):backend_state={}
+        group_state=backend_state.setdefault('groups',{})
+        previous_pending=set(backend_state.get('pending',[]))
+        season_params={'componentName':'tv-object-episodes','componentDisplayName':'TV Object Episodes','componentType':'TvObjectEpisodes','episodeDetails':'true'}
+        def persist_backend():
+            backend_state['pending']=sorted(pending|(previous_pending-set(targets)))
+            tmp=BACKEND_STATE.with_suffix('.tmp')
+            tmp.write_text(json.dumps(backend_state,separators=(',',':')));tmp.replace(BACKEND_STATE)
+        def routes_cached(k,tr):
+            # First upgraded run: infer untouched groups from existing 90-day endpoint files.
+            ids=records[k].get('providerIds',{})
+            routes=[(programme_details_path(r),None) for r in distinct_targets(tr)]
+            routes += [('/movies/tvguide/'+i+'/web',None) for i in ids.get('TVGuide:movieId',[])]
+            routes += [('/shows/tvguide/'+i+'/web',None) for i in set(ids.get('TVGuide:seriesId',[])+ids.get('TVGuide:showId',[]))]
+            return any(p and (CACHE/(digest([p,q])+'.json')).exists() for p,q in routes)
+        def backend_priority(pair):
+            k,tr=pair;g=group_state.get(k,{})
+            # Explicitly deferred groups first, then never attempted/uncached, then oldest.
+            return (0 if k in previous_pending else 1 if not g and not routes_cached(k,tr) else 2 if not g else 3,g.get('time',0))
+        queue=sorted(targets.items(),key=backend_priority)
+        pending=set(targets);backend_counts['prior_pending']=len(previous_pending & pending)
+        print('[TVGUIDE BACKEND QUEUE] persisted deferred',len(previous_pending & pending),'uncached/unvisited',sum(not group_state.get(k) and not routes_cached(k,tr) for k,tr in queue),flush=True)
         last=time.monotonic();backend_progress=Progress("TVGUIDE BACKEND",len(targets));processed=0
-        for k,tr in targets.items():
+        for k,tr in queue:
             if blocked or time.monotonic()>deadline:break
+            sig=target_signature(tr)
+            g=group_state.setdefault(k,{})
+            if g.get('signature')!=sig or time.time()-g.get('created',0)>7*86400:
+                g={'signature':sig,'created':time.time(),'seasons':{}};group_state[k]=g
+            g['time']=time.time()
+            unfinished=False
             rec=records[k];ids=rec.get('providerIds',{})
             # The primary scrape already requested individual programme details; retry only missing synopsis bodies.
             for row in source_missing(rec,tr,'TVGuide-Programme-Details'):
                 route=programme_details_path(row)
                 if not route:continue
-                status,data=fetch(route,force=True);item=(data or {}).get('item') or {}
+                status,data=fetch(route,force=True)
+                if status=='retry':unfinished=True
+                item=(data or {}).get('item') or {}
                 if status=='ok':
                     for desc in (item.get('description'),item.get('longDescription'),item.get('overview')):
                         put(rec,'TVGuide-Programme-Details',num(row.get('seasonNumber')),num(row.get('episodeNumber')),row.get('episodeTitle'),datefmt(row.get('airDate')),desc,ids)
             if rec['type']=='movies':
                 if source_missing(rec,tr,'TVGuide-Movie-Backend'):
                     for mid in ids.get('TVGuide:movieId',[]):
-                        status,data=fetch('/movies/tvguide/'+mid+'/web',force=True);item=(data or {}).get('item') or {}
-                        if status=='ok' and norm(lookup_title(item.get('name') or item.get('title')))==norm(lookup_title(rec['name'])) and (not rec.get('year') or not item.get('releaseYear') or str(rec['year'])==str(item['releaseYear'])):
+                        status,data=fetch('/movies/tvguide/'+mid+'/web',force=True)
+                        if status=='retry':unfinished=True
+                        item=(data or {}).get('item') or {}
+                        if status=='ok' and norm(lookup_title(item.get('name') or item.get('title')))==norm(lookup_title(rec['name'])) and year_compatible(rec,item):
                             for desc in (item.get('description'),item.get('overview'),item.get('longDescription')):put(rec,'TVGuide-Movie-Backend',desc=desc,ids={'TVGuide:movieId':mid})
             else:
                 overview_row={**tr[0],'episodeTitle':'','seasonNumber':'','episodeNumber':'','airDate':''}
@@ -2933,6 +3053,7 @@ jobs:
                 for sid in sorted(set(ids.get('TVGuide:seriesId',[])+ids.get('TVGuide:showId',[]))):
                     if not need_overview and not need_episodes:break
                     status,data=fetch('/shows/tvguide/'+sid+'/web',force=need_overview)
+                    if status=='retry':unfinished=True
                     item=(data or {}).get('item') or {}
                     if status=='ok' and item and norm(lookup_title(item.get('name') or item.get('title')))!=norm(lookup_title(rec['name'])):continue
                     if status=='ok':
@@ -2942,27 +3063,41 @@ jobs:
                     target_seasons={num(r.get('seasonNumber')) for r in missing_rows}
                     # Query scheduled season(s) first, then scan alternate numbering from season 1.
                     scheduled=sorted(x for x in target_seasons if x is not None and x>0)
-                    seen={};next_season=1;missing=0
-                    while (scheduled or missing<2) and not blocked and time.monotonic()<deadline:
+                    cursor=g['seasons'].setdefault(sid,{'next':1,'missing':0,'seen':{},'exhausted':False})
+                    seen=cursor['seen'];next_season=cursor['next'];missing=cursor['missing']
+                    # Rotate through groups; do not allow a 200-season production to monopolize the run.
+                    # Alternate searches resume from the first unexamined season on a later run.
+                    fallback_budget=6
+                    schedule_pending=[x for x in scheduled if str(x) not in seen]
+                    scheduled=schedule_pending
+                    while (scheduled or (not cursor['exhausted'] and missing<2)) and not blocked and time.monotonic()<deadline:
                         if scheduled:
                             s=scheduled.pop(0);sequential=False
                         else:
-                            s=next_season;next_season+=1;sequential=True
-                            if s in seen:
-                                missing=missing+1 if seen[s]=='missing' else 0
+                            s=next_season;sequential=True
+                            if str(s) in seen:
+                                missing=missing+1 if seen[str(s)]=='missing' else 0
+                                next_season+=1;cursor.update(next=next_season,missing=missing)
                                 continue
+                            if fallback_budget<=0:unfinished=True;break
+                            fallback_budget-=1
                         if not missing_rows:break
                         status,data=fetch(f'/shows/tvguide/{sid}/seasons/{s}/web',{'componentName':'tv-object-episodes','componentDisplayName':'TV Object Episodes','componentType':'TvObjectEpisodes','episodeDetails':'true'},force=(s in target_seasons or None in target_seasons))
-                        if status=='retry':break
+                        if status=='retry':unfinished=True;break
+                        if sequential:next_season=s+1
                         if status=='missing':
-                            seen[s]='missing'
+                            seen[str(s)]='missing'
                             if sequential:missing+=1
+                            cursor.update(next=next_season,missing=missing)
                             continue
-                        seen[s]='ok'
+                        seen[str(s)]='ok'
                         item=(data or {}).get('item') or {}
                         if num(item.get('season'))!=s or not isinstance(item.get('episodes'),list):
-                            print('[TVGUIDE BACKEND] null/generic season; continuing',sid,s,flush=True);missing=0;continue
-                        missing=0
+                            print('[TVGUIDE BACKEND] null/generic season; continuing',sid,s,flush=True)
+                            if sequential:missing=0
+                            cursor.update(next=next_season,missing=missing);continue
+                        if sequential:missing=0
+                        cursor.update(next=next_season,missing=missing)
                         for e in item['episodes']:
                             if not missing_rows:break
                             product=e.get('entertainmentProduct') or {};ep=product.get('name') or e.get('episodeTitle');n=num(e.get('episode'));date=datefmt(e.get('originalAirDate') or product.get('premiered'))
@@ -2978,11 +3113,15 @@ jobs:
                             saved=(store.read(p,{}) or {}).get('data',{}).get('item',{})
                             missing_rows=[r for r in missing_rows if r not in matches or not any(candidate_texts(saved,r,'episode'))]
                         backend_progress.set(processed,f"{rec['name']} season {s}; {backend_counts}")
-                        if time.monotonic()-last>300:checkpoint();last=time.monotonic()
-            processed+=1;backend_progress.set(processed,str(backend_counts))
-            if time.monotonic()-last>300:checkpoint();last=time.monotonic()
-        backend_progress.close();checkpoint()
-        print('[TVGUIDE BACKEND] checked',processed,'/',len(targets),'deferred',len(targets)-processed,backend_counts,flush=True)
+                        if time.monotonic()-last>300:persist_backend();checkpoint();last=time.monotonic()
+                    if missing>=2:cursor['exhausted']=True
+                    if missing_rows and (scheduled or not cursor['exhausted']):unfinished=True
+            if blocked or time.monotonic()>deadline:unfinished=True
+            if not unfinished:pending.discard(k)
+            processed+=1;backend_progress.set(processed,f"{backend_counts}; pending={len(pending)}")
+            if time.monotonic()-last>300:persist_backend();checkpoint();last=time.monotonic()
+        backend_progress.close();persist_backend();checkpoint()
+        print('[TVGUIDE BACKEND] checked',processed,'/',len(targets),'deferred',len(pending),backend_counts,flush=True)
 
         PREFERRED_PY
         python -u "$RUNNER_TEMP/preferred_discovery.py"
@@ -3160,7 +3299,6 @@ jobs:
           for x in data:
            item=x.get('show') or {}
            if item.get('id') and title_matches(r,item.get('name')) and year_compatible(r,item,require=bool(r.get('year'))) and (not movie or str(item.get('type') or '').casefold() in ('movie','film','tv movie','television movie')):found.add(item['id'])
-          if found:break
          return sorted(found)
         # Collect only scheduled episode candidates, not all entries in a season payload.
         # A provider's own overview/movie identity is saved even when its scheduled synopsis is absent.
@@ -3225,6 +3363,7 @@ jobs:
          if str(actual)!=str(i):return False
          if P=='tvmaze' and movie and str(row.get('type') or '').casefold() not in ('movie','film','tv movie','television movie'):return False
          if not year_compatible(rec,row):return False
+         if movie and rec.get('year') and not production_year(row) and not allow_id_alias:return False
          return any(title_matches(rec,row.get(f)) for f in ('name','title','original_name','original_title')) or allow_id_alias
         def independently_confirmed(rec,row,known):
          # A different provider spelling is allowed ONLY on corroborating cross-provider production IDs.
@@ -3277,28 +3416,59 @@ jobs:
            local_cache.exhausted=getattr(local_cache,'exhausted',set())
            local_cache.exhausted.add(target_signature([r]));bump('verified_missing_body')
         def disambiguate(rec,ids,movie):
-         if movie or not 1<len(ids)<=4:return ids
+         ids=list(dict.fromkeys(ids))
+         if not 1<len(ids)<=12:return ids
+         if movie:
+          expected=str(rec.get('year') or '')
+          if not expected:return ids
+          rows={i:provider_overview(i,True) for i in ids}
+          if any(not isinstance(row,dict) or not production_year(row) for row in rows.values()):return ids
+          matched=[i for i,row in rows.items() if production_year(row)==expected and correct_overview(rec,i,row,True)]
+          # Every competing candidate must be ruled out by an actual different release year.
+          if len(matched)==1 and all(i==matched[0] or production_year(row)!=expected for i,row in rows.items()):
+           bump('release_year_verified_production');return matched
+          return ids
          targets=[r for r in local_cache.remaining if required_type(r)=='episode' and norm(r.get('episodeTitle'))]
          if not targets:return ids
-         found=set()
+         # Prioritize distinct title/date evidence, including alternative episode orders.
+         codes=target_codes()[:3]
+         found=set();unverified=False
          for i in ids:
           item=provider_overview(i,False)
-          if not correct_overview(rec,i,item,False):continue
+          if not isinstance(item,dict):unverified=True;continue
+          if not correct_overview(rec,i,item,False):
+           # A known conflicting production year is exclusion evidence; missing metadata is not.
+           if not (rec.get('year') and production_year(item) and not year_compatible(rec,item)):unverified=True
+           continue
           matched=False
           if P=='tvdb':
            seasons=item.get('seasons') or []
            wanted={num(r.get('seasonNumber')) for r in targets}
+           inspected=False
            for s in seasons:
             n=num(s.get('number'))
             if n not in wanted or not s.get('id'):continue
             data=(api(f"/seasons/{s['id']}/extended") or {}).get('data') or {}
-            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in (data.get('episodes') or []) if isinstance(x,dict)):matched=True;break
+            episodes=data.get('episodes')
+            if not isinstance(episodes,list):unverified=True;continue
+            inspected=True
+            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in episodes if isinstance(x,dict)):matched=True;break
+           if not inspected:unverified=True
           else:
-           for n,e in target_codes()[:3]:
+           for n,e in codes:
             row=direct_episode(i,n,e)
             if isinstance(row,dict) and any(episode_evidence(r,episode_variant(n,row)) for r in targets):matched=True;break
+           if P=='tvmaze' and not matched:
+            # TVMaze can supply episodes by original date even when numbering differs.
+            dates=sorted({datefmt(r.get('airDate')) for r in targets}-{None})[:3]
+            for d in dates:
+             payload=api(f'/shows/{i}/episodesbydate',{'date':d})
+             if isinstance(payload,list) and any(episode_evidence(r,episode_variant(x.get('season'),x)) for r in targets for x in payload if isinstance(x,dict)):
+              matched=True;break
+           if not codes and P!='tvmaze':unverified=True
+           if not codes and P=='tvmaze' and not dates:unverified=True
           if matched:found.add(i)
-         if len(found)==1:bump('episode_verified_production');return list(found)
+         if len(found)==1 and not unverified:bump('episode_verified_production');return list(found)
          return ids
         def collect(r,folder,movie,ids):
          i=ids[0];overview=provider_overview(i,movie)
@@ -3418,7 +3588,7 @@ jobs:
             statkey='diagnostic_'+state;stats[statkey]=stats.get(statkey,0)+1;sample=stats[statkey]<=30
            if sample:print(f'[{SOURCE} MATCH DIAGNOSTIC] {state}: {r["name"]!r}; type={r["type"]}; year={r.get("year")}; candidates={ids}; unresolved={[(q.get("episodeTitle"),q.get("seasonNumber"),q.get("episodeNumber"),q.get("airDate")) for q in remaining[:4]]}',flush=True)
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':9});changed.add(status)
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':10});changed.add(status)
           return (state,len(missing),len(remaining))
          except Exception as e:
           print(f'[{SOURCE} DEFERRED] {r["name"]!r}: {type(e).__name__}: {str(e)[:160]}',flush=True)
@@ -3465,7 +3635,7 @@ jobs:
          if missing:
           if P=='tvmaze' and r['type']=='movies' and not any(re.search(r'\b(?:tv|television)\s+(?:movie|film)\b',c,re.I) for c in r.get('categories',[])):
            unsupported+=len(missing)
-          elif prior.get('searchVersion')==9 and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
+          elif (prior.get('searchVersion')==10 or (prior.get('searchVersion')==9 and prior.get('status') in ('unsupported','partial'))) and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
            negative_cached+=len(missing)
           else:queue[k]=r;initial_by_key[k]=missing;initial_missing+=len(missing)
          checked+=1;coverage.set(checked,f'unique units={total_units} stored={total_units-all_missing} missing={all_missing} alias recovered={alias_hits} unsupported={unsupported} negative cached={negative_cached}')
@@ -3833,6 +4003,7 @@ jobs:
          if str(actual)!=str(i):return False
          if P=='tvmaze' and movie and str(row.get('type') or '').casefold() not in ('movie','film','tv movie','television movie'):return False
          if not year_compatible(rec,row):return False
+         if movie and rec.get('year') and not production_year(row) and not allow_id_alias:return False
          return any(title_matches(rec,row.get(f)) for f in ('name','title','original_name','original_title')) or allow_id_alias
         def independently_confirmed(rec,row,known):
          # A different provider spelling is allowed ONLY on corroborating cross-provider production IDs.
@@ -3885,28 +4056,59 @@ jobs:
            local_cache.exhausted=getattr(local_cache,'exhausted',set())
            local_cache.exhausted.add(target_signature([r]));bump('verified_missing_body')
         def disambiguate(rec,ids,movie):
-         if movie or not 1<len(ids)<=4:return ids
+         ids=list(dict.fromkeys(ids))
+         if not 1<len(ids)<=12:return ids
+         if movie:
+          expected=str(rec.get('year') or '')
+          if not expected:return ids
+          rows={i:provider_overview(i,True) for i in ids}
+          if any(not isinstance(row,dict) or not production_year(row) for row in rows.values()):return ids
+          matched=[i for i,row in rows.items() if production_year(row)==expected and correct_overview(rec,i,row,True)]
+          # Every competing candidate must be ruled out by an actual different release year.
+          if len(matched)==1 and all(i==matched[0] or production_year(row)!=expected for i,row in rows.items()):
+           bump('release_year_verified_production');return matched
+          return ids
          targets=[r for r in local_cache.remaining if required_type(r)=='episode' and norm(r.get('episodeTitle'))]
          if not targets:return ids
-         found=set()
+         # Prioritize distinct title/date evidence, including alternative episode orders.
+         codes=target_codes()[:3]
+         found=set();unverified=False
          for i in ids:
           item=provider_overview(i,False)
-          if not correct_overview(rec,i,item,False):continue
+          if not isinstance(item,dict):unverified=True;continue
+          if not correct_overview(rec,i,item,False):
+           # A known conflicting production year is exclusion evidence; missing metadata is not.
+           if not (rec.get('year') and production_year(item) and not year_compatible(rec,item)):unverified=True
+           continue
           matched=False
           if P=='tvdb':
            seasons=item.get('seasons') or []
            wanted={num(r.get('seasonNumber')) for r in targets}
+           inspected=False
            for s in seasons:
             n=num(s.get('number'))
             if n not in wanted or not s.get('id'):continue
             data=(api(f"/seasons/{s['id']}/extended") or {}).get('data') or {}
-            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in (data.get('episodes') or []) if isinstance(x,dict)):matched=True;break
+            episodes=data.get('episodes')
+            if not isinstance(episodes,list):unverified=True;continue
+            inspected=True
+            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in episodes if isinstance(x,dict)):matched=True;break
+           if not inspected:unverified=True
           else:
-           for n,e in target_codes()[:3]:
+           for n,e in codes:
             row=direct_episode(i,n,e)
             if isinstance(row,dict) and any(episode_evidence(r,episode_variant(n,row)) for r in targets):matched=True;break
+           if P=='tvmaze' and not matched:
+            # TVMaze can supply episodes by original date even when numbering differs.
+            dates=sorted({datefmt(r.get('airDate')) for r in targets}-{None})[:3]
+            for d in dates:
+             payload=api(f'/shows/{i}/episodesbydate',{'date':d})
+             if isinstance(payload,list) and any(episode_evidence(r,episode_variant(x.get('season'),x)) for r in targets for x in payload if isinstance(x,dict)):
+              matched=True;break
+           if not codes and P!='tvmaze':unverified=True
+           if not codes and P=='tvmaze' and not dates:unverified=True
           if matched:found.add(i)
-         if len(found)==1:bump('episode_verified_production');return list(found)
+         if len(found)==1 and not unverified:bump('episode_verified_production');return list(found)
          return ids
         def collect(r,folder,movie,ids):
          i=ids[0];overview=provider_overview(i,movie)
@@ -4026,7 +4228,7 @@ jobs:
             statkey='diagnostic_'+state;stats[statkey]=stats.get(statkey,0)+1;sample=stats[statkey]<=30
            if sample:print(f'[{SOURCE} MATCH DIAGNOSTIC] {state}: {r["name"]!r}; type={r["type"]}; year={r.get("year")}; candidates={ids}; unresolved={[(q.get("episodeTitle"),q.get("seasonNumber"),q.get("episodeNumber"),q.get("airDate")) for q in remaining[:4]]}',flush=True)
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':9});changed.add(status)
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':10});changed.add(status)
           return (state,len(missing),len(remaining))
          except Exception as e:
           print(f'[{SOURCE} DEFERRED] {r["name"]!r}: {type(e).__name__}: {str(e)[:160]}',flush=True)
@@ -4059,7 +4261,7 @@ jobs:
          if missing:
           if P=='tvmaze' and r['type']=='movies' and not any(re.search(r'\b(?:tv|television)\s+(?:movie|film)\b',c,re.I) for c in r.get('categories',[])):
            unsupported+=len(missing)
-          elif prior.get('searchVersion')==9 and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
+          elif (prior.get('searchVersion')==10 or (prior.get('searchVersion')==9 and prior.get('status') in ('unsupported','partial'))) and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
            negative_cached+=len(missing)
           else:queue[k]=r;initial_by_key[k]=missing;initial_missing+=len(missing)
          checked+=1;coverage.set(checked,f'unique units={total_units} stored={total_units-all_missing} missing={all_missing} alias recovered={alias_hits} unsupported={unsupported} negative cached={negative_cached}')
@@ -4441,6 +4643,7 @@ jobs:
          if str(actual)!=str(i):return False
          if P=='tvmaze' and movie and str(row.get('type') or '').casefold() not in ('movie','film','tv movie','television movie'):return False
          if not year_compatible(rec,row):return False
+         if movie and rec.get('year') and not production_year(row) and not allow_id_alias:return False
          return any(title_matches(rec,row.get(f)) for f in ('name','title','original_name','original_title')) or allow_id_alias
         def independently_confirmed(rec,row,known):
          # A different provider spelling is allowed ONLY on corroborating cross-provider production IDs.
@@ -4493,28 +4696,59 @@ jobs:
            local_cache.exhausted=getattr(local_cache,'exhausted',set())
            local_cache.exhausted.add(target_signature([r]));bump('verified_missing_body')
         def disambiguate(rec,ids,movie):
-         if movie or not 1<len(ids)<=4:return ids
+         ids=list(dict.fromkeys(ids))
+         if not 1<len(ids)<=12:return ids
+         if movie:
+          expected=str(rec.get('year') or '')
+          if not expected:return ids
+          rows={i:provider_overview(i,True) for i in ids}
+          if any(not isinstance(row,dict) or not production_year(row) for row in rows.values()):return ids
+          matched=[i for i,row in rows.items() if production_year(row)==expected and correct_overview(rec,i,row,True)]
+          # Every competing candidate must be ruled out by an actual different release year.
+          if len(matched)==1 and all(i==matched[0] or production_year(row)!=expected for i,row in rows.items()):
+           bump('release_year_verified_production');return matched
+          return ids
          targets=[r for r in local_cache.remaining if required_type(r)=='episode' and norm(r.get('episodeTitle'))]
          if not targets:return ids
-         found=set()
+         # Prioritize distinct title/date evidence, including alternative episode orders.
+         codes=target_codes()[:3]
+         found=set();unverified=False
          for i in ids:
           item=provider_overview(i,False)
-          if not correct_overview(rec,i,item,False):continue
+          if not isinstance(item,dict):unverified=True;continue
+          if not correct_overview(rec,i,item,False):
+           # A known conflicting production year is exclusion evidence; missing metadata is not.
+           if not (rec.get('year') and production_year(item) and not year_compatible(rec,item)):unverified=True
+           continue
           matched=False
           if P=='tvdb':
            seasons=item.get('seasons') or []
            wanted={num(r.get('seasonNumber')) for r in targets}
+           inspected=False
            for s in seasons:
             n=num(s.get('number'))
             if n not in wanted or not s.get('id'):continue
             data=(api(f"/seasons/{s['id']}/extended") or {}).get('data') or {}
-            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in (data.get('episodes') or []) if isinstance(x,dict)):matched=True;break
+            episodes=data.get('episodes')
+            if not isinstance(episodes,list):unverified=True;continue
+            inspected=True
+            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in episodes if isinstance(x,dict)):matched=True;break
+           if not inspected:unverified=True
           else:
-           for n,e in target_codes()[:3]:
+           for n,e in codes:
             row=direct_episode(i,n,e)
             if isinstance(row,dict) and any(episode_evidence(r,episode_variant(n,row)) for r in targets):matched=True;break
+           if P=='tvmaze' and not matched:
+            # TVMaze can supply episodes by original date even when numbering differs.
+            dates=sorted({datefmt(r.get('airDate')) for r in targets}-{None})[:3]
+            for d in dates:
+             payload=api(f'/shows/{i}/episodesbydate',{'date':d})
+             if isinstance(payload,list) and any(episode_evidence(r,episode_variant(x.get('season'),x)) for r in targets for x in payload if isinstance(x,dict)):
+              matched=True;break
+           if not codes and P!='tvmaze':unverified=True
+           if not codes and P=='tvmaze' and not dates:unverified=True
           if matched:found.add(i)
-         if len(found)==1:bump('episode_verified_production');return list(found)
+         if len(found)==1 and not unverified:bump('episode_verified_production');return list(found)
          return ids
         def collect(r,folder,movie,ids):
          i=ids[0];overview=provider_overview(i,movie)
@@ -4634,7 +4868,7 @@ jobs:
             statkey='diagnostic_'+state;stats[statkey]=stats.get(statkey,0)+1;sample=stats[statkey]<=30
            if sample:print(f'[{SOURCE} MATCH DIAGNOSTIC] {state}: {r["name"]!r}; type={r["type"]}; year={r.get("year")}; candidates={ids}; unresolved={[(q.get("episodeTitle"),q.get("seasonNumber"),q.get("episodeNumber"),q.get("airDate")) for q in remaining[:4]]}',flush=True)
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':9});changed.add(status)
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':10});changed.add(status)
           return (state,len(missing),len(remaining))
          except Exception as e:
           print(f'[{SOURCE} DEFERRED] {r["name"]!r}: {type(e).__name__}: {str(e)[:160]}',flush=True)
@@ -4663,7 +4897,7 @@ jobs:
          if missing:
           if P=='tvmaze' and r['type']=='movies' and not any(re.search(r'\b(?:tv|television)\s+(?:movie|film)\b',c,re.I) for c in r.get('categories',[])):
            unsupported+=len(missing)
-          elif prior.get('searchVersion')==9 and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
+          elif (prior.get('searchVersion')==10 or (prior.get('searchVersion')==9 and prior.get('status') in ('unsupported','partial'))) and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
            negative_cached+=len(missing)
           else:queue[k]=r;initial_by_key[k]=missing;initial_missing+=len(missing)
          checked+=1;coverage.set(checked,f'unique units={total_units} stored={total_units-all_missing} missing={all_missing} alias recovered={alias_hits} unsupported={unsupported} negative cached={negative_cached}')
@@ -5020,6 +5254,7 @@ jobs:
          if str(actual)!=str(i):return False
          if P=='tvmaze' and movie and str(row.get('type') or '').casefold() not in ('movie','film','tv movie','television movie'):return False
          if not year_compatible(rec,row):return False
+         if movie and rec.get('year') and not production_year(row) and not allow_id_alias:return False
          return any(title_matches(rec,row.get(f)) for f in ('name','title','original_name','original_title')) or allow_id_alias
         def independently_confirmed(rec,row,known):
          # A different provider spelling is allowed ONLY on corroborating cross-provider production IDs.
@@ -5072,28 +5307,59 @@ jobs:
            local_cache.exhausted=getattr(local_cache,'exhausted',set())
            local_cache.exhausted.add(target_signature([r]));bump('verified_missing_body')
         def disambiguate(rec,ids,movie):
-         if movie or not 1<len(ids)<=4:return ids
+         ids=list(dict.fromkeys(ids))
+         if not 1<len(ids)<=12:return ids
+         if movie:
+          expected=str(rec.get('year') or '')
+          if not expected:return ids
+          rows={i:provider_overview(i,True) for i in ids}
+          if any(not isinstance(row,dict) or not production_year(row) for row in rows.values()):return ids
+          matched=[i for i,row in rows.items() if production_year(row)==expected and correct_overview(rec,i,row,True)]
+          # Every competing candidate must be ruled out by an actual different release year.
+          if len(matched)==1 and all(i==matched[0] or production_year(row)!=expected for i,row in rows.items()):
+           bump('release_year_verified_production');return matched
+          return ids
          targets=[r for r in local_cache.remaining if required_type(r)=='episode' and norm(r.get('episodeTitle'))]
          if not targets:return ids
-         found=set()
+         # Prioritize distinct title/date evidence, including alternative episode orders.
+         codes=target_codes()[:3]
+         found=set();unverified=False
          for i in ids:
           item=provider_overview(i,False)
-          if not correct_overview(rec,i,item,False):continue
+          if not isinstance(item,dict):unverified=True;continue
+          if not correct_overview(rec,i,item,False):
+           # A known conflicting production year is exclusion evidence; missing metadata is not.
+           if not (rec.get('year') and production_year(item) and not year_compatible(rec,item)):unverified=True
+           continue
           matched=False
           if P=='tvdb':
            seasons=item.get('seasons') or []
            wanted={num(r.get('seasonNumber')) for r in targets}
+           inspected=False
            for s in seasons:
             n=num(s.get('number'))
             if n not in wanted or not s.get('id'):continue
             data=(api(f"/seasons/{s['id']}/extended") or {}).get('data') or {}
-            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in (data.get('episodes') or []) if isinstance(x,dict)):matched=True;break
+            episodes=data.get('episodes')
+            if not isinstance(episodes,list):unverified=True;continue
+            inspected=True
+            if any(episode_evidence(r,episode_variant(n,x)) for r in targets for x in episodes if isinstance(x,dict)):matched=True;break
+           if not inspected:unverified=True
           else:
-           for n,e in target_codes()[:3]:
+           for n,e in codes:
             row=direct_episode(i,n,e)
             if isinstance(row,dict) and any(episode_evidence(r,episode_variant(n,row)) for r in targets):matched=True;break
+           if P=='tvmaze' and not matched:
+            # TVMaze can supply episodes by original date even when numbering differs.
+            dates=sorted({datefmt(r.get('airDate')) for r in targets}-{None})[:3]
+            for d in dates:
+             payload=api(f'/shows/{i}/episodesbydate',{'date':d})
+             if isinstance(payload,list) and any(episode_evidence(r,episode_variant(x.get('season'),x)) for r in targets for x in payload if isinstance(x,dict)):
+              matched=True;break
+           if not codes and P!='tvmaze':unverified=True
+           if not codes and P=='tvmaze' and not dates:unverified=True
           if matched:found.add(i)
-         if len(found)==1:bump('episode_verified_production');return list(found)
+         if len(found)==1 and not unverified:bump('episode_verified_production');return list(found)
          return ids
         def collect(r,folder,movie,ids):
          i=ids[0];overview=provider_overview(i,movie)
@@ -5213,7 +5479,7 @@ jobs:
             statkey='diagnostic_'+state;stats[statkey]=stats.get(statkey,0)+1;sample=stats[statkey]<=30
            if sample:print(f'[{SOURCE} MATCH DIAGNOSTIC] {state}: {r["name"]!r}; type={r["type"]}; year={r.get("year")}; candidates={ids}; unresolved={[(q.get("episodeTitle"),q.get("seasonNumber"),q.get("episodeNumber"),q.get("airDate")) for q in remaining[:4]]}',flush=True)
           with write_lock:
-           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':9});changed.add(status)
+           save(status,{'status':state,'time':time.time(),'preferredSignature':target_signature(preferred_targets[key]),'providerIds':ids,'movie':movie,'missingUnits':[[row.get('episodeTitle'),row.get('seasonNumber'),row.get('episodeNumber'),row.get('airDate')] for row in remaining],'searchVersion':10});changed.add(status)
           return (state,len(missing),len(remaining))
          except Exception as e:
           print(f'[{SOURCE} DEFERRED] {r["name"]!r}: {type(e).__name__}: {str(e)[:160]}',flush=True)
@@ -5248,7 +5514,7 @@ jobs:
          if missing:
           if P=='tvmaze' and r['type']=='movies' and not any(re.search(r'\b(?:tv|television)\s+(?:movie|film)\b',c,re.I) for c in r.get('categories',[])):
            unsupported+=len(missing)
-          elif prior.get('searchVersion')==9 and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
+          elif (prior.get('searchVersion')==10 or (prior.get('searchVersion')==9 and prior.get('status') in ('unsupported','partial'))) and prior.get('preferredSignature')==target_signature(rows) and prior.get('status') in ('unmatched','ambiguous','unsupported','partial') and time.time()-prior.get('time',0)<86400*(1 if prior.get('status')=='partial' else 7):
            negative_cached+=len(missing)
           else:queue[k]=r;initial_by_key[k]=missing;initial_missing+=len(missing)
          checked+=1;coverage.set(checked,f'unique units={total_units} stored={total_units-all_missing} missing={all_missing} alias recovered={alias_hits} unsupported={unsupported} negative cached={negative_cached}')
@@ -5623,22 +5889,25 @@ jobs:
         store=SharedLibraryStorage('discovery');records=store.inventory()
         rows={tuple(slot(r['channel'],r['start'])):r for r in json.loads((TMP/'preferred-rows.json').read_text())}
         passport=passport_index()
-        stats=collections.Counter();cache={};folder_cache={}
-        # Rank only descriptions from current identity; never use programme schedule data from donors.
-        def options(r):
+        stats=collections.Counter();cache={}
+        # Batch by stable production, and load each archive folder group only once.
+        groups={}
+        for r in rows.values():
             k=r.get('key')
-            if k not in records:return []
-            typ=required_type(r)
-            ck=(k,typ,norm(r.get('episodeTitle')),num(r.get('seasonNumber')),num(r.get('episodeNumber')),datefmt(r.get('airDate')))
-            if ck in cache:return cache[ck]
-            base=ROOT/records[k]['folder'];out=set()
-            if k not in folder_cache:
-                if len(folder_cache)>=32:folder_cache.pop(next(iter(folder_cache)))
-                folder_cache[k]=record_items(store,base)
-            for p,item in folder_cache[k]:
-                if isinstance(item,dict):out.update(candidate_texts(item,r,typ))
-            cache[ck]=sorted(out,key=lambda s:(rank(s),s.casefold(),s))
-            return cache[ck]
+            if k in records and r.get('kind') in ('movies','shows'):
+                groups.setdefault(k,{}).setdefault(candidate_target_key(r),r)
+        lookup_progress=Progress("INDEXED SYNOPSIS LOOKUP",len(groups))
+        for i,(k,targets) in enumerate(groups.items(),1):
+            base=ROOT/records[k]['folder'];keys=list(targets);units=list(targets.values())
+            best=indexed_candidates(record_items(store,base),units)
+            for j,body in best.items():cache[k,keys[j]]=body
+            lookup_progress.set(i,f"unique synopsis matches={len(cache)}")
+        lookup_progress.close()
+        print('[INDEXED SYNOPSIS LOOKUP] productions',len(groups),'unique targets',sum(map(len,groups.values())),'matched',len(cache),flush=True)
+        del groups
+        def options(r):
+            body=cache.get((r.get('key'),candidate_target_key(r)))
+            return [body] if body else []
         def packed(r,body,original):
             date=re.search(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$',original)
             suffix=date.group(0).strip() if date else ''
