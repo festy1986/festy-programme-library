@@ -30,7 +30,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/xumo-play-national--o-10007456.xml.gz",
-  "guide_programmes": 168317,
+  "guide_programmes": 176311,
   "history_from_previous": 0,
   "channels": 344,
   "channel_indexes": 344,
@@ -73,11 +73,11 @@
     },
     {
       "date": "2027-01-01",
-      "airings": 30,
-      "channels_with_airings": 17,
-      "channels_with_full_day_coverage": 0,
+      "airings": 8024,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
       "total_schedule_indexes": 344,
-      "covered_channel_hours": 19.35,
+      "covered_channel_hours": 8256.0,
       "possible_channel_hours": 8256.0
     },
     {
@@ -234,10 +234,11 @@
   "weekly_failures": [],
   "phase": "schedule",
   "stats": {
-    "new_records": 4498,
-    "new_synopses": 3712,
+    "new_records": 4670,
+    "new_synopses": 3858,
     "grid_events": 168636,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 166216
   },
   "plain_xml_file": "guides/titantv/xumo-play-national--o-10007456.xml"
 }
