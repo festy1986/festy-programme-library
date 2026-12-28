@@ -1,0 +1,238 @@
+{
+  "source": "TitanTV",
+  "provider": {
+    "providerId": 61076,
+    "deviceTypeCode": "D",
+    "providerName": "Spectrum - Cumberland County",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineup_key": "spectrum-cumberland-county--d-61076",
+  "requested_days": 21,
+  "history_hours": 48,
+  "schedule_timezone": "America/New_York",
+  "generated_at": "2026-12-28T22:51:47.355031+00:00",
+  "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
+  "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
+  "endpoints": [
+    "GET /api/user/guest",
+    "GET /api/user/{guest}",
+    "GET /api/provider/04102",
+    "PUT /api/lineup/{guest}",
+    "GET /api/lineup/{guest}",
+    "GET /api/channel/{guest}/{lineup}",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10",
+    "GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}"
+  ],
+  "logos": "original URLs only",
+  "guide_file": "guides/titantv/spectrum-cumberland-county--d-61076.xml.gz",
+  "guide_programmes": 311743,
+  "history_from_previous": 0,
+  "channels": 631,
+  "channel_indexes": 631,
+  "coverage": [
+    {
+      "date": "2026-12-28",
+      "airings": 15063,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2026-12-29",
+      "airings": 14970,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2026-12-30",
+      "airings": 15083,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2026-12-31",
+      "airings": 14805,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-01",
+      "airings": 15178,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-02",
+      "airings": 15049,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 630,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15141.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-03",
+      "airings": 14923,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 630,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15143.5,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-04",
+      "airings": 15116,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-05",
+      "airings": 15187,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-06",
+      "airings": 15342,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-07",
+      "airings": 15268,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-08",
+      "airings": 15076,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 631,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15144.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-09",
+      "airings": 15003,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 630,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15141.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-10",
+      "airings": 14882,
+      "channels_with_airings": 631,
+      "channels_with_full_day_coverage": 628,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15141.5,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-11",
+      "airings": 14912,
+      "channels_with_airings": 629,
+      "channels_with_full_day_coverage": 629,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15096.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-12",
+      "airings": 15089,
+      "channels_with_airings": 629,
+      "channels_with_full_day_coverage": 629,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15096.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-13",
+      "airings": 15150,
+      "channels_with_airings": 629,
+      "channels_with_full_day_coverage": 629,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15096.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-14",
+      "airings": 15079,
+      "channels_with_airings": 629,
+      "channels_with_full_day_coverage": 629,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 15096.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-15",
+      "airings": 12945,
+      "channels_with_airings": 629,
+      "channels_with_full_day_coverage": 262,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 12893.02,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-16",
+      "airings": 5901,
+      "channels_with_airings": 262,
+      "channels_with_full_day_coverage": 262,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 6288.0,
+      "possible_channel_hours": 15144.0
+    },
+    {
+      "date": "2027-01-17",
+      "airings": 5948,
+      "channels_with_airings": 262,
+      "channels_with_full_day_coverage": 262,
+      "total_schedule_indexes": 631,
+      "covered_channel_hours": 6288.0,
+      "possible_channel_hours": 15144.0
+    }
+  ],
+  "grid_failures": [],
+  "weekly_failures": [],
+  "phase": "schedule",
+  "stats": {
+    "new_records": 48106,
+    "new_synopses": 45720,
+    "grid_events": 315047,
+    "bad_timestamps": 0
+  },
+  "plain_xml_file": null
+}
