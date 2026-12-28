@@ -232,7 +232,8 @@
     "new_records": 43492,
     "new_synopses": 41568,
     "grid_events": 191587,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 240365
   },
   "plain_xml_file": "guides/titantv/directv-stream-portland-auburn--o-10006437.xml"
 }
