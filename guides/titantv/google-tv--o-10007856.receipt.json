@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 3866,
-    "new_synopses": 3196,
+    "new_synopses": 5969,
     "grid_events": 14497,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 13621
+    "channel-seven-day_events": 13621,
+    "detail_success": 3902
   },
-  "plain_xml_file": "guides/titantv/google-tv--o-10007856.xml"
+  "plain_xml_file": "guides/titantv/google-tv--o-10007856.xml",
+  "detail_queue": 3902,
+  "detail_completed": 3902,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-28T23:06:24.282647+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 3866,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
