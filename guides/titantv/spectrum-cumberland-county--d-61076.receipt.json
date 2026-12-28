@@ -227,12 +227,21 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 48106,
     "new_synopses": 45720,
     "grid_events": 315047,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 48566
   },
-  "plain_xml_file": null
+  "plain_xml_file": null,
+  "completed_at": "2026-12-28T23:08:31.329968+00:00",
+  "guide_error": "Git push failed after ten attempts",
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "programme_records": 48106,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
