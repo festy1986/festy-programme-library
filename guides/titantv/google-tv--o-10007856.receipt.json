@@ -232,7 +232,8 @@
     "new_records": 3866,
     "new_synopses": 3196,
     "grid_events": 14497,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 13621
   },
   "plain_xml_file": "guides/titantv/google-tv--o-10007856.xml"
 }
