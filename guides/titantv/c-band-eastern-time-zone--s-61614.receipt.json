@@ -227,13 +227,22 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 26527,
-    "new_synopses": 25790,
+    "new_synopses": 26478,
     "grid_events": 109869,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 106621
+    "channel-seven-day_events": 106621,
+    "detail_success": 1523
   },
-  "plain_xml_file": "guides/titantv/c-band-eastern-time-zone--s-61614.xml"
+  "plain_xml_file": "guides/titantv/c-band-eastern-time-zone--s-61614.xml",
+  "completed_at": "2026-12-28T22:39:09.270308+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "programme_records": 26527,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
