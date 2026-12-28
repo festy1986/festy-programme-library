@@ -1,0 +1,590 @@
+# Standalone manual collector for festy1986/festy-programme-library.
+# Replaces only the On TV Tonight TEST workflow; does not touch production guides.
+name: Programme Library - On TV Tonight TEST
+on:
+  workflow_dispatch:
+    inputs:
+      diagnostic_only:
+        description: Verify live channel and hub parsing without writing
+        type: boolean
+        default: false
+      discovery_days:
+        description: Upcoming channel days to discover (1-7)
+        type: string
+        default: '7'
+      max_titles:
+        description: Maximum discovered inventory-matching hubs (0 = all)
+        type: string
+        default: '0'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-ontvtonight
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Install HTML parser
+        run: python -m pip install lxml
+      - name: Restore metadata response cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ott-cache
+          key: ott-bulk-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ott-bulk-v2-
+      - name: Discover listings and collect matching catalogue synopses
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DIAGNOSTIC_ONLY: ${{ inputs.diagnostic_only }}
+          DISCOVERY_DAYS: ${{ inputs.discovery_days }}
+          MAX_TITLES: ${{ inputs.max_titles }}
+          OTT_CACHE: ${{ runner.temp }}/ott-cache
+          JOB_SECONDS: '19500'
+        run: |
+          set -euo pipefail
+          mkdir -p "$OTT_CACHE"
+          export PYTHONPATH="$GITHUB_WORKSPACE${PYTHONPATH:+:$PYTHONPATH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/collect-ontvtonight.py" <<'PYTHON'
+          import os, re, json, time, html, gzip, hashlib, pathlib, sqlite3, tarfile, threading, urllib.request as ur, urllib.parse as up, urllib.error as ue, http.cookiejar, concurrent.futures as cf, collections, datetime, unicodedata, subprocess
+          from lxml import html as LH
+          from email.utils import parsedate_to_datetime
+          ROOT=pathlib.Path('config/programme-library')
+          BASE='https://www.ontvtonight.com'
+          P='ontvtonight'
+          SOURCE='OnTVTonight'
+          VERSION=2
+          DAY=86400
+          TIERS=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
+          def log(*a):print(*a,flush=True)
+          def norm(s):
+              s=unicodedata.normalize('NFKC',str(s or '')).casefold().replace('&',' and ')
+              s=re.sub(r'\b(st|mt)\.?\s+',lambda m:{'st':'saint ','mt':'mount '}[m[1]],s)
+              return ''.join(c for c in s if c.isalnum())
+          def title_year(s):
+              s=' '.join(str(s or '').split())
+              m=re.search(r'\s*\((\d{4})\)$',s)
+              return (s[:m.start()].strip(),int(m[1])) if m else (s,None)
+          def txt(e):return ' '.join(e.text_content().split()) if e is not None else ''
+          def cls(e,c):return e.xpath('.//*[contains(concat(" ",normalize-space(@class)," ")," '+c+' ")]')
+          def one(e,c): return next(iter(cls(e,c)),None)
+          def ct(e,c):return txt(one(e,c))
+          def parse(raw):return LH.fromstring(raw)
+          def safe_url(h):
+              u=up.urljoin(BASE,h or ''); p=up.urlsplit(u)
+              if p.scheme!='https' or p.hostname not in ('www.ontvtonight.com','ontvtonight.com'):return None
+              return up.urlunsplit(('https','www.ontvtonight.com',p.path,p.query,''))
+          def hub(h):
+              u=safe_url(h)
+              if not u:return None
+              m=re.fullmatch(r'/guide/listings/(\d+)/[^/]+/?',up.urlsplit(u).path)
+              return (m[1],u) if m else None
+          def detail(h):
+              u=safe_url(h)
+              if not u:return (None,None)
+              p=up.urlsplit(u); q=up.parse_qs(p.query)
+              return (q['pid'][0],u) if p.path=='/guide/listings/show' and q.get('pid') and q['pid'][0].isdigit() else (None,None)
+          def code(s):
+              m=re.search(r'Season\s+(\d+)\s*[,·–-]?\s*Episode\s+(\d+)',s,re.I)
+              return (int(m[1]),int(m[2])) if m else (None,None)
+          def clean(text):
+              s=' '.join(html.unescape(str(text or '')).split())
+              s=re.sub(r'\s*\(from IMDb\)\s*$','',s,flags=re.I)
+              s=re.sub(r'<[^>]+>',' ',s)
+              if re.search(r'\.{2,}|…|\[\s*(?:truncated|more)\s*\]|\bread more\b|\bcontinue reading\b',s,re.I):return None
+              s=re.sub(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$','',s).strip()
+              s=re.sub(r'(?<=\w)\s*\((?:[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\s+){1,3}[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\)', '',s)
+              s=re.sub(r'\s*\((?:played by|portrayed by|voiced by|voice of|voices of|narrated by|directed by)\s+[^)]+\)','',s,flags=re.I)
+              credits=r'Cast|Starring|Directed by|Director|Produced by|Producer|Featuring|Voices of|Voiced by|Voice of|Narrated by|Written by|Based on (?:the )?(?:novel|book|play|story|comic|screenplay)(?: by)?|Adapted from|Adapted by'
+              s=re.split(r'(?<=[.!?])\s+(?:'+credits+r')\b',s,maxsplit=1,flags=re.I)[0]
+              s=re.split(r'\s+(?:'+credits+r')\s*:\s*',s,maxsplit=1,flags=re.I)[0]
+              s=re.sub(r'\s+(?:'+credits+r')\s+[^.!?]+[.!?]?\s*$','',s,flags=re.I)
+              s=' '.join(s.split()).strip()
+              return s if re.search(r'[.!?]["”’\')\]]*$',s) and not re.search(r'^(?:No (?:description|synopsis)|Not available|TBA)\b',s,re.I) else None
+          def parse_hub(raw,url):
+              d=parse(raw); h=d.xpath('//h1')
+              if not h or not txt(h[0]).endswith(' TV Schedule'):raise ValueError('Unrecognized hub HTML')
+              n,y=title_year(txt(h[0])[:-12].strip())
+              about=d.xpath('//*[@id="about"]')
+              overview='';kind=None
+              if about:
+                  label=ct(about[0],'ott-signup-card__eyebrow').casefold()
+                  kind='movie' if label=='about the movie' else 'series' if label=='about the show' else None
+                  copy=one(about[0],'ott-series-summary__copy')
+                  if copy is not None:
+                      overview=next((txt(p) for p in copy.xpath('./p') if txt(p)),'')
+                  chips=one(about[0],'ott-series-summary__chips')
+                  if y is None and chips is not None:
+                      y=next((int(txt(x)) for x in chips.xpath('.//span') if re.fullmatch(r'\d{4}',txt(x))),None)
+              rows={}
+              for card in cls(d,'show-airing'):
+                  a=one(card,'show-episode-title')
+                  if a is None:continue
+                  pid,link=detail(a.get('href')); s,e=code(ct(card,'show-se'))
+                  if not pid or s is None or e is None:continue
+                  ep=txt(a); syn=ct(card,'show-synopsis')
+                  if ep:rows[(pid,s,e,norm(ep))]={'pid':pid,'url':link,'season':s,'episode':e,'name':ep,'description':syn}
+              return {'name':n,'year':y,'kind':kind,'overview':overview,'rows':list(rows.values()),'url':url}
+          def parse_detail(raw,url):
+              d=parse(raw);h=d.xpath('//h1');s,e=code(ct(d,'ott-episode-hero__seasonline'));p,_=detail(url)
+              return {'series':txt(h[0]) if h else '', 'name':ct(d,'ott-episode-hero__schedule-title'),'season':s,'episode':e,'pid':p,'description':ct(d,'ott-episode-hero__synopsis')}
+          # The storage class in the repository is deliberately left unchanged.
+          def storage_class():
+              from library_storage import LibraryStorage
+              class Storage(LibraryStorage):
+                  def __init__(self):
+                      self.provider=P;self.source=SOURCE;self.prefix=str(ROOT)+'/'
+                      self.lock=threading.RLock()
+                      self.db=sqlite3.connect(os.path.join(os.environ.get('RUNNER_TEMP','/tmp'),f'ott-{os.getpid()}.sqlite'),check_same_thread=False)
+                      self.db.execute('CREATE TABLE records(path TEXT PRIMARY KEY,data BLOB NOT NULL,dirty INTEGER DEFAULT 0)')
+                      receipt=json.loads(pathlib.Path('migration-v2/receipt.json').read_text())
+                      assert receipt['format']=='tar-gzip-v2'
+                      assert sum(p['count'] for p in receipt['partitions'])==receipt['file_count']
+                      for i,p in enumerate(receipt['partitions']):
+                          archive=pathlib.Path('library-shards-v2')/p['file']
+                          with archive.open('rb') as f:
+                              if hashlib.file_digest(f,'sha256').hexdigest()!=p['sha256']:raise RuntimeError(f'Checksum mismatch: {archive}')
+                          self.ingest(archive,p['count'])
+                          if (i+1)%50==0:log('[INDEX]',i+1,'/',len(receipt['partitions']))
+                      for provider in ('discovery',P):
+                          for archive in sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz')):self.ingest(archive)
+                  def owned(self,n):
+                      return n.endswith('/'+SOURCE+'/metadata.json') or n.endswith('/progress/ontvtonight-strict-v3.json')
+                  def accepts(self,n):
+                      if not n.startswith(self.prefix):return False
+                      rel=n[len(self.prefix):]
+                      return rel=='index.json' or rel.startswith('inventory/') or n.endswith('/identity.json') or self.owned(n)
+                  def save(self,path,value):
+                      if not self.owned(str(path)):raise ValueError('Cannot write another provider or inventory')
+                      return super().save(path,value)
+              return Storage
+          stats=collections.Counter(); statlock=threading.Lock()
+          def bump(k,n=1):
+              with statlock:stats[k]+=n
+          class HTTP:
+              def __init__(self):
+                  self.jar=http.cookiejar.CookieJar();self.opener=ur.build_opener(ur.HTTPCookieProcessor(self.jar))
+                  self.lock=threading.Lock();self.rate=6.;self.next=0.;self.cooldown=0.;self.success=0;self.ceiling=12.;self.workers=24;self.stop=threading.Event();self.deadline=time.monotonic()+max(60,int(os.environ.get('JOB_SECONDS','19500')));self.fatal=None
+              def get(self,url,body=None,headers=None):
+                  url=safe_url(url)
+                  if not url:raise ValueError('Unexpected host')
+                  for attempt in range(3):
+                      while True:
+                          if self.stop.is_set() or time.monotonic()>=self.deadline:raise RuntimeError('deferred')
+                          with self.lock:
+                              now=time.monotonic();wait=max(self.next-now,self.cooldown-now,0.)
+                              if wait<=0:self.next=now+1/self.rate;break
+                          self.stop.wait(min(wait,1))
+                      bump('requests')
+                      try:
+                          with self.opener.open(ur.Request(url,data=body,headers={'User-Agent':'ProgrammeCatalogue/1.0','Accept':'text/html,application/json',**(headers or {})}),timeout=25) as r:
+                              if not safe_url(r.url):raise RuntimeError('Unexpected redirect')
+                              data=r.read(12*1024*1024+1)
+                              if data[:2]==b'\x1f\x8b':data=gzip.decompress(data)
+                              if len(data)>12*1024*1024:raise ValueError('Response too large')
+                              bump('responses')
+                              with self.lock:
+                                  self.success+=1
+                                  if self.success>=60:self.rate=min(self.ceiling,self.rate+1);self.success=0
+                              return data
+                      except ue.HTTPError as e:
+                          bump('http_'+str(e.code))
+                          if e.code in (401,403):
+                              self.fatal=f'HTTP {e.code} access denied';self.stop.set();raise RuntimeError(self.fatal)
+                          if e.code==429:
+                              try:delay=max(30,float(e.headers.get('Retry-After',60)))
+                              except ValueError:
+                                  try:delay=max(30,parsedate_to_datetime(e.headers['Retry-After']).timestamp()-time.time())
+                                  except Exception:delay=60
+                              with self.lock:
+                                  self.cooldown=max(self.cooldown,time.monotonic()+delay);self.rate=max(.25,self.rate/2);self.success=0
+                              log('[RATE] 429; cooldown',round(delay),'s; rate',self.rate)
+                              if attempt==2:self.fatal='Repeated HTTP 429';self.stop.set()
+                          elif e.code<500:raise
+                      except (OSError,TimeoutError):bump('network_errors')
+                      self.stop.wait(2**attempt)
+                  raise RuntimeError('Request failed; retry next run')
+          def names(r):
+              vals=[r.get('name','')]+[x for x in (r.get('alternateTitles') or []) if isinstance(x,str)]
+              return {norm(title_year(x)[0]) for x in vals if x}
+          def year(r):
+              try:return int(r.get('year'))
+              except (ValueError,TypeError):return None
+          def known_index(store,records):
+              # Inventory folder ownership is authoritative, including historical episode numbering.
+              out=collections.defaultdict(lambda:collections.defaultdict(set))
+              folders={str(ROOT/r['folder']):k for k,r in records.items()}
+              for path,blob in store.db.execute("SELECT path,data FROM records WHERE path LIKE '%/identity.json' OR path LIKE '%/OnTVTonight/metadata.json'"):
+                  base=path.removesuffix('/identity.json').removesuffix('/OnTVTonight/metadata.json')
+                  m=re.search(r'/Season-([^/]+)/Episode-([^/]+)$',base)
+                  if not m:continue
+                  k=folders.get(base[:m.start()])
+                  if k is None:continue
+                  x=json.loads(blob)
+                  item=x.get('data',{}).get('item',{})
+                  for v in x.get('observations',[])+([item]+item.get('metadataVariants',[]) if item else []):
+                      if isinstance(v,dict) and norm(v.get('name')):out[k][norm(v['name'])].add(base)
+              return out
+          def choose_path(r,index,row):
+              label=norm(row['name']); s,e=row['season'],row['episode']
+              if not label or label==norm(r['name']) or re.fullmatch(r'(?:episode|part|chapter|season)\d*|tba|untitled|special',label):return None
+              base=str(ROOT/r['folder']/f'Season-{s:02d}'/f'Episode-{e:02d}')
+              prior=index.get(label,set())
+              if len(prior)==1:return next(iter(prior))
+              if prior:return None
+              # Never overwrite a known episode with a different title for the same numbering.
+              if any(base in paths for paths in index.values()):return None
+              return base
+          def compatible(r,d,index,ambiguous):
+              if norm(d['name']) not in names(r):return False
+              if r['type']=='movies':
+                  return d['kind']=='movie' and year(r) is not None and d['year']==year(r)
+              if d['kind']!='series':return False
+              matched={norm(x['name']) for x in d['rows'] if norm(x['name']) in index and len(index[norm(x['name'])])==1}
+              if year(r) is not None and d['year']==year(r):return True
+              # Year fields on some reruns are unreliable; require independent episode corroboration
+              # and no competing production in the input inventory.
+              return not ambiguous and len(matched)>=2
+          def emit(store,base,r,typ,desc,hub_id,row=None):
+              desc=clean(desc)
+              if not desc:bump('rejected_incomplete');return False
+              nm=row['name'] if row else r['name']; s=row['season'] if row else None;e=row['episode'] if row else None
+              ids={'ontvtonight:seriesId':hub_id} if typ!='movie' else {'ontvtonight:movieId':hub_id}
+              if row:ids['ontvtonight']=row['pid']
+              v={'type':typ,'name':nm,'season':s,'episode':e,'originalAirDate':None,'releaseYear':year(r),'providerIds':ids,'sourcePath':SOURCE}
+              if row:v.update({'entertainmentProduct':{'type':'episode','name':nm,'id':row['pid']},'providerUrl':row['url']})
+              path=pathlib.Path(base)/SOURCE/'metadata.json'
+              obj=store.read(path,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}})
+              before=json.dumps(obj,sort_keys=True,ensure_ascii=False)
+              item=obj['data']['item'];variants=item.setdefault('metadataVariants',[])
+              if v not in variants:variants.append(v)
+              entries=item.setdefault('synopsisCandidates',[])
+              entry=next((x for x in entries if x.get('description')==desc),None)
+              if entry is None:
+                  entry={'description':desc,'characterCount':len(desc),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry)
+                  bump('new_synopses');bump('tier_'+str(next(i for i,(lo,hi) in enumerate(TIERS,1) if lo<=len(desc)<=hi)))
+                  bump('new_'+typ)
+              else:bump('existing_synopses')
+              if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
+              if json.dumps(obj,sort_keys=True,ensure_ascii=False)!=before or not store.read(path,None):store.save(path,obj)
+              return True
+          def now_age(then):return time.time()-then
+          CHANNEL_SEEDS="""https://www.ontvtonight.com/guide/listings/channel/13790758325/spectrum-news-necn-maine.html
+          https://www.ontvtonight.com/guide/listings/channel/1410630226/government-access-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/6661745465/publiceducationgovernment-access-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69049074/wpfo.html
+          https://www.ontvtonight.com/guide/listings/channel/69023605/wcsh.html
+          https://www.ontvtonight.com/guide/listings/channel/69042591/wmtw.html
+          https://www.ontvtonight.com/guide/listings/channel/69027828/wgme-fox.html
+          https://www.ontvtonight.com/guide/listings/channel/69033896/maine-public-broadcasting-network.html
+          https://www.ontvtonight.com/guide/listings/channel/69033877/wenh.html
+          https://www.ontvtonight.com/guide/listings/channel/69047344/wpxt.html
+          https://www.ontvtonight.com/guide/listings/channel/69032063/wgme.html
+          https://www.ontvtonight.com/guide/listings/channel/69031330/wipl-ion-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69047181/cable-satellite-public-affairs-network.html
+          https://www.ontvtonight.com/guide/listings/channel/69022750/eternal-word-television-network.html
+          https://www.ontvtonight.com/guide/listings/channel/17999448528/spectrum-news-necn-stva-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69038977/the-oprah-winfrey-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69022004/movies-on-demand.html
+          https://www.ontvtonight.com/guide/listings/channel/69047160/black-entertainment-television-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046958/the-discovery-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047118/usa-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69027432/new-england-sports-network-college-blackout.html
+          https://www.ontvtonight.com/guide/listings/channel/69045440/nbc-sports-boston.html
+          https://www.ontvtonight.com/guide/listings/channel/69022930/the-golf-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69047050/espn.html
+          https://www.ontvtonight.com/guide/listings/channel/69047142/espn2.html
+          https://www.ontvtonight.com/guide/listings/channel/69032595/womens-entertainment-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69048828/oxygen-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047105/the-disney-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69045168/cartoon-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047110/nickelodeon-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69023101/ms-now.html
+          https://www.ontvtonight.com/guide/listings/channel/69030702/cable-news-network-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69047084/hln.html
+          https://www.ontvtonight.com/guide/listings/channel/69038481/consumer-news-business-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69047256/fox-news-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69032590/trinity-broadcasting-network-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69047074/turner-network-television-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047159/lifetime-television-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046853/lifetime-movies-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047278/the-learning-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047124/amc-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047058/home-garden-television-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69023606/travel-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047068/ae-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69030773/food-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046977/bravo-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69043501/trutv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69049747/national-geographic-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69023234/hallmark-channel-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69023358/syfy-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047235/animal-planet-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69023552/history-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047135/the-weather-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69047065/paramount-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69036536/comedy-central-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046950/fx-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046982/e-entertainment-television-east.html
+          https://www.ontvtonight.com/guide/listings/channel/289899917/axstv-hd.html
+          https://www.ontvtonight.com/guide/listings/channel/69023690/tv-land-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69046986/tbs-superstation-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69023746/vh1-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047163/mtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69037542/cmt-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69033141/destination-america.html
+          https://www.ontvtonight.com/guide/listings/channel/69023795/newsnation-sdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69048275/discovery-life-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69044423/bbc-america-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69029166/galavision-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69037474/sonlife-network.html
+          https://www.ontvtonight.com/guide/listings/channel/1134559517/sec-network-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69047429/pop-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69026935/hallmark-mystery.html
+          https://www.ontvtonight.com/guide/listings/channel/69022677/investigation-discovery.html
+          https://www.ontvtonight.com/guide/listings/channel/69047609/bloomberg-tv.html
+          https://www.ontvtonight.com/guide/listings/channel/69021678/discovery-turbo-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69030521/fox-business-network.html
+          https://www.ontvtonight.com/guide/listings/channel/69040149/wpxt-heroes-icons.html
+          https://www.ontvtonight.com/guide/listings/channel/69047681/nick-jr.html
+          https://www.ontvtonight.com/guide/listings/channel/69047679/nicktoons-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69047830/teennick-east.html
+          https://www.ontvtonight.com/guide/listings/channel/666266122/fox-sports-1.html
+          https://www.ontvtonight.com/guide/listings/channel/69023748/the-nfl-network.html
+          https://www.ontvtonight.com/guide/listings/channel/69046839/american-heroes-channel.html
+          https://www.ontvtonight.com/guide/listings/channel/69022709/science.html
+          https://www.ontvtonight.com/guide/listings/channel/69041215/sundancetv-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69048582/magnolia-network-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69022666/cable-satellite-public-affairs-network-2.html
+          https://www.ontvtonight.com/guide/listings/channel/69034882/primetime-on-demand.html
+          https://www.ontvtonight.com/guide/listings/channel/69030731/usa-network-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69028671/ae-network-hdtv.html
+          https://www.ontvtonight.com/guide/listings/channel/69024381/turner-network-television-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69026484/tbs-superstation-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69031129/amc-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69030687/the-discovery-channel-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69030643/history-hdtv-east.html
+          https://www.ontvtonight.com/guide/listings/channel/69031021/fx-hdtv-east.html"""
+          # Public channel pages expose the same canonical hub IDs as the schedule grid.
+          # The date query is the one used by the site's own date selector.
+          def channel_url(h):
+              u=safe_url(h)
+              return u if u and re.fullmatch(r'/guide/listings/channel/\d+/[^/]+\.html',up.urlsplit(u).path) else None
+          def page_links(raw,expected_date=None):
+              d=parse(raw)
+              if expected_date and d.xpath('//select[@id="dateselected"]/option[@selected]/@value')!=[expected_date]:
+                  raise ValueError('Channel date not confirmed')
+              found={}
+              for a in d.xpath('//a[@href]'):
+                  h=hub(a.get('href'))
+                  if not h:continue
+                  n=ct(a,'show-title') or txt(a)
+                  n,y=title_year(n)
+                  if n:found[(h[0],norm(n))]=(h[0],h[1],n,y)
+              if not found:raise ValueError('No programme hubs in listing')
+              return list(found.values()),list(dict.fromkeys(u for a in d.xpath('//a[@href]') if (u:=channel_url(a.get('href')))))
+          def load_cached(http,url,parser,ttl):
+              root=pathlib.Path(os.environ.get('OTT_CACHE','.ott-cache'));root.mkdir(parents=True,exist_ok=True)
+              path=root/(hashlib.sha256(url.encode()).hexdigest()+'.json')
+              try:
+                  cache=json.loads(path.read_text())
+                  if cache['version']==VERSION and 0<=now_age(cache['time'])<ttl:
+                      bump('cache_hits');return cache['value']
+              except (OSError,ValueError,KeyError,TypeError):pass
+              result=parser(http.get(url))
+              tmp=path.with_suffix(f'.{threading.get_ident()}.tmp')
+              tmp.write_text(json.dumps({'version':VERSION,'time':time.time(),'value':result},ensure_ascii=False,separators=(',',':')))
+              tmp.replace(path)
+              return result
+          def run_stage(label,items,fn,on_result,http,checkpoint=None):
+              total=len(items);done=0;started=last=time.monotonic();last_cp=started
+              def report():
+                  elapsed=max(.001,time.monotonic()-started);pct=done/max(1,total);eta=round((total-done)*elapsed/done) if done else None
+                  with statlock:snap=dict(stats)
+                  log(f'[{label}] [{"#"*int(20*pct):<20}] {pct*100:.1f}% | {done}/{total} | {done/elapsed:.2f}/s | ETA={eta if eta is not None else "pending"}s | HTTP {http.rate:.1f}/s | {snap}')
+              if not total:log(f'[{label}] no work');return
+              with cf.ThreadPoolExecutor(max_workers=http.workers) as pool:
+                  it=iter(items);pending={}
+                  def fill():
+                      while len(pending)<http.workers*2 and not http.stop.is_set() and time.monotonic()<http.deadline:
+                          item=next(it,None)
+                          if item is None:break
+                          pending[pool.submit(fn,item)]=item
+                  fill();report()
+                  while pending:
+                      ready,_=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
+                      for f in ready:
+                          item=pending.pop(f);done+=1
+                          try:result=f.result()
+                          except Exception as e:
+                              bump(label.lower().replace(' ','_')+'_deferred');log('[DEFERRED]',str(item)[:140],str(e)[:120])
+                              continue
+                          on_result(item,result)
+                      now=time.monotonic()
+                      if now-last>=15:report();last=now
+                      if checkpoint and now-last_cp>=300:checkpoint();last_cp=now
+                      fill()
+              report()
+              if done<total:log(f'[{label}] deferred {total-done}')
+          def main():
+              http=HTTP()
+              # No assumption that public schedule POST or individual title search works.
+              # Start with the public channel IDs captured from the user's existing lineup.
+              channel_seeds=CHANNEL_SEEDS.splitlines()
+              cities=[BASE+'/guide/listings/'+x+'Night.html' for x in ('NewYork','LosAngeles','Chicago')]
+              discovered={};channels={up.urlsplit(u).path.split('/')[4]:u for u in channel_seeds}
+              def absorb(result,add_channels=False):
+                  hubs,new_channels=result
+                  for pid,url,n,y in hubs:
+                      discovered.setdefault(pid,{'url':url,'names':set(),'years':set()})
+                      discovered[pid]['names'].add(norm(n))
+                      if y:discovered[pid]['years'].add(y)
+                  if add_channels:
+                      for u in new_channels:channels.setdefault(up.urlsplit(u).path.split('/')[4],u)
+              diag=os.environ.get('DIAGNOSTIC_ONLY','false').lower()=='true'
+              if diag:
+                  u=BASE+'/guide/listings/channel/69036536/comedy-central-east.html'
+                  result=page_links(http.get(u));log('[PREFLIGHT] channel hubs',len(result[0]))
+                  for pid,url,n,y in result[0][:5]:
+                      page=parse_hub(http.get(url),url)
+                      log('[PREFLIGHT]',page['name'],'episode cards',len(page['rows']),'complete',sum(bool(clean(r['description'])) for r in page['rows']))
+                  return
+              store=storage_class()()
+              rate_path=ROOT/'_adaptive-rate'/'progress/ontvtonight-strict-v3.json'
+              saved=store.read(rate_path,{}) or {}
+              if saved.get('version')==VERSION and saved.get('rate') and 0<=now_age(saved.get('time',0))<90*DAY:
+                  http.rate=max(.25,min(http.ceiling,float(saved['rate'])))
+              def checkpoint():
+                  with http.lock:rate=http.rate
+                  store.save(rate_path,{'version':VERSION,'rate':rate,'time':time.time()})
+                  store.checkpoint()
+              records={k:r for k,r in store.inventory().items() if r.get('type') in ('shows','movies') and r.get('folder') and r.get('name') and not re.search(r'\b(?:paid programming|infomercial|local news|national news|live sports)\b',r['name'],re.I)}
+              catalog=known_index(store,records)
+              lookup=collections.defaultdict(set)
+              for k,r in records.items():
+                  for n in names(r):lookup[n].add(k)
+              log('[INVENTORY]',len(records))
+              status=lambda r:ROOT/r['folder']/'progress/ontvtonight-strict-v3.json'
+              run_stage('CITY GRID',cities,lambda u:load_cached(http,u,page_links,6*3600),lambda u,result:absorb(result,u==cities[0]),http)
+              # All known channels are fresh discovery sources; no title search for unseen titles.
+              # Deduplicate HD/SD simulcasts only within the same named feed (not East/West or local stations).
+              selected={}
+              for u in channels.values():
+                  slug=up.urlsplit(u).path.rsplit('/',1)[-1].removesuffix('.html')
+                  key=re.sub(r'-(?:hdtv|sdtv|hd|sd)(?=-|$)','',slug)
+                  # Prefer known supplied lineup channel; do not merge different affiliates.
+                  selected.setdefault(key,u)
+              days=max(1,min(7,int(os.environ.get('DISCOVERY_DAYS','7'))))
+              from zoneinfo import ZoneInfo
+              today=datetime.datetime.now(ZoneInfo('America/New_York')).date()
+              # Channel sites display a dated schedule; verify selected date before accepting it.
+              channel_jobs=[(u,(today+datetime.timedelta(days=i)).isoformat()) for i in range(days) for u in selected.values()]
+              log('[CHANNEL QUEUE]',len(selected),'unique channel feeds;',days,'days;',len(channel_jobs),'pages')
+              def scan(job):
+                  u,date=job;url=u+'?'+up.urlencode({'dt':date})
+                  return load_cached(http,url,lambda raw:page_links(raw,date),6*3600)
+              run_stage('CHANNEL DISCOVERY',channel_jobs,scan,lambda j,result:absorb(result),http)
+              log('[DISCOVERED]',len(discovered),'unique provider hubs')
+              queue=[];outside=0;cached=0
+              for pid,d in discovered.items():
+                  keys=set().union(*(lookup.get(n,set()) for n in d['names']))
+                  if not keys:outside+=1;continue
+                  # Use published year where present, but defer final identity to hub data.
+                  # Do not allow a movie year from one remake to match another.
+                  keys={k for k in keys if records[k]['type']!='movies' or not d['years'] or year(records[k]) in d['years']}
+                  if not keys:outside+=1;continue
+                  # Durable V1 and V2 successes can prevent repeated work; V1 negatives never suppress discovery.
+                  eligible=[]
+                  for k in sorted(keys):
+                      r=records[k];old=store.read(status(r),{}) or {}
+                      ttl=90*DAY if r['type']=='movies' else 12*3600
+                      if old.get('version')==VERSION and old.get('hubId')==pid and old.get('status')=='collected' and 0<=now_age(old.get('time',0))<ttl:
+                          cached+=1;continue
+                      eligible.append((k,old))
+                  if eligible:queue.append((pid,d['url'],[(k,store.read(status(records[k]),{}) or {}) for k in sorted(keys)]))
+              cap=max(0,int(os.environ.get('MAX_TITLES','0')))
+              queue.sort(key=lambda x:(not any(old.get('hubId')==x[0] for _,old in x[2]),x[0]))
+              if cap:queue=queue[:cap]
+              log('[HUB QUEUE]',len(queue),'unique matching hubs;',outside,'not in inventory;',cached,'fresh successful mappings skipped')
+              def fetch_hub(job):
+                  pid,url,eligible=job
+                  return load_cached(http,url,lambda raw:parse_hub(raw,url),6*3600)
+              details={};progress={}
+              def accept_hub(job,data):
+                  pid,url,eligible=job
+                  matches=[]
+                  for k,old in eligible:
+                      r=records[k];index=catalog.setdefault(k,{})
+                      ambiguous=len(set().union(*(lookup[n] for n in names(r))))>1
+                      # A previous verified mapping is useful corroboration, not a way to ignore a conflicting year.
+                      trusted=old.get('hubId')==pid and old.get('status') in ('collected','partial','no_airings')
+                      if compatible(r,data,index,ambiguous) or (trusted and r['type']=='shows' and data['kind']=='series' and norm(data['name']) in names(r) and (data['year'] is None or year(r)==data['year']) and not ambiguous):
+                          matches.append(k)
+                  if len(matches)!=1:
+                      bump('ambiguous_hubs' if len(matches)>1 else 'unmatched_hubs');return
+                  k=matches[0];r=records[k];index=catalog.setdefault(k,{})
+                  old=next(old for key,old in eligible if key==k)
+                  ttl=90*DAY if r['type']=='movies' else 12*3600
+                  if old.get('version')==VERSION and old.get('hubId')==pid and old.get('status')=='collected' and 0<=now_age(old.get('time',0))<ttl:return
+                  p={'version':VERSION,'time':time.time(),'status':'no_airings','hubId':pid,'hubUrl':url,'observedEpisodes':len(data['rows']),'acceptedEpisodes':0}
+                  progress[(k,pid)]=p
+                  if r['type']=='movies':
+                      if emit(store,ROOT/r['folder'],r,'movie',data['overview'],pid):p['status']='collected';bump('matched_movies')
+                  else:
+                      bump('matched_series')
+                      for row in data['rows']:
+                          target=choose_path(r,index,row)
+                          if not target:bump('episode_conflict');continue
+                          if clean(row['description']):
+                              if emit(store,target,r,'episode',row['description'],pid,row):
+                                  p['acceptedEpisodes']+=1;index.setdefault(norm(row['name']),set()).add(target)
+                          else:
+                              prior=store.read(pathlib.Path(target)/SOURCE/'metadata.json',{}) or {}
+                              entries=prior.get('data',{}).get('item',{}).get('synopsisCandidates',[])
+                              if any(x.get('eligible') and clean(x.get('description')) for x in entries):
+                                  bump('detail_skipped_cached');p['acceptedEpisodes']+=1;continue
+                              details.setdefault(row['pid'],[]).append((k,pid,target,row))
+                      if p['acceptedEpisodes']:p['status']='collected'
+                      if any(not clean(row['description']) for row in data['rows']):p['status']='partial'
+                  store.save(status(r),p)
+              run_stage('HUB COLLECTION',queue,fetch_hub,accept_hub,http,checkpoint)
+              checkpoint()
+              def fetch_detail(item):
+                  pid,targets=item;url=targets[0][3]['url']
+                  return load_cached(http,url,lambda raw:parse_detail(raw,url),90*DAY)
+              def accept_detail(item,v):
+                  pid,targets=item
+                  for k,hub_id,target,row in targets:
+                      r=records[k];index=catalog.setdefault(k,{})
+                      if norm(v['series']) not in names(r) or (norm(v['name']),v['season'],v['episode'],v['pid'])!=(norm(row['name']),row['season'],row['episode'],pid):
+                          bump('detail_conflict');continue
+                      if choose_path(r,index,row)!=target:bump('episode_conflict');continue
+                      if emit(store,target,r,'episode',v['description'],hub_id,row):
+                          index.setdefault(norm(row['name']),set()).add(target)
+                          progress[(k,hub_id)]['acceptedEpisodes']+=1
+                          store.save(status(r),progress[(k,hub_id)])
+              run_stage('DETAIL FALLBACK',list(details.items()),fetch_detail,accept_detail,http,checkpoint)
+              checkpoint()
+              log('[RECEIPT]',dict(stats),'inventory',len(records),'discovered hubs',len(discovered),'queued hubs',len(queue),'detail IDs',len(details))
+              cache_dir=pathlib.Path(os.environ.get('OTT_CACHE','.ott-cache'))
+              for path in cache_dir.glob('*.json'):
+                  if now_age(path.stat().st_mtime)>90*DAY:path.unlink()
+              if http.fatal:raise SystemExit(http.fatal)
+              if not discovered:raise SystemExit('No live listing hubs discovered; no title-search fallback attempted.')
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/collect-ontvtonight.py"
+      - name: Save response cache
+        if: always() && !cancelled()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ott-cache
+          key: ott-bulk-v2-${{ github.run_id }}-${{ github.run_attempt }}
