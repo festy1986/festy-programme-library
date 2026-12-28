@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 1387,
-    "new_synopses": 985,
+    "new_synopses": 1344,
     "grid_events": 34240,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 32159
+    "channel-seven-day_events": 32159,
+    "detail_success": 1612
   },
-  "plain_xml_file": "guides/titantv/glorystar-national--s-10004395.xml"
+  "plain_xml_file": "guides/titantv/glorystar-national--s-10004395.xml",
+  "detail_queue": 1612,
+  "detail_completed": 1612,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-28T22:43:05.299968+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 1387,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
