@@ -232,7 +232,8 @@
     "new_records": 31004,
     "new_synopses": 30218,
     "grid_events": 80952,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 81068
   },
   "plain_xml_file": "guides/titantv/sling-tv-portland-auburn--o-10003789.xml"
 }
