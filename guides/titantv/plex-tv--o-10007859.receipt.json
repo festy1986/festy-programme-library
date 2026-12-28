@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 5138,
-    "new_synopses": 4329,
+    "new_synopses": 7746,
     "grid_events": 24163,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 22723
+    "channel-seven-day_events": 22723,
+    "detail_success": 5186
   },
-  "plain_xml_file": "guides/titantv/plex-tv--o-10007859.xml"
+  "plain_xml_file": "guides/titantv/plex-tv--o-10007859.xml",
+  "detail_queue": 5186,
+  "detail_completed": 5186,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-28T23:14:09.395202+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 5138,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
