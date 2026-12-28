@@ -1,0 +1,196 @@
+name: Programme Library - Xumo TEST
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: UTC schedule days (1-7)
+        type: string
+        default: '7'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-xumo
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Collect Xumo catalogue and guide
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE${PYTHONPATH:+:$PYTHONPATH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/collect-xumo.py" <<'PYTHON'
+          import os,json,time,datetime as dt, pathlib as P, re, unicodedata, hashlib, sqlite3, threading, tarfile, uuid, collections, concurrent.futures as cf, urllib.request as ur, urllib.parse as up, urllib.error as ue, xml.etree.ElementTree as ET, subprocess
+          from library_storage import LibraryStorage
+          ROOT='config/programme-library/'
+          class Storage(LibraryStorage):
+              def __init__(self):
+                  self.provider='xumo'; self.source='Xumo'; self.prefix=ROOT; self.lock=threading.RLock()
+                  self.db=sqlite3.connect(os.path.join(os.environ['RUNNER_TEMP'],uuid.uuid4().hex+'.sqlite'),check_same_thread=False)
+                  self.db.execute('CREATE TABLE records(path TEXT PRIMARY KEY,data BLOB NOT NULL,dirty INTEGER DEFAULT 0)')
+                  receipt=json.loads(P.Path('migration-v2/receipt.json').read_text()); assert receipt['format']=='tar-gzip-v2'
+                  assert sum(p['count'] for p in receipt['partitions'])==receipt['file_count']
+                  for p in receipt['partitions']:
+                      a=P.Path('library-shards-v2')/p['file']
+                      with a.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==p['sha256']
+                      self.ingest(a,p['count'])
+                  for provider in ('discovery','xumo'):
+                      for a in sorted(P.Path('library-updates').glob(provider+'/*.tar.gz')): self.ingest(a)
+              def accepts(self,name):
+                  return name.startswith(ROOT) and (name.endswith('/Xumo/metadata.json') or name==ROOT+'index.json' or name.startswith(ROOT+'inventory/'))
+              def save(self,path,value):
+                  assert str(path).endswith('/Xumo/metadata.json')
+                  super().save(path,value)
+          BASE='https://valencia-app-mds.xumo.com'; ANDROID='https://android-tv-mds.xumo.com'
+          FIELDS=['title','episodeTitle','descriptions','season','episode','contentType','year','releaseYear','originalAirDate']
+          lock=threading.Lock(); next_request=0; stopped=threading.Event()
+          def get(base,path,params):
+              global next_request
+              url=base+path+'?'+up.urlencode(params)
+              for attempt in range(3):
+                  if stopped.is_set(): raise RuntimeError('Provider cooldown')
+                  with lock:
+                      delay=max(0,next_request-time.monotonic()); next_request=max(next_request,time.monotonic())+0.25
+                  time.sleep(delay)
+                  try:
+                      with ur.urlopen(ur.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json','Origin':'https://play.xumo.com'}),timeout=30) as r: return json.load(r)
+                  except ue.HTTPError as e:
+                      if e.code in (403,429): stopped.set(); raise
+                      if e.code<500: raise
+                  except (OSError,ValueError): pass
+                  time.sleep(2**attempt)
+              raise RuntimeError('Request failed: '+url)
+          def page(day,block,offset):
+              params=[('f','asset.'+f) for f in FIELDS]+[('limit',50),('offset',offset)]
+              return get(BASE,f'/v2/epg/10006/{day}/{block}.json',params)
+          def detail(a): return get(BASE,'/v2/assets/asset/'+up.quote(a,safe='')+'.json',[('f',f) for f in FIELDS])
+          def norm(s):
+              s=unicodedata.normalize('NFKC',str(s or '')).casefold().replace('&',' and ')
+              s=re.sub(r'\b(st|mt)\.?\s+',lambda m:{'st':'saint ','mt':'mount '}[m[1]],s)
+              return ''.join(c for c in s if c.isalnum())
+          def descriptions(a):
+              return {v for v in (a.get('descriptions') or {}).values() if isinstance(v,str) and v.strip()}
+          def merge(a,b):
+              for k,v in b.items():
+                  if k!='descriptions' and v not in (None,'',0): a[k]=v
+              a['synopses']=sorted(set(a.get('synopses',[]))|descriptions(b))
+          def stamp(x): return dt.datetime.fromtimestamp(float(x)/1000,dt.timezone.utc).strftime('%Y%m%d%H%M%S +0000')
+          def main():
+              store=Storage(); records=store.inventory(); index=collections.defaultdict(list)
+              for r in records.values():
+                  if r.get('type') in ('movies','shows') and r.get('folder'): index[norm(r.get('name'))].append(r)
+              assets={}; events=set(); channels={}; failures=[]; coverage=collections.Counter(); last=time.monotonic()
+              def path(a): return ROOT+'xumo-assets/'+hashlib.sha256(a.encode()).hexdigest()+'/Xumo/metadata.json'
+              def persist(a): store.save(path(a),assets[a])
+              def checkpoint(force=False):
+                  nonlocal last
+                  if force or time.monotonic()-last>=300: store.checkpoint(); last=time.monotonic()
+              def consume(p,day):
+                  for a,b in (p.get('assets') or {}).items():
+                      if a not in assets: assets[a]=store.read(path(a),{'id':a,'synopses':[]})
+                      merge(assets[a],b); persist(a)
+                  for c in p.get('channels',[]):
+                      cid=str(c.get('channelId') or c.get('id') or '')
+                      if not cid: continue
+                      channels[cid]=c.get('name') or c.get('title') or c.get('channelName') or str(c.get('channelNumber') or c.get('number') or cid)
+                      for e in c.get('schedule',[]):
+                          a=e.get('assetId'); start=e.get('start'); end=e.get('end')
+                          if a and start and end and end>start:
+                              events.add((cid,start,end,a)); coverage[day]+=1
+                              if a not in assets: assets[a]=store.read(path(a),{'id':a,'synopses':[]})
+              today=dt.datetime.now(dt.timezone.utc).date(); days=max(1,min(7,int(os.environ.get('DAYS','7'))))
+              with cf.ThreadPoolExecutor(max_workers=6) as pool:
+                  for d in range(days):
+                      day=(today+dt.timedelta(days=d)).strftime('%Y%m%d')
+                      for block in range(4):
+                          try:
+                              p=page(day,block,0); total=int(p['totalChannels']); assert total>0
+                              consume(p,day)
+                              jobs={pool.submit(page,day,block,o):o for o in range(50,total,50)}
+                              for f in cf.as_completed(jobs):
+                                  try: consume(f.result(),day)
+                                  except Exception as e: failures.append(f'{day}/{block}/{jobs[f]}: {e}')
+                          except Exception as e: failures.append(f'{day}/{block}: {e}')
+                          checkpoint()
+                          print('BULK',day,block,'assets',len(assets),'events',len(events),flush=True)
+                          if stopped.is_set(): break
+                      if stopped.is_set(): break
+                  checkpoint(True)
+                  pending=[a for a,b in assets.items() if not b.get('detailChecked') or time.time()-b['detailChecked']>30*86400]
+                  for i in range(0,len(pending),100):
+                      if stopped.is_set(): break
+                      jobs={pool.submit(detail,a):a for a in pending[i:i+100]}
+                      for f in cf.as_completed(jobs):
+                          a=jobs[f]
+                          try:
+                              b=f.result(); assert b.get('id')==a; merge(assets[a],b); assets[a]['detailChecked']=int(time.time()); persist(a)
+                          except Exception as e: print('DETAIL FAILED',a,str(e),flush=True)
+                      checkpoint(); print('DETAIL',min(i+100,len(pending)),len(pending),flush=True)
+              # Conservative integration: exact unique movie title plus corroborated year, or exact unique series and numbered episode.
+              matched=0
+              for a,b in assets.items():
+                  candidates=index.get(norm(b.get('title')),[]); kind=b.get('contentType'); base=None
+                  year=b.get('releaseYear') or b.get('year'); s=b.get('season'); e=b.get('episode'); ep=b.get('episodeTitle')
+                  if kind=='MOVIE' and year:
+                      rows=[r for r in candidates if r['type']=='movies' and str(r.get('year') or r.get('releaseYear'))==str(year)]
+                      if len(rows)==1: base=ROOT+rows[0]['folder']; typ='movie'; name=b['title']
+                  elif ep and isinstance(s,int) and isinstance(e,int) and s>0 and e>0:
+                      rows=[r for r in candidates if r['type']=='shows']
+                      if len(rows)==1:
+                          candidate=ROOT+rows[0]['folder']+f'/Season-{s:02d}/Episode-{e:02d}'
+                          # Require independently known episode title in inventory before attaching.
+                          known=rows[0].get('episodes',[])
+                          if isinstance(known,list) and any(isinstance(x,dict) and norm(x.get('name') or x.get('title'))==norm(ep) and x.get('season')==s and x.get('episode')==e for x in known): base=candidate; typ='episode'; name=ep
+                  if not base: continue
+                  v={'type':typ,'name':name,'season':s,'episode':e,'releaseYear':year,'originalAirDate':b.get('originalAirDate'),'providerIds':{'xumo':a},'sourcePath':'Xumo'}
+                  p=base+'/Xumo/metadata.json'; obj=store.read(p,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}}); item=obj['data']['item']
+                  if v not in item['metadataVariants']: item['metadataVariants'].append(v)
+                  for desc in b['synopses']:
+                      entry=next((x for x in item['synopsisCandidates'] if x['description']==desc),None)
+                      if entry is None:
+                          entry={'description':desc,'characterCount':len(desc),'truncationStatus':'unknown' if desc.endswith(('…','...')) else 'apparently-complete','eligible':not desc.endswith(('…','...')),'metadataVariants':[]}; item['synopsisCandidates'].append(entry)
+                      if v not in entry['metadataVariants']: entry['metadataVariants'].append(v)
+                  store.save(p,obj); matched+=1; checkpoint()
+              checkpoint(True)
+              print('SUMMARY',json.dumps({'assets':len(assets),'matched':matched,'channels':len(channels),'events':len(events),'coverage':coverage,'failures':failures}),flush=True)
+              if failures or stopped.is_set() or len(coverage)!=days or not events: raise RuntimeError('Incomplete schedule; catalogue retained, previous guide preserved')
+              tv=ET.Element('tv',{'generator-info-name':'Xumo TEST'})
+              for cid,name in sorted(channels.items()): ET.SubElement(ET.SubElement(tv,'channel',id=cid+'.xumo'),'display-name').text=str(name)
+              def rank(x):
+                  n=len(x)
+                  for i,(lo,hi) in enumerate([(200,250),(251,300),(175,199),(301,350),(351,400),(401,500)]):
+                      if lo<=n<=hi:return (i,0)
+                  return (6,-n) if n<175 else (7,n)
+              for cid,start,end,a in sorted(events):
+                  b=assets[a]
+                  if not b.get('title'): continue
+                  p=ET.SubElement(tv,'programme',channel=cid+'.xumo',start=stamp(start),stop=stamp(end)); ET.SubElement(p,'title').text=b['title']
+                  if b.get('episodeTitle'): ET.SubElement(p,'sub-title').text=b['episodeTitle']
+                  ds=[x for x in b['synopses'] if not x.endswith(('…','...'))]
+                  if ds: ET.SubElement(p,'desc').text=min(ds,key=rank)
+                  ET.SubElement(p,'episode-num',system='xumo').text=a
+                  s,e=b.get('season'),b.get('episode')
+                  if isinstance(s,int) and isinstance(e,int) and s>0 and e>0: ET.SubElement(p,'episode-num',system='xmltv_ns').text=f'{s-1}.{e-1}.'
+                  if b.get('releaseYear') or b.get('year'): ET.SubElement(p,'date').text=str(b.get('releaseYear') or b.get('year'))
+              out=P.Path('guides/xumo-test.xml'); out.parent.mkdir(exist_ok=True); ET.ElementTree(tv).write(out,encoding='utf-8',xml_declaration=True)
+              subprocess.run(['git','add',str(out)],check=True)
+              if subprocess.run(['git','diff','--cached','--quiet']).returncode:
+                  subprocess.run(['git','commit','-m','Update Xumo test guide [skip ci]'],check=True)
+                  branch=os.environ['TARGET_BRANCH']
+                  for i in range(8):
+                      if subprocess.run(['git','push','origin','HEAD:'+branch]).returncode==0: break
+                      subprocess.run(['git','pull','--rebase','origin',branch],check=True); time.sleep(i+2)
+                  else: raise RuntimeError('Guide push failed')
+          if __name__=='__main__': main()
+          PYTHON
+          python -u "$RUNNER_TEMP/collect-xumo.py"
