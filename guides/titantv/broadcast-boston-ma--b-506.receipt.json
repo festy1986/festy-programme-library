@@ -227,13 +227,22 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 17623,
-    "new_synopses": 16694,
+    "new_synopses": 17315,
     "grid_events": 88192,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 128775
+    "channel-seven-day_events": 128775,
+    "detail_success": 1708
   },
-  "plain_xml_file": "guides/titantv/broadcast-boston-ma--b-506.xml"
+  "plain_xml_file": "guides/titantv/broadcast-boston-ma--b-506.xml",
+  "completed_at": "2026-12-28T22:44:33.171669+00:00",
+  "guide_error": "Git push failed after ten attempts",
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "programme_records": 17623,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
