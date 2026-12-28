@@ -1,0 +1,52 @@
+{
+  "source": "TitanTV",
+  "provider": {
+    "providerId": 10007857,
+    "deviceTypeCode": "O",
+    "providerName": "KlowdTV",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineup_key": "klowdtv--o-10007857",
+  "requested_days": 21,
+  "history_hours": 48,
+  "schedule_timezone": "America/New_York",
+  "generated_at": "2026-12-28T22:50:48.723658+00:00",
+  "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
+  "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
+  "endpoints": [
+    "GET /api/user/guest",
+    "GET /api/user/{guest}",
+    "GET /api/provider/04102",
+    "PUT /api/lineup/{guest}",
+    "GET /api/lineup/{guest}",
+    "GET /api/channel/{guest}/{lineup}",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10",
+    "GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}"
+  ],
+  "logos": "original URLs only",
+  "phase": "finished",
+  "completed_at": "2026-12-28T22:54:33.912769+00:00",
+  "guide_file": null,
+  "guide_programmes": 0,
+  "guide_error": null,
+  "coverage": [],
+  "grid_failures": [],
+  "weekly_failures": [],
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "stats": {
+    "new_records": 2275,
+    "new_synopses": 1922,
+    "grid_events": 21957,
+    "bad_timestamps": 0
+  },
+  "programme_records": 2275,
+  "all_requested_dates_have_programmes": false,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
+}
