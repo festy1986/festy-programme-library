@@ -1,0 +1,428 @@
+# Standalone manual collector. Install in festy1986/festy-programme-library/.github/workflows/.
+# Does not modify the production TVGuide workflow or shared storage module.
+name: Programme Library - On TV Tonight TEST
+on:
+  workflow_dispatch:
+    inputs:
+      diagnostic_only:
+        description: Verify live search and episode parsing without writing
+        type: boolean
+        default: false
+      max_titles:
+        description: Maximum eligible catalogue titles (0 = all)
+        type: string
+        default: '0'
+      schedule_seed:
+        description: Experimental bulk schedule POST (title search works independently)
+        type: boolean
+        default: false
+      provider:
+        description: Optional On TV Tonight cable lineup ID
+        type: string
+        default: 'X3417713988'
+      region:
+        description: Optional On TV Tonight region ID
+        type: string
+        default: '4102'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-ontvtonight
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Install HTML parser
+        run: python -m pip install lxml
+      - name: Collect On TV Tonight catalogue
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DIAGNOSTIC_ONLY: ${{ inputs.diagnostic_only }}
+          MAX_TITLES: ${{ inputs.max_titles }}
+          SCHEDULE_SEED: ${{ inputs.schedule_seed }}
+          OTT_PROVIDER: ${{ inputs.provider }}
+          OTT_REGION: ${{ inputs.region }}
+          JOB_SECONDS: '19500'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE${PYTHONPATH:+:$PYTHONPATH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/collect-ontvtonight.py" <<'PYTHON'
+          import os, re, json, time, html, hashlib, pathlib, sqlite3, tarfile, threading, urllib.request as ur, urllib.parse as up, urllib.error as ue, http.cookiejar, concurrent.futures as cf, collections, datetime, unicodedata, subprocess
+          from lxml import html as LH
+          from email.utils import parsedate_to_datetime
+          ROOT=pathlib.Path('config/programme-library')
+          BASE='https://www.ontvtonight.com'
+          P='ontvtonight'
+          SOURCE='OnTVTonight'
+          VERSION=1
+          DAY=86400
+          TIERS=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
+          def log(*a):print(*a,flush=True)
+          def norm(s):
+              s=unicodedata.normalize('NFKC',str(s or '')).casefold().replace('&',' and ')
+              s=re.sub(r'\b(st|mt)\.?\s+',lambda m:{'st':'saint ','mt':'mount '}[m[1]],s)
+              return ''.join(c for c in s if c.isalnum())
+          def title_year(s):
+              s=' '.join(str(s or '').split())
+              m=re.search(r'\s*\((\d{4})\)$',s)
+              return (s[:m.start()].strip(),int(m[1])) if m else (s,None)
+          def txt(e):return ' '.join(e.text_content().split()) if e is not None else ''
+          def cls(e,c):return e.xpath('.//*[contains(concat(" ",normalize-space(@class)," ")," '+c+' ")]')
+          def one(e,c): return next(iter(cls(e,c)),None)
+          def ct(e,c):return txt(one(e,c))
+          def parse(raw):return LH.fromstring(raw)
+          def safe_url(h):
+              u=up.urljoin(BASE,h or ''); p=up.urlsplit(u)
+              if p.scheme!='https' or p.hostname not in ('www.ontvtonight.com','ontvtonight.com'):return None
+              return up.urlunsplit(('https','www.ontvtonight.com',p.path,p.query,''))
+          def hub(h):
+              u=safe_url(h)
+              if not u:return None
+              m=re.fullmatch(r'/guide/listings/(\d+)/[^/]+/?',up.urlsplit(u).path)
+              return (m[1],u) if m else None
+          def detail(h):
+              u=safe_url(h)
+              if not u:return (None,None)
+              p=up.urlsplit(u); q=up.parse_qs(p.query)
+              return (q['pid'][0],u) if p.path=='/guide/listings/show' and q.get('pid') and q['pid'][0].isdigit() else (None,None)
+          def code(s):
+              m=re.search(r'Season\s+(\d+)\s*[,·–-]?\s*Episode\s+(\d+)',s,re.I)
+              return (int(m[1]),int(m[2])) if m else (None,None)
+          def clean(text):
+              s=' '.join(html.unescape(str(text or '')).split())
+              s=re.sub(r'\s*\(from IMDb\)\s*$','',s,flags=re.I)
+              s=re.sub(r'<[^>]+>',' ',s)
+              if re.search(r'\.{2,}|…|\[\s*(?:truncated|more)\s*\]|\bread more\b|\bcontinue reading\b',s,re.I):return None
+              s=re.sub(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$','',s).strip()
+              s=re.sub(r'(?<=\w)\s*\((?:[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\s+){1,3}[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\)', '',s)
+              s=re.sub(r'\s*\((?:played by|portrayed by|voiced by|voice of|voices of|narrated by|directed by)\s+[^)]+\)','',s,flags=re.I)
+              credits=r'Cast|Starring|Directed by|Director|Produced by|Producer|Featuring|Voices of|Voiced by|Voice of|Narrated by|Written by|Based on (?:the )?(?:novel|book|play|story|comic|screenplay)(?: by)?|Adapted from|Adapted by'
+              s=re.split(r'(?<=[.!?])\s+(?:'+credits+r')\b',s,maxsplit=1,flags=re.I)[0]
+              s=re.split(r'\s+(?:'+credits+r')\s*:\s*',s,maxsplit=1,flags=re.I)[0]
+              s=re.sub(r'\s+(?:'+credits+r')\s+[^.!?]+[.!?]?\s*$','',s,flags=re.I)
+              s=' '.join(s.split()).strip()
+              return s if re.search(r'[.!?]["”’\')\]]*$',s) and not re.search(r'^(?:No (?:description|synopsis)|Not available|TBA)\b',s,re.I) else None
+          def search_hits(raw,names):
+              d=parse(raw)
+              if not d.xpath('//h1[contains(.,"Search")]') and not cls(d,'ott-search-hero__card') and not cls(d,'ott-search-tvitem'):raise ValueError('Unrecognized search HTML')
+              out={}
+              for a in cls(d,'ott-search-hero__card'):
+                  if ct(a,'ott-search-hero__kicker').casefold()!='exact match':continue
+                  n,y=title_year(re.sub(r'\s+TV Guide$','',ct(a,'ott-search-hero__title')))
+                  x=hub(a.get('href'))
+                  if x and norm(n) in names:out[x[0]]=x[1]
+              for x in cls(d,'ott-search-tvitem'):
+                  a=one(x,'ott-search-tvitem__title')
+                  if a is None:continue
+                  for link in a.xpath('.//a[@href]'):
+                      n,y=title_year(txt(link));h=hub(link.get('href'))
+                      if h and norm(n) in names:out[h[0]]=h[1]
+              return out
+          def parse_hub(raw,url):
+              d=parse(raw); h=d.xpath('//h1')
+              if not h or not txt(h[0]).endswith(' TV Schedule'):raise ValueError('Unrecognized hub HTML')
+              n,y=title_year(txt(h[0])[:-12].strip())
+              about=d.xpath('//*[@id="about"]')
+              overview='';kind=None
+              if about:
+                  label=ct(about[0],'ott-signup-card__eyebrow').casefold()
+                  kind='movie' if label=='about the movie' else 'series' if label=='about the show' else None
+                  copy=one(about[0],'ott-series-summary__copy')
+                  if copy is not None:
+                      overview=next((txt(p) for p in copy.xpath('./p') if txt(p)),'')
+                  chips=one(about[0],'ott-series-summary__chips')
+                  if y is None and chips is not None:
+                      y=next((int(txt(x)) for x in chips.xpath('.//span') if re.fullmatch(r'\d{4}',txt(x))),None)
+              rows={}
+              for card in cls(d,'show-airing'):
+                  a=one(card,'show-episode-title')
+                  if a is None:continue
+                  pid,link=detail(a.get('href')); s,e=code(ct(card,'show-se'))
+                  if not pid or s is None or e is None:continue
+                  ep=txt(a); syn=ct(card,'show-synopsis')
+                  if ep:rows[(pid,s,e,norm(ep))]={'pid':pid,'url':link,'season':s,'episode':e,'name':ep,'description':syn}
+              return {'name':n,'year':y,'kind':kind,'overview':overview,'rows':list(rows.values()),'url':url}
+          def parse_detail(raw,url):
+              d=parse(raw);h=d.xpath('//h1');s,e=code(ct(d,'ott-episode-hero__seasonline'));p,_=detail(url)
+              return {'series':txt(h[0]) if h else '', 'name':ct(d,'ott-episode-hero__schedule-title'),'season':s,'episode':e,'pid':p,'description':ct(d,'ott-episode-hero__synopsis')}
+          def schedule_links(raw):
+              d=parse(json.loads(raw));out=collections.defaultdict(dict)
+              for card in cls(d,'program-card'):
+                  for a in card.xpath('.//a[@href]'):
+                      h=hub(a.get('href'));n,y=title_year(ct(a,'show-title'))
+                      if h and n:out[norm(n)][h[0]]=h[1]
+              if not out:raise ValueError('No programme cards in schedule response')
+              return out
+          # The storage class in the repository is deliberately left unchanged.
+          def storage_class():
+              from library_storage import LibraryStorage
+              class Storage(LibraryStorage):
+                  def __init__(self):
+                      self.provider=P;self.source=SOURCE;self.prefix=str(ROOT)+'/'
+                      self.lock=threading.RLock()
+                      self.db=sqlite3.connect(os.path.join(os.environ.get('RUNNER_TEMP','/tmp'),f'ott-{os.getpid()}.sqlite'),check_same_thread=False)
+                      self.db.execute('CREATE TABLE records(path TEXT PRIMARY KEY,data BLOB NOT NULL,dirty INTEGER DEFAULT 0)')
+                      receipt=json.loads(pathlib.Path('migration-v2/receipt.json').read_text())
+                      assert receipt['format']=='tar-gzip-v2'
+                      assert sum(p['count'] for p in receipt['partitions'])==receipt['file_count']
+                      for i,p in enumerate(receipt['partitions']):
+                          archive=pathlib.Path('library-shards-v2')/p['file']
+                          with archive.open('rb') as f:
+                              if hashlib.file_digest(f,'sha256').hexdigest()!=p['sha256']:raise RuntimeError(f'Checksum mismatch: {archive}')
+                          self.ingest(archive,p['count'])
+                          if (i+1)%50==0:log('[INDEX]',i+1,'/',len(receipt['partitions']))
+                      for provider in ('discovery',P):
+                          for archive in sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz')):self.ingest(archive)
+                  def owned(self,n):
+                      return n.endswith('/'+SOURCE+'/metadata.json') or n.endswith('/progress/ontvtonight-strict-v3.json')
+                  def accepts(self,n):
+                      if not n.startswith(self.prefix):return False
+                      rel=n[len(self.prefix):]
+                      return rel=='index.json' or rel.startswith('inventory/') or n.endswith('/identity.json') or self.owned(n)
+                  def save(self,path,value):
+                      if not self.owned(str(path)):raise ValueError('Cannot write another provider or inventory')
+                      return super().save(path,value)
+              return Storage
+          stats=collections.Counter(); statlock=threading.Lock()
+          def bump(k,n=1):
+              with statlock:stats[k]+=n
+          class HTTP:
+              def __init__(self):
+                  self.jar=http.cookiejar.CookieJar();self.opener=ur.build_opener(ur.HTTPCookieProcessor(self.jar))
+                  self.lock=threading.Lock();self.rate=2.;self.next=0.;self.cooldown=0.;self.success=0;self.ceiling=6.;self.stop=threading.Event();self.deadline=time.monotonic()+max(60,int(os.environ.get('JOB_SECONDS','19500')));self.fatal=None
+              def get(self,url,body=None,headers=None):
+                  url=safe_url(url)
+                  if not url:raise ValueError('Unexpected host')
+                  for attempt in range(3):
+                      while True:
+                          if self.stop.is_set() or time.monotonic()>=self.deadline:raise RuntimeError('deferred')
+                          with self.lock:
+                              now=time.monotonic();wait=max(self.next-now,self.cooldown-now,0.)
+                              if wait<=0:self.next=now+1/self.rate;break
+                          self.stop.wait(min(wait,1))
+                      bump('requests')
+                      try:
+                          with self.opener.open(ur.Request(url,data=body,headers={'User-Agent':'ProgrammeCatalogue/1.0','Accept':'text/html,application/json',**(headers or {})}),timeout=25) as r:
+                              if not safe_url(r.url):raise RuntimeError('Unexpected redirect')
+                              data=r.read(12*1024*1024+1)
+                              if len(data)>12*1024*1024:raise ValueError('Response too large')
+                              bump('responses')
+                              with self.lock:
+                                  self.success+=1
+                                  if self.success>=60:self.rate=min(self.ceiling,self.rate+.5);self.success=0
+                              return data
+                      except ue.HTTPError as e:
+                          bump('http_'+str(e.code))
+                          if e.code in (401,403):
+                              self.fatal=f'HTTP {e.code} access denied';self.stop.set();raise RuntimeError(self.fatal)
+                          if e.code==429:
+                              try:delay=max(30,float(e.headers.get('Retry-After',60)))
+                              except ValueError:
+                                  try:delay=max(30,parsedate_to_datetime(e.headers['Retry-After']).timestamp()-time.time())
+                                  except Exception:delay=60
+                              with self.lock:
+                                  self.cooldown=max(self.cooldown,time.monotonic()+delay);self.rate=max(.25,self.rate/2);self.success=0
+                              log('[RATE] 429; cooldown',round(delay),'s; rate',self.rate)
+                              if attempt==2:self.fatal='Repeated HTTP 429';self.stop.set()
+                          elif e.code<500:raise
+                      except (OSError,TimeoutError):bump('network_errors')
+                      self.stop.wait(2**attempt)
+                  raise RuntimeError('Request failed; retry next run')
+          def names(r):
+              vals=[r.get('name','')]+[x for x in (r.get('alternateTitles') or []) if isinstance(x,str)]
+              return {norm(title_year(x)[0]) for x in vals if x}
+          def year(r):
+              try:return int(r.get('year'))
+              except (ValueError,TypeError):return None
+          def known_index(store,records):
+              # Inventory folder ownership is authoritative, including historical episode numbering.
+              out=collections.defaultdict(lambda:collections.defaultdict(set))
+              folders={str(ROOT/r['folder']):k for k,r in records.items()}
+              for path,blob in store.db.execute("SELECT path,data FROM records WHERE path LIKE '%/identity.json' OR path LIKE '%/OnTVTonight/metadata.json'"):
+                  base=path.removesuffix('/identity.json').removesuffix('/OnTVTonight/metadata.json')
+                  m=re.search(r'/Season-([^/]+)/Episode-([^/]+)$',base)
+                  if not m:continue
+                  k=folders.get(base[:m.start()])
+                  if k is None:continue
+                  x=json.loads(blob)
+                  item=x.get('data',{}).get('item',{})
+                  for v in x.get('observations',[])+([item]+item.get('metadataVariants',[]) if item else []):
+                      if isinstance(v,dict) and norm(v.get('name')):out[k][norm(v['name'])].add(base)
+              return out
+          def choose_path(r,index,row):
+              label=norm(row['name']); s,e=row['season'],row['episode']
+              if not label or label==norm(r['name']) or re.fullmatch(r'(?:episode|part|chapter|season)\d*|tba|untitled|special',label):return None
+              base=str(ROOT/r['folder']/f'Season-{s:02d}'/f'Episode-{e:02d}')
+              prior=index.get(label,set())
+              if len(prior)==1:return next(iter(prior))
+              if prior:return None
+              # Never overwrite a known episode with a different title for the same numbering.
+              if any(base in paths for paths in index.values()):return None
+              return base
+          def compatible(r,d,index,ambiguous):
+              if norm(d['name']) not in names(r):return False
+              if r['type']=='movies':
+                  return d['kind']=='movie' and year(r) is not None and d['year']==year(r)
+              if d['kind']!='series':return False
+              matched={norm(x['name']) for x in d['rows'] if norm(x['name']) in index and len(index[norm(x['name'])])==1}
+              if year(r) is not None and d['year']==year(r):return True
+              # Year fields on some reruns are unreliable; require independent episode corroboration
+              # and no competing production in the input inventory.
+              return not ambiguous and len(matched)>=2
+          def emit(store,base,r,typ,desc,hub_id,row=None):
+              desc=clean(desc)
+              if not desc:bump('rejected_incomplete');return False
+              nm=row['name'] if row else r['name']; s=row['season'] if row else None;e=row['episode'] if row else None
+              ids={'ontvtonight:seriesId':hub_id} if typ!='movie' else {'ontvtonight:movieId':hub_id}
+              if row:ids['ontvtonight']=row['pid']
+              v={'type':typ,'name':nm,'season':s,'episode':e,'originalAirDate':None,'releaseYear':year(r),'providerIds':ids,'sourcePath':SOURCE}
+              if row:v.update({'entertainmentProduct':{'type':'episode','name':nm,'id':row['pid']},'providerUrl':row['url']})
+              path=pathlib.Path(base)/SOURCE/'metadata.json'
+              obj=store.read(path,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}})
+              item=obj['data']['item'];variants=item.setdefault('metadataVariants',[])
+              if v not in variants:variants.append(v)
+              entries=item.setdefault('synopsisCandidates',[])
+              entry=next((x for x in entries if x.get('description')==desc),None)
+              if entry is None:
+                  entry={'description':desc,'characterCount':len(desc),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry)
+                  bump('new_synopses');bump('tier_'+str(next(i for i,(lo,hi) in enumerate(TIERS,1) if lo<=len(desc)<=hi)))
+                  bump('new_'+typ)
+              else:bump('existing_synopses')
+              if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
+              store.save(path,obj);return True
+          def now_age(then):return time.time()-then
+          def main():
+              http=HTTP()
+              diag=os.environ.get('DIAGNOSTIC_ONLY','false').lower()=='true'
+              probe=http.get(BASE+'/search/?'+up.urlencode({'q':'Charmed'}))
+              found=search_hits(probe,{norm('Charmed')})
+              if not found:raise SystemExit('Preflight: no exact Charmed search result in selected lineup; no writes')
+              sample=parse_hub(http.get(next(iter(found.values()))),next(iter(found.values())))
+              if not sample['rows']:raise SystemExit('Preflight: hub has no parseable episode cards; no writes')
+              log('[PREFLIGHT] search IDs',len(found),'episode cards',len(sample['rows']),'complete',sum(bool(clean(r['description'])) for r in sample['rows']))
+              if diag:return
+              store=storage_class()()
+              rate_path=ROOT/'_adaptive-rate'/'progress/ontvtonight-strict-v3.json'
+              saved=store.read(rate_path,{}) or {}
+              if saved.get('rate') and now_age(saved.get('time',0))<90*DAY:http.rate=max(.25,min(http.ceiling,float(saved['rate'])))
+              def checkpoint():
+                  with http.lock: rate=http.rate
+                  store.save(rate_path,{'rate':rate,'time':time.time()});store.checkpoint()
+              records={k:r for k,r in store.inventory().items() if r.get('type') in ('shows','movies') and r.get('folder') and r.get('name') and not re.search(r'\b(?:paid programming|infomercial|local news|national news|live sports)\b',r['name'],re.I)}
+              log('[INVENTORY]',len(records))
+              catalog=known_index(store,records);groups=collections.Counter(n for r in records.values() for n in names(r))
+              # Optional discovery accelerator: one guide session, four normal time windows.
+              seed=collections.defaultdict(dict)
+              if os.environ.get('SCHEDULE_SEED','true').lower()=='true':
+                  try:
+                      http.get(BASE+'/guide/')
+                      headers={'X-Requested-With':'XMLHttpRequest','Referer':BASE+'/guide/','Origin':BASE,'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'}
+                      for cookie in http.jar:
+                          if cookie.name=='XSRF-TOKEN':headers['X-XSRF-TOKEN']=up.unquote(cookie.value)
+                      date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+                      for period in ('Morning','Afternoon','Evening','Overnight'):
+                          q=up.urlencode({'provider':os.environ['OTT_PROVIDER'],'region':os.environ['OTT_REGION'],'TVperiod':period,'date':date,'st':0,'u_time':'0909'})
+                          for n,links in schedule_links(http.get(BASE+'/guide/schedule?'+q,body=b'',headers=headers)).items():seed[n].update(links)
+                      log('[SCHEDULE SEED] unique titles',len(seed))
+                  except Exception as e:log('[SCHEDULE SEED] unavailable; title search remains available if provider not blocked:',str(e)[:180])
+              status=lambda r:ROOT/r['folder']/'progress/ontvtonight-strict-v3.json'
+              cache=0;queue=[];now=time.time()
+              for k,r in records.items():
+                  old=store.read(status(r),{}) or {}
+                  age=now-old.get('time',0); st=old.get('status')
+                  ttl=90*DAY if r['type']=='movies' and st=='collected' else DAY if st in ('collected','no_airings') else 7*DAY
+                  if old.get('version')==VERSION and st in ('collected','unmatched','ambiguous','no_airings') and age<ttl:cache+=1;continue
+                  queue.append((k,r,old))
+              queue.sort(key=lambda z:(not any(n in seed for n in names(z[1])),not bool(z[2].get('hubId')),z[2].get('time',0),z[1]['name'].casefold()))
+              cap=int(os.environ.get('MAX_TITLES','0'));queue=queue[:cap] if cap>0 else queue
+              log('[QUEUE] cached',cache,'selected',len(queue),'extra not selected',len(records)-cache-len(queue))
+              def work(pair):
+                  k,r,old=pair; index=catalog.get(k,{})
+                  try:
+                      links={}
+                      if old.get('hubId') and old.get('hubUrl'):links[old['hubId']]=old['hubUrl']
+                      for n in names(r):links.update(seed.get(n,{}))
+                      pages={}
+                      def inspect():
+                          for i,u in list(links.items()):
+                              if i in pages:continue
+                              try:pages[i]=parse_hub(http.get(u),u)
+                              except ue.HTTPError as exc:
+                                  if exc.code!=404:raise
+                                  bump('stale_hub');continue
+                          return [(i,d) for i,d in pages.items() if compatible(r,d,index,any(groups[n]>1 for n in names(r)))]
+                      matches=inspect()
+                      if not matches:
+                          queries=[r['name']]+[x for x in r.get('alternateTitles',[]) or [] if isinstance(x,str)]
+                          for q in dict.fromkeys(queries):
+                              if r['type']=='movies' and year(r):
+                                  qualified=f'{title_year(q)[0]} {year(r)}'
+                                  links.update(search_hits(http.get(BASE+'/search/?'+up.urlencode({'q':qualified})),names(r)))
+                                  if links:continue
+                              links.update(search_hits(http.get(BASE+'/search/?'+up.urlencode({'q':q})),names(r)))
+                          matches=inspect()
+                      state='unmatched' if not matches else 'ambiguous' if len(matches)>1 else 'collected'
+                      progress={'version':VERSION,'time':time.time(),'status':state}
+                      if len(matches)==1:
+                          i,d=matches[0];progress.update(hubId=i,hubUrl=d['url'])
+                          base=ROOT/r['folder']
+                          if r['type']=='movies':
+                              if not emit(store,base,r,'movie',d['overview'],i):progress['status']='no_airings'
+                          else:
+                              # Show overview may describe an episode; don't classify it as an episode candidate.
+                              # Only numbered, distinctly titled cards are eligible for episode storage.
+                              count=0; incomplete=False
+                              for row in d['rows']:
+                                  target=choose_path(r,index,row)
+                                  if not target:bump('episode_conflict');continue
+                                  if not clean(row['description']):
+                                      prior=store.read(pathlib.Path(target)/SOURCE/'metadata.json',{}) or {}
+                                      entries=prior.get('data',{}).get('item',{}).get('synopsisCandidates',[])
+                                      if entries:bump('detail_skipped_cached');continue
+                                      try:
+                                          v=parse_detail(http.get(row['url']),row['url'])
+                                          if norm(v['series']) not in names(r) or (norm(v['name']),v['season'],v['episode'],v['pid'])!=(norm(row['name']),row['season'],row['episode'],row['pid']):bump('detail_conflict');continue
+                                          row={**row,'description':v['description']}
+                                      except Exception:
+                                          bump('detail_deferred');incomplete=True;continue
+                                  if emit(store,target,r,'episode',row['description'],i,row):
+                                      count+=1;index.setdefault(norm(row['name']),set()).add(target)
+                              if incomplete:progress['status']='partial'
+                              elif not count:progress['status']='no_airings'
+                              progress['observedEpisodes']=len(d['rows']);progress['acceptedEpisodes']=count
+                      store.save(status(r),progress);return progress['status']
+                  except Exception as e:
+                      bump('deferred');log('[DEFERRED]',r['name'],str(e)[:160]);return 'deferred'
+              count=collections.Counter();started=last=time.monotonic();last_report=0
+              def report(active):
+                  n=sum(count.values());total=len(queue);elapsed=max(1,time.monotonic()-started);pct=n/max(1,total);eta=(total-n)*elapsed/n if n else None
+                  with statlock: snap=dict(stats)
+                  log(f'[ON TV TONIGHT] [{"#"*int(pct*20):<20}] {100*pct:.1f}% | {n}/{total} | active={active} | {n/elapsed:.2f} titles/s | ETA={str(round(eta))+"s" if eta is not None else "pending"} | rate={http.rate:.2f}/s | {dict(count)} | {snap}')
+              with cf.ThreadPoolExecutor(max_workers=8) as pool:
+                  it=iter(queue);pending=set()
+                  def fill():
+                      while len(pending)<8 and not http.stop.is_set() and time.monotonic()<http.deadline:
+                          pair=next(it,None)
+                          if pair is None:break
+                          pending.add(pool.submit(work,pair))
+                  fill();report(len(pending))
+                  while pending:
+                      done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
+                      for f in done:count[f.result()]+=1
+                      now=time.monotonic()
+                      if now-last_report>=30:report(len(pending));last_report=now
+                      if now-last>=300:store.checkpoint();last=time.monotonic()
+                      fill()
+              checkpoint();report(0);log('[RECEIPT]',dict(count),'remaining',len(queue)-sum(count.values()))
+              if http.fatal:raise SystemExit(http.fatal)
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/collect-ontvtonight.py"
