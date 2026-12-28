@@ -1,0 +1,238 @@
+{
+  "source": "TitanTV",
+  "provider": {
+    "providerId": 10004395,
+    "deviceTypeCode": "S",
+    "providerName": "Glorystar - National",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineup_key": "glorystar-national--s-10004395",
+  "requested_days": 21,
+  "history_hours": 48,
+  "schedule_timezone": "America/New_York",
+  "generated_at": "2026-12-28T22:31:01.843966+00:00",
+  "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
+  "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
+  "endpoints": [
+    "GET /api/user/guest",
+    "GET /api/user/{guest}",
+    "GET /api/provider/04102",
+    "PUT /api/lineup/{guest}",
+    "GET /api/lineup/{guest}",
+    "GET /api/channel/{guest}/{lineup}",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10",
+    "GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}"
+  ],
+  "logos": "original URLs only",
+  "guide_file": "guides/titantv/glorystar-national--s-10004395.xml.gz",
+  "guide_programmes": 34176,
+  "history_from_previous": 0,
+  "channels": 79,
+  "channel_indexes": 79,
+  "coverage": [
+    {
+      "date": "2026-12-28",
+      "airings": 1639,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2026-12-29",
+      "airings": 1647,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2026-12-30",
+      "airings": 1648,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2026-12-31",
+      "airings": 1641,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-01",
+      "airings": 1620,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-02",
+      "airings": 1613,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-03",
+      "airings": 1648,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-04",
+      "airings": 1620,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-05",
+      "airings": 1650,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-06",
+      "airings": 1640,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-07",
+      "airings": 1642,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-08",
+      "airings": 1641,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-09",
+      "airings": 1602,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-10",
+      "airings": 1647,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-11",
+      "airings": 1645,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-12",
+      "airings": 1647,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-13",
+      "airings": 1648,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-14",
+      "airings": 1642,
+      "channels_with_airings": 79,
+      "channels_with_full_day_coverage": 79,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1896.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-15",
+      "airings": 1422,
+      "channels_with_airings": 78,
+      "channels_with_full_day_coverage": 25,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 1540.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-16",
+      "airings": 619,
+      "channels_with_airings": 25,
+      "channels_with_full_day_coverage": 25,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 600.0,
+      "possible_channel_hours": 1896.0
+    },
+    {
+      "date": "2027-01-17",
+      "airings": 638,
+      "channels_with_airings": 25,
+      "channels_with_full_day_coverage": 25,
+      "total_schedule_indexes": 79,
+      "covered_channel_hours": 600.0,
+      "possible_channel_hours": 1896.0
+    }
+  ],
+  "grid_failures": [],
+  "weekly_failures": [],
+  "phase": "schedule",
+  "stats": {
+    "new_records": 1387,
+    "new_synopses": 985,
+    "grid_events": 34240,
+    "bad_timestamps": 0
+  },
+  "plain_xml_file": "guides/titantv/glorystar-national--s-10004395.xml"
+}
