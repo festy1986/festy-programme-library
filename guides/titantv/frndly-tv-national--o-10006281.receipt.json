@@ -232,7 +232,8 @@
     "new_records": 13225,
     "new_synopses": 12917,
     "grid_events": 26555,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 25034
   },
   "plain_xml_file": "guides/titantv/frndly-tv-national--o-10006281.xml"
 }
