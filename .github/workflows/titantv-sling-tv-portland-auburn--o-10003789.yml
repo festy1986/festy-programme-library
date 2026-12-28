@@ -1,0 +1,663 @@
+name: "TitanTV - Sling TV - Portland / Auburn [O 10003789]"
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Future local calendar days (21 recommended; 1 for a short diagnostic)'
+        type: string
+        default: '21'
+      detail_scope:
+        description: 'Collect detail per distinct programme/station/metadata variant, or every airing'
+        type: choice
+        options:
+          - programme-variant
+          - every-airing
+        default: programme-variant
+permissions:
+  contents: write
+concurrency:
+  group: titantv-sling-tv-portland-auburn--o-10003789
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout programme library
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Collect native 21-day TitanTV guide and permanent synopsis variants
+        env:
+          TITAN_LINEUP_KEY: 'sling-tv-portland-auburn--o-10003789'
+          TITAN_PROVIDER_JSON: '{"providerId":10003789,"deviceTypeCode":"O","providerName":"Sling TV - Portland / Auburn","utcOffset":-300,"observesDst":true,"isPrimary":false,"errorCode":0,"errorMessage":""}'
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DAYS: ${{ inputs.days }}
+          DETAIL_SCOPE: ${{ inputs.detail_scope }}
+          JOB_SECONDS: '19500'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/titantv-guide.py" <<'PYTHON'
+          import concurrent.futures as cf
+          import collections, copy, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, sqlite3, subprocess, tarfile, threading, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, xml.etree.ElementTree as ET
+          from zoneinfo import ZoneInfo
+
+          BASE='https://www.titantv.com'
+          TZ=ZoneInfo('America/New_York') # all 39 captured 04102 providers report -300 minutes and observe DST
+          UTC=dt.timezone.utc
+          ROOT='config/programme-library/titantv-assets/'
+          VOLATILE={'eventId','startTime','startTimeUTC','endTime','endTimeUTC','duration','newRepeat','isHD','liveTapeReplay','errorCode','errorMessage'}
+          TEXT_FIELDS={'description','seriesDescription','synopsis','episodeDescription','programDescription','movieDescription','longDescription','shortDescription','descriptions','synopses'}
+          MAX_BODY=96*1024*1024
+          STATS=collections.Counter()
+          def log(*a):print(*a,flush=True)
+          def compact(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))
+          def sha(x):return hashlib.sha256(x.encode('utf-8')).hexdigest()
+          def sval(x):return '' if x is None else str(x)
+          def nonempty(x):return isinstance(x,str) and bool(x.strip())
+          def intnum(x):
+              if isinstance(x,bool):return None
+              try:return int(x) if re.fullmatch(r'\d+',str(x)) else None
+              except (TypeError,ValueError):return None
+          def iso_date(x):
+              try:
+                  d=dt.date.fromisoformat(str(x)[:10])
+                  return d.isoformat() if 1800<=d.year<=2200 else None
+              except (TypeError,ValueError):return None
+          def yearval(x):
+              n=intnum(x)
+              return n if n is not None and 1800<=n<=2200 else None
+          def atomic_json(path,o):
+              path.parent.mkdir(parents=True,exist_ok=True)
+              tmp=path.with_name(path.name+'.tmp');tmp.write_text(json.dumps(o,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(path)
+          def stamp(epoch):return dt.datetime.fromtimestamp(epoch,UTC).strftime('%Y%m%d%H%M%S +0000')
+          def xmltime(s):return int(dt.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp())
+          def xmlsafe(s):
+              s=sval(s)
+              return ''.join(c for c in s if c in '\t\n\r' or 32<=ord(c)<=0xD7FF or 0xE000<=ord(c)<=0xFFFD or 0x10000<=ord(c)<=0x10FFFF)
+          def name_of(c):return next((c[k] for k in ('channelName','name','title','description','callSign','network') if nonempty(c.get(k))),sval(c.get('channelId')))
+          def number_of(c):
+              m,n=intnum(c.get('majorChannel')),intnum(c.get('minorChannel'))
+              return str(m)+('.'+str(n) if n else '') if m else sval(c.get('rfChannel'))
+
+          class StopProvider(RuntimeError):pass
+          class SafeRedirect(UR.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  u=UP.urlsplit(newurl)
+                  if u.scheme!='https' or u.hostname!='www.titantv.com' or u.port not in (None,443) or u.username or u.password:
+                      raise RuntimeError('Unexpected API redirect')
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+          class HTTP:
+              def __init__(self,deadline,rate=3.0):
+                  self.deadline=deadline;self.rate=rate;self.lock=threading.Lock();self.next=0.;self.paused_until=0.;self.stopped=threading.Event();self.reason=None
+              def halt(self,reason):self.reason=reason;self.stopped.set()
+              def wait(self,cleanup=False):
+                  while True:
+                      if self.stopped.is_set():raise StopProvider(self.reason or 'Provider paused')
+                      if time.monotonic()>=self.deadline and not cleanup:raise StopProvider('Job budget reached')
+                      with self.lock:
+                          t=time.monotonic();wait=max(self.next,self.paused_until)-t
+                          if wait<=0:self.next=t+1/self.rate;return
+                      self.stopped.wait(min(wait,.5))
+              def request(self,path,method='GET',payload=None,cleanup=False):
+                  # The guest bootstrap GET creates a session. Never replay mutation requests.
+                  attempts=3 if method=='GET' and path!='/api/user/guest' else 1
+                  data=json.dumps(payload).encode() if payload is not None else None
+                  headers={'User-Agent':'TitanTV-guide-inventory/1.0','Accept':'application/json','Referer':BASE+'/'}
+                  if data is not None:headers['Content-Type']='application/json'
+                  for attempt in range(attempts):
+                      self.wait(cleanup)
+                      try:
+                          req=UR.Request(BASE+path,data=data,headers=headers,method=method)
+                          with UR.build_opener(SafeRedirect()).open(req,timeout=60) as r:
+                              raw=r.read(MAX_BODY+1)
+                              if len(raw)>MAX_BODY:raise RuntimeError('API response exceeds 96 MiB limit')
+                              if method=='DELETE':return {}
+                              obj=json.loads(raw)
+                              if not isinstance(obj,dict):raise RuntimeError('Expected JSON object')
+                              if obj.get('errorCode') not in (None,0,'0'):raise RuntimeError('TitanTV API error '+sval(obj.get('errorCode')))
+                              return obj
+                      except UE.HTTPError as e:
+                          if e.code in (401,403):
+                              self.halt('HTTP '+str(e.code)+' access denied');raise StopProvider(self.reason) from None
+                          if e.code==429:
+                              try:delay=int(e.headers.get('Retry-After','30'))
+                              except ValueError:delay=30
+                              if attempt+1>=attempts or delay>120:
+                                  self.halt('HTTP 429 rate limit');raise StopProvider(self.reason) from None
+                              with self.lock:self.paused_until=max(self.paused_until,time.monotonic()+max(10,delay));self.rate=max(1.,self.rate/2)
+                              continue
+                          if e.code not in (408,500,502,503,504) or attempt+1>=attempts:raise RuntimeError('HTTP '+str(e.code)) from None
+                      except (OSError,ValueError,TimeoutError):
+                          if attempt+1>=attempts:raise RuntimeError('API network or JSON failure') from None
+                      time.sleep(2**attempt)
+                  raise RuntimeError('API request failed')
+              def guest(self):
+                  r=self.request('/api/user/guest');uid=str(uuid.UUID(sval(r.get('userId'))))
+                  if os.environ.get('GITHUB_ACTIONS')=='true':log('::add-mask::'+uid)
+                  u=self.request('/api/user/'+uid)
+                  if u.get('isAnonymous') is not True:raise RuntimeError('Guest verification failed')
+                  return uid
+              def provider(self,p):
+                  r=self.request('/api/provider/04102')
+                  matches=[v for v in array(r,'providers') if sval(v.get('providerId'))==sval(p['providerId']) and v.get('deviceTypeCode')==p['deviceTypeCode'] and v.get('providerName')==p['providerName']]
+                  if not matches:raise RuntimeError('Configured provider not in current TitanTV discovery; prior guide preserved')
+                  if matches[0].get('utcOffset')!=-300 or matches[0].get('observesDst') is not True:raise RuntimeError('Provider timezone changed; refusing to guess')
+                  return matches[0]
+              def lineup(self,uid,p):
+                  payload={'providerId':p['providerId'],'deviceTypeCode':p['deviceTypeCode'],'lineupName':p['providerName'],'utcOffset':p['utcOffset'],'observesDST':p['observesDst']}
+                  r=None
+                  try:r=self.request('/api/lineup/'+uid,'PUT',payload)
+                  except StopProvider:raise
+                  except Exception as e:log('[LINEUP WRITE]',str(e))
+                  rows=array(self.request('/api/lineup/'+uid),'lineups')
+                  candidates=[v for v in rows if sval(v.get('providerId'))==sval(p['providerId']) and sval(v.get('deviceTypeCode') or v.get('deviceType'))==p['deviceTypeCode'] and v.get('lineupName')==p['providerName']]
+                  if len(candidates)!=1:raise RuntimeError('Could not verify exactly one owned lineup')
+                  lid=str(uuid.UUID(sval(candidates[0].get('lineupId'))))
+                  return lid
+              def schedule(self,uid,lid,date,duration=1440,idx=None,count=10):
+                  token=date.strftime('%Y%m%d')+'0000'
+                  path=f'/api/schedule/{uid}/{lid}/{token}/{duration}'
+                  if idx is not None:path+='/7?'+UP.urlencode({'channelIndex':idx,'channelCount':count})
+                  return self.request(path)
+              def detail(self,uid,lid,idx,eventid):return self.request(f'/api/detail/{uid}/{lid}/{idx}/{eventid}')
+              def cleanup(self,uid,lid):
+                  self.request(f'/api/lineup/{uid}/{lid}',method='DELETE',cleanup=True)
+                  if any(sval(x.get('lineupId'))==lid for x in array(self.request('/api/lineup/'+uid,cleanup=True),'lineups')):raise RuntimeError('Lineup cleanup unverified')
+          def array(obj,key):
+              v=obj.get(key)
+              if not isinstance(v,list) or any(not isinstance(x,dict) for x in v):raise RuntimeError('Invalid '+key+' array')
+              return v
+
+          def parse_naive(s):
+              v=dt.datetime.fromisoformat(sval(s).replace('Z','+00:00'))
+              if not 1970<=v.year<=2200:raise ValueError('bad time')
+              return v
+          def time_options(v,utc=False):
+              d=parse_naive(v)
+              if d.tzinfo:return [int(d.timestamp())]
+              if utc:return [int(d.replace(tzinfo=UTC).timestamp())]
+              choices=[]
+              for fold in (0,1):
+                  a=d.replace(tzinfo=TZ,fold=fold);t=int(a.timestamp())
+                  if dt.datetime.fromtimestamp(t,TZ).replace(tzinfo=None)==d and t not in choices:choices.append(t)
+              if not choices:raise ValueError('Nonexistent local time')
+              return choices
+          def event_times(e,last_end=None):
+              starts=time_options(e.get('startTimeUTC') or e.get('startTime'),bool(e.get('startTimeUTC')))
+              ends=time_options(e.get('endTimeUTC') or e.get('endTime'),bool(e.get('endTimeUTC')))
+              duration=intnum(e.get('duration'))
+              candidates=[(s,t) for s in starts for t in ends if t>s]
+              if not candidates:raise ValueError('invalid event duration')
+              return min(candidates,key=lambda st:(abs(st[1]-st[0]-duration) if duration else 0,max(0,(last_end or st[0])-st[0]),st[0],st[1]))
+
+          def channel_map(p,rows,prior_rows):
+              # Use original inventory site IDs for identical channel rows. Match a changed live index
+              # by unique station+number, otherwise keep the new index rather than guessing.
+              pid=sval(p['providerId']);typ=p['deviceTypeCode']
+              old_by_exact=collections.defaultdict(list);old_by_station=collections.defaultdict(list)
+              for c in prior_rows:
+                  cid=sval(c.get('channelId'));idx=sval(c.get('channelIndex'))
+                  site=f'{pid}#{typ}#{cid}#{idx}'
+                  old_by_exact[(cid,idx,number_of(c))].append((site,c))
+                  old_by_station[(cid,number_of(c))].append((site,c))
+              result={};by_index=collections.defaultdict(list);used=collections.Counter()
+              for pos,c in enumerate(rows,1):
+                  idx=intnum(c.get('channelIndex'));cid=sval(c.get('channelId'))
+                  if idx is None or not cid:raise RuntimeError('Channel lacks verified identity')
+                  exact=old_by_exact.get((cid,str(idx),number_of(c)),[])
+                  alternate=old_by_station.get((cid,number_of(c)),[])
+                  matched=exact[0] if exact else alternate[0] if len(alternate)==1 else None
+                  site=matched[0] if matched else f'{pid}#{typ}#{cid}#{idx}'
+                  old=matched[1] if matched else {}
+                  used[site]+=1;id=site if used[site]==1 else site+f'#{used[site]}'
+                  result[id]={'id':id,'channelIndex':idx,'channelId':cid,'name':next((v for v in (name_of(c),name_of(old),cid) if v and v!=cid),cid),'logo':sval(c.get('logo') or old.get('logo')),'number':number_of(c),'callSign':sval(c.get('callSign')),'raw':c,'row_number':pos}
+                  by_index[idx].append(id)
+              if not result:raise RuntimeError('Empty channel catalogue')
+              return result,by_index
+
+          def identity(e,channel_id):
+              # A TitanTV programme ID is authoritative for the source; split if core identity conflicts.
+              # Include channel identity for unnumbered, undated records without a stable programme ID.
+              pid=intnum(e.get('programId'));parent=intnum(e.get('parentProgramId'))
+              core={'programId':pid or None,'parentProgramId':parent or None,'title':sval(e.get('title')),'episodeTitle':sval(e.get('episodeTitle')),'programType':sval(e.get('programType')),'season':intnum(e.get('seasonNumber')),'episode':intnum(e.get('seasonEpisodeNumber')),'year':yearval(e.get('year')),'originalAirDate':iso_date(e.get('originalAirDate'))}
+              # Identity qualifiers preserve genuinely conflicting metadata rather than merging unrelated episodes.
+              if not pid:core['channelId']=channel_id
+              # Stable TitanTV programme IDs aggregate grid and detail even when one endpoint
+              # omits episode/date/year qualifiers. Preserve all observed identity variants.
+              return sha('programId:'+str(pid)) if pid else sha(compact(core)),core
+          def text_values(obj,prefix=''):
+              # Preserve each exact nonblank string and the field path. Series text is not
+              # treated as an episode description; the scope remains explicit.
+              for k,v in obj.items():
+                  key=str(k);path=prefix+key
+                  if key not in TEXT_FIELDS and key.lower() not in {x.lower() for x in TEXT_FIELDS}:continue
+                  def descend(value,sub):
+                      if nonempty(value):yield sub,value
+                      elif isinstance(value,dict):
+                          for kk,vv in value.items():yield from descend(vv,sub+'.'+str(kk))
+                      elif isinstance(value,list):
+                          for i,vv in enumerate(value):yield from descend(vv,sub+f'[{i}]')
+                  yield from descend(v,path)
+          def item_type(e):
+              t=sval(e.get('programType')).casefold()
+              if t=='movie':return 'movie'
+              if t=='series':return 'episode' if nonempty(e.get('episodeTitle')) or (intnum(e.get('seasonNumber')) or 0)>0 or (intnum(e.get('seasonEpisodeNumber')) or 0)>0 else 'show'
+              return t or 'unknown'
+          def clean_metadata(e):return {k:v for k,v in e.items() if k not in VOLATILE and v is not None and v!=''}
+          def detail_fingerprint(e,channel_id):
+              # Per programme + station + all distinct schedule metadata and text variants.
+              # This deliberately does NOT collapse different descriptions or different stations.
+              payload={'channelId':channel_id,'metadata':clean_metadata(e)}
+              if os.environ.get('DETAIL_SCOPE','programme-variant')=='every-airing':payload['eventId']=e.get('eventId')
+              return sha(compact(payload))
+          def event_variant(e,source,channel_id):
+              return {'source':source,'type':item_type(e),'name':e.get('episodeTitle') or e.get('title'),'seriesTitle':e.get('title'),'season':intnum(e.get('seasonNumber')),'episode':intnum(e.get('seasonEpisodeNumber')),'originalAirDate':iso_date(e.get('originalAirDate')),'releaseYear':yearval(e.get('year')),'providerIds':{'titantv':e.get('programId'),'titantvParent':e.get('parentProgramId')},'channelId':channel_id,'rawMetadata':clean_metadata(e)}
+
+          class Library:
+              def __init__(self,key,deadline,publish=True):
+                  self.key=key;self.deadline=deadline;self.publish=publish
+                  self.folder=P.Path('library-updates')/('titantv-'+key)
+                  self.prefix=ROOT+key+'/'
+                  dbpath=P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/('titantv-'+uuid.uuid4().hex+'.sqlite')
+                  self.db=sqlite3.connect(dbpath);self.db.execute('PRAGMA journal_mode=WAL')
+                  self.db.executescript("""CREATE TABLE records (id TEXT PRIMARY KEY, data BLOB NOT NULL, dirty INTEGER NOT NULL);
+                  CREATE TABLE pending (fingerprint TEXT PRIMARY KEY, rec_id TEXT NOT NULL, channel_idx INTEGER NOT NULL, channel_id TEXT NOT NULL, event_id TEXT NOT NULL, event_json BLOB NOT NULL);
+                  CREATE TABLE pending_options (fingerprint TEXT NOT NULL, channel_idx INTEGER NOT NULL, event_id TEXT NOT NULL, PRIMARY KEY(fingerprint,channel_idx,event_id));
+                  CREATE TABLE airings (idx INTEGER, start INTEGER, stop INTEGER, source TEXT, ev BLOB NOT NULL, PRIMARY KEY(idx,start));
+                  CREATE INDEX airings_times ON airings(start,stop);
+                  """)
+                  for archive in sorted(self.folder.glob('*.tar.gz')):
+                      with tarfile.open(archive,'r|gz') as t:
+                          for member in t:
+                              if not member.isfile() or not member.name.startswith(self.prefix) or not member.name.endswith('/TitanTV/metadata.json') or '..' in P.PurePosixPath(member.name).parts:raise RuntimeError('Invalid TitanTV archive path')
+                              rid=member.name[len(self.prefix):].split('/')[0]
+                              if not re.fullmatch('[0-9a-f]{64}',rid):raise RuntimeError('Invalid record key')
+                              data=t.extractfile(member).read();obj=json.loads(data)
+                              if obj.get('recordId')!=rid:raise RuntimeError('Record ID mismatch')
+                              self.db.execute('INSERT OR REPLACE INTO records VALUES(?,?,0)',(rid,data))
+                      self.db.commit()
+                  self.last_checkpoint=time.monotonic()
+                  log('[CACHE]',self.db.execute('SELECT count(*) FROM records').fetchone()[0],'permanent records')
+              def get(self,rid):
+                  row=self.db.execute('SELECT data FROM records WHERE id=?',(rid,)).fetchone()
+                  return json.loads(row[0]) if row else None
+              def save(self,rid,obj):
+                  data=compact(obj).encode()
+                  self.db.execute('INSERT INTO records VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET data=excluded.data,dirty=1 WHERE records.data!=excluded.data',(rid,data))
+              def observe(self,e,source,idx,channel_id,queue_detail=True):
+                  rid,core=identity(e,channel_id)
+                  obj=self.get(rid)
+                  if obj is None:
+                      obj={'recordId':rid,'source':'TitanTV','lineupKey':self.key,'identity':core,'identityVariants':[core],'firstSeen':dt.datetime.now(UTC).isoformat(),'data':{'item':{'type':item_type(e),'name':e.get('episodeTitle') or e.get('title'),'seriesTitle':e.get('title'),'season':core['season'],'episode':core['episode'],'originalAirDate':core['originalAirDate'],'releaseYear':core['year'],'providerIds':{'titantv':core['programId'],'titantvParent':core['parentProgramId']},'description':None,'synopsisCandidates':[],'metadataVariants':[]}},'detailCache':{}}
+                      STATS['new_records']+=1
+                  variants=obj.setdefault('identityVariants',[obj['identity']])
+                  if core not in variants:variants.append(core)
+                  if any(any(v.get(k) and core.get(k) and v[k]!=core[k] for k in ('title','episodeTitle','programType')) for v in variants):obj['identityConflict']=True
+                  item=obj['data']['item'];variant=event_variant(e,source,channel_id)
+                  if variant not in item['metadataVariants']:item['metadataVariants'].append(variant)
+                  candidates={x['description']:x for x in item['synopsisCandidates']}
+                  for field,text in text_values(e):
+                      scope='series' if field.lower().startswith('series') else 'programme'
+                      entry=candidates.get(text)
+                      if entry is None:
+                          entry={'description':text,'characterCount':len(text),'scopes':[],'observations':[],'truncationStatus':'not-evaluated'}
+                          item['synopsisCandidates'].append(entry);candidates[text]=entry;STATS['new_synopses']+=1
+                      if scope not in entry['scopes']:entry['scopes'].append(scope)
+                      obs={'endpoint':source,'field':field,'channelId':channel_id}
+                      if not any(all(v.get(k)==val for k,val in obs.items()) for v in entry['observations']):
+                          entry['observations'].append({**obs,'sampleEventId':e.get('eventId')})
+                  self.save(rid,obj)
+                  event_id=intnum(e.get('eventId'))
+                  if queue_detail and event_id:
+                      fp=detail_fingerprint(e,channel_id)
+                      prior=obj['detailCache'].get(fp,{})
+                      if time.time()-prior.get('checkedAt',0)>=90*86400:
+                          if time.time()-prior.get('missingAt',0)>=86400:
+                              self.db.execute('INSERT OR IGNORE INTO pending VALUES(?,?,?,?,?,?)',(fp,rid,idx,channel_id,str(event_id),compact(e)))
+                              n=self.db.execute('SELECT count(*) FROM pending_options WHERE fingerprint=?',(fp,)).fetchone()[0]
+                              if n<3:self.db.execute('INSERT OR IGNORE INTO pending_options VALUES(?,?,?)',(fp,idx,str(event_id)))
+                  return rid
+              def mark_detail(self,rid,fp,valid,error=None):
+                  obj=self.get(rid)
+                  if obj is None:raise RuntimeError('Missing detail source record')
+                  if valid:obj['detailCache'][fp]={'checkedAt':int(time.time())}
+                  elif error=='not_found':obj['detailCache'][fp]={'missingAt':int(time.time())}
+                  else:return
+                  self.save(rid,obj)
+              def add_airing(self,idx,start,stop,source,e):
+                  # Grid is authoritative. Seven-day schedule only fills an entirely missing,
+                  # nonoverlapping airing; it never changes the grid's text or timing.
+                  if source!='grid':
+                      if self.db.execute('SELECT 1 FROM airings WHERE idx=? AND start<? AND stop>? LIMIT 1',(idx,stop,start)).fetchone():return
+                  self.db.execute('INSERT OR IGNORE INTO airings VALUES(?,?,?,?,?)',(idx,start,stop,source,compact(e)))
+              def checkpoint(self,force=False,extra=()):
+                  self.db.commit()
+                  if not force and time.monotonic()-self.last_checkpoint<300:return
+                  self.last_checkpoint=time.monotonic()
+                  paths=[];ids=[]
+                  if self.publish:
+                      self.folder.mkdir(parents=True,exist_ok=True)
+                      # Dirty records are immutable archive snapshots compatible with the repository's tar-gzip library layout.
+                      cur=self.db.execute('SELECT id,data FROM records WHERE dirty=1 ORDER BY id')
+                      while True:
+                          rows=cur.fetchmany(250)
+                          if not rows:break
+                          # Split by uncompressed bytes as well as record count; GitHub's individual file limit is guarded below.
+                          groups=[];group=[];size=0
+                          for rid,data in rows:
+                              if group and size+len(data)>30*1024*1024:groups.append(group);group=[];size=0
+                              group.append((rid,data));size+=len(data)
+                          if group:groups.append(group)
+                          for group in groups:
+                              path=self.folder/f'{time.time_ns():020d}-{uuid.uuid4().hex}.tar.gz'
+                              with tarfile.open(path,'w:gz',compresslevel=6) as t:
+                                  for rid,data in group:
+                                      m=tarfile.TarInfo(self.prefix+rid+'/TitanTV/metadata.json');m.size=len(data);t.addfile(m,io.BytesIO(data));ids.append(rid)
+                              if path.stat().st_size>=50*1024*1024:raise RuntimeError('Oversized library checkpoint; no data discarded')
+                              paths.append(str(path))
+                      push(paths+[str(x) for x in extra],self.key)
+                  else:
+                      ids=[r[0] for r in self.db.execute('SELECT id FROM records WHERE dirty=1')]
+                  if ids:self.db.executemany('UPDATE records SET dirty=0 WHERE id=?',[(i,) for i in ids]);self.db.commit()
+                  log('[CHECKPOINT]',self.key,len(ids),'changed programme records')
+
+          def push(paths,key):
+              if not paths:return
+              # Stage only this workflow's independent artifacts, not other providers.
+              for start in range(0,len(paths),100):subprocess.run(['git','add','--',*paths[start:start+100]],check=True)
+              if subprocess.run(['git','diff','--cached','--quiet']).returncode==0:return
+              subprocess.run(['git','commit','-m','TitanTV '+key+' checkpoint [skip ci]'],check=True)
+              branch=os.environ['TARGET_BRANCH']
+              jitter=int(sha(key)[:4],16)%12
+              time.sleep(jitter)
+              for attempt in range(10):
+                  if subprocess.run(['git','push','origin','HEAD:refs/heads/'+branch]).returncode==0:return
+                  subprocess.run(['git','fetch','origin',branch],check=True)
+                  subprocess.run(['git','rebase','FETCH_HEAD'],check=True)
+                  time.sleep(2+attempt+jitter)
+              raise RuntimeError('Git push failed after ten attempts')
+
+          def collect_response(lib,response,source,by_index,channels,window_start,window_end):
+              returned=set();event_count=0;bad=0
+              for row in array(response,'channels'):
+                  idx=intnum(row.get('channelIndex'))
+                  if idx not in by_index:STATS['unknown_schedule_index']+=1;continue
+                  returned.add(idx);cid=channels[by_index[idx][0]]['channelId'];last_end=None
+                  for day in array(row,'days'):
+                      for e in array(day,'events'):
+                          if e.get('errorCode') not in (None,0,'0'):STATS['event_error']+=1;continue
+                          if not nonempty(e.get('title')):STATS['missing_title']+=1;continue
+                          # Capture all metadata even for an airing crossing the guide boundary.
+                          lib.observe(e,source,idx,cid)
+                          try:start,stop=event_times(e,last_end)
+                          except (ValueError,TypeError,OverflowError):bad+=1;continue
+                          last_end=stop
+                          if stop>window_start and start<window_end:
+                              lib.add_airing(idx,start,stop,source,e);event_count+=1
+              lib.db.commit()
+              STATS[source+'_events']+=event_count;STATS['bad_timestamps']+=bad
+              return returned,event_count
+
+          def guide_program(parent,channel_id,start,stop,e):
+              p=ET.SubElement(parent,'programme',channel=channel_id,start=stamp(start),stop=stamp(stop))
+              if nonempty(e.get('title')):ET.SubElement(p,'title').text=xmlsafe(e['title'])
+              if nonempty(e.get('episodeTitle')):ET.SubElement(p,'sub-title').text=xmlsafe(e['episodeTitle'])
+              # The source event's own description is used exactly; no ranking/replacement.
+              if nonempty(e.get('description')):ET.SubElement(p,'desc').text=xmlsafe(e['description'])
+              date=iso_date(e.get('originalAirDate'))
+              if item_type(e)=='movie' and yearval(e.get('year')):ET.SubElement(p,'date').text=str(yearval(e['year']))
+              elif date:ET.SubElement(p,'date').text=date.replace('-','')
+              if nonempty(e.get('displayGenre')):ET.SubElement(p,'category').text=xmlsafe(e['displayGenre'])
+              if nonempty(e.get('programType')) and e.get('programType')!=e.get('displayGenre'):ET.SubElement(p,'category').text=xmlsafe(e['programType'])
+              s,ep=intnum(e.get('seasonNumber')),intnum(e.get('seasonEpisodeNumber'))
+              if s and ep:ET.SubElement(p,'episode-num',system='xmltv_ns').text=f'{s-1}.{ep-1}.'
+              if e.get('programId'):ET.SubElement(p,'episode-num',system='titantv').text=sval(e['programId'])
+              if nonempty(e.get('tvRating')):ET.SubElement(ET.SubElement(p,'rating',system='US-TV'),'value').text=xmlsafe(e['tvRating'])
+              if nonempty(e.get('mpaaRating')):ET.SubElement(ET.SubElement(p,'rating',system='MPAA'),'value').text=xmlsafe(e['mpaaRating'])
+              return p
+
+          def write_guide(lib,channels,by_index,out,history_end,end,keep_cutoff,prior_path):
+              # Previous 48-hour history is retained, but no prior future entries are fabricated.
+              # Existing historical rows are reused only when they do not overlap fresh source rows.
+              prior_channels={};prior=[]
+              if prior_path.is_file():
+                  for _,el in ET.iterparse(prior_path,events=('end',)):
+                      if el.tag=='channel':prior_channels[el.get('id')]=copy.deepcopy(el);el.clear()
+                      elif el.tag=='programme':
+                          try:a,b=xmltime(el.get('start')),xmltime(el.get('stop'))
+                          except (TypeError,ValueError):el.clear();continue
+                          if b>keep_cutoff and a<history_end:prior.append((el.get('channel'),a,b,copy.deepcopy(el)))
+                          el.clear()
+              current=ET.Element('tv',{'generator-info-name':'TitanTV raw source guide'})
+              for cid,c in channels.items():
+                  ch=ET.SubElement(current,'channel',id=xmlsafe(cid))
+                  ET.SubElement(ch,'display-name').text=xmlsafe(c['name'])
+                  if c['callSign'] and c['callSign']!=c['name']:ET.SubElement(ch,'display-name').text=xmlsafe(c['callSign'])
+                  if c['logo']:ET.SubElement(ch,'icon',src=xmlsafe(c['logo']))
+              retained=[]
+              for cid,a,b,el in prior:
+                  if cid not in channels and cid not in prior_channels:continue
+                  if cid in channels:
+                      idx=channels[cid]['channelIndex']
+                      if lib.db.execute('SELECT 1 FROM airings WHERE idx=? AND start<? AND stop>? LIMIT 1',(idx,b,a)).fetchone():continue
+                  retained.append((cid,a,b,el))
+              for cid in sorted({c for c,_,_,_ in retained}-set(channels)):
+                  current.append(prior_channels[cid])
+              out.parent.mkdir(parents=True,exist_ok=True)
+              tmp=out.with_suffix('.xml.tmp');count=0
+              # Stream programme elements rather than holding a 21-day satellite guide in memory.
+              with tmp.open('wb') as f:
+                  f.write(b'<?xml version="1.0" encoding="utf-8"?>\n<tv generator-info-name="TitanTV raw source guide">\n')
+                  for c in current:f.write(b'  '+ET.tostring(c,encoding='utf-8')+b'\n')
+                  for _,_,_,el in sorted(retained,key=lambda x:(x[0],x[1])):f.write(b'  '+ET.tostring(el,encoding='utf-8')+b'\n');count+=1
+                  for idx,a,b,source,raw in lib.db.execute('SELECT idx,start,stop,source,ev FROM airings WHERE stop>? AND start<? ORDER BY idx,start',(keep_cutoff,end)):
+                      e=json.loads(raw)
+                      for cid in by_index[idx]:
+                          holder=ET.Element('tmp');g=guide_program(holder,cid,a,b,e);f.write(b'  '+ET.tostring(g,encoding='utf-8')+b'\n');count+=1
+                  f.write(b'</tv>\n')
+              if not count:tmp.unlink(missing_ok=True);raise RuntimeError('Empty XMLTV; previous guide left untouched')
+              seen=set();n=0
+              for _,el in ET.iterparse(tmp,events=('end',)):
+                  if el.tag=='channel':
+                      if el.get('id') in seen or not el.findtext('display-name'):raise RuntimeError('Invalid XML channel')
+                      seen.add(el.get('id'));el.clear()
+                  elif el.tag=='programme':
+                      if el.get('channel') not in seen or not el.findtext('title') or xmltime(el.get('stop'))<=xmltime(el.get('start')):raise RuntimeError('Invalid XMLTV programme')
+                      n+=1;el.clear()
+              if n!=count:raise RuntimeError('XMLTV count mismatch')
+              # Stable gzip URL for every provider, regardless of changing guide size.
+              gz=out.with_suffix('.xml.gz');gt=gz.with_suffix('.gz.tmp')
+              with tmp.open('rb') as f,gzip.open(gt,'wb',compresslevel=6) as g:
+                  while block:=f.read(1024*1024):g.write(block)
+              if gt.stat().st_size>=95*1024*1024:raise RuntimeError('Compressed guide exceeds GitHub file limit')
+              gt.replace(gz)
+              if tmp.stat().st_size<95*1024*1024:tmp.replace(out)
+              else:
+                  tmp.unlink();out.unlink(missing_ok=True)
+              return gz,count,len(retained)
+
+          def read_prior_gzip(path):
+              if path.is_file():return path
+              gz=path.with_suffix('.xml.gz')
+              if gz.is_file():
+                  temp=P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/('titan-prior-'+uuid.uuid4().hex+'.xml')
+                  with gzip.open(gz,'rb') as f,temp.open('wb') as g:
+                      while b:=f.read(1024*1024):g.write(b)
+                  return temp
+              return path
+          def coverage(lib,days,by_index):
+              result=[]
+              for date in days:
+                  a=int(dt.datetime.combine(date,dt.time(),TZ).timestamp());b=int(dt.datetime.combine(date+dt.timedelta(days=1),dt.time(),TZ).timestamp())
+                  cnt,channels=lib.db.execute('SELECT count(*),count(DISTINCT idx) FROM airings WHERE start<? AND stop>?',(b,a)).fetchone()
+                  full=0;covered=0;last_idx=None;last_end=None;seconds=0
+                  for idx,x,y in lib.db.execute('SELECT idx,start,stop FROM airings WHERE start<? AND stop>? ORDER BY idx,start',(b,a)):
+                      if idx!=last_idx:
+                          if last_idx is not None:covered+=seconds;full+=int(seconds>=b-a)
+                          last_idx=idx;last_end=a;seconds=0
+                      x=max(x,a);y=min(y,b)
+                      if y>max(x,last_end):seconds+=y-max(x,last_end)
+                      last_end=max(last_end,y)
+                  if last_idx is not None:covered+=seconds;full+=int(seconds>=b-a)
+                  result.append({'date':date.isoformat(),'airings':cnt,'channels_with_airings':channels,'channels_with_full_day_coverage':full,'total_schedule_indexes':len(by_index),'covered_channel_hours':round(covered/3600,2),'possible_channel_hours':round(len(by_index)*(b-a)/3600,2)})
+              return result
+
+          def main():
+              # Each workflow embeds the exact provider record from the validated inventory.
+              key=os.environ['TITAN_LINEUP_KEY'];p=json.loads(os.environ['TITAN_PROVIDER_JSON'])
+              if not re.fullmatch('[a-z0-9-]+',key):raise ValueError('Unsafe lineup key')
+              days=int(os.environ.get('DAYS','21'))
+              if not 1<=days<=21:raise ValueError('days must be 1..21')
+              if os.environ.get('DETAIL_SCOPE','programme-variant') not in ('programme-variant','every-airing'):raise ValueError('Invalid detail scope')
+              deadline=time.monotonic()+int(os.environ.get('JOB_SECONDS','19500'))
+              http=HTTP(deadline);lib=Library(key,deadline,publish=os.environ.get('PUBLISH','true')=='true')
+              now=dt.datetime.now(TZ);today=now.date();future=[today+dt.timedelta(days=i) for i in range(days)]
+              dates=[today-dt.timedelta(days=2),today-dt.timedelta(days=1)]+future
+              start=int(dt.datetime.combine(today,dt.time(),TZ).timestamp());end=int(dt.datetime.combine(today+dt.timedelta(days=days),dt.time(),TZ).timestamp());cutoff=int(now.timestamp())-48*3600
+              out=P.Path('guides/titantv')/(key+'.xml');report=out.with_suffix('.receipt.json')
+              prior=read_prior_gzip(out)
+              old_raw=P.Path('channels/titantv/lineups')/(key+'.json')
+              old_rows=json.loads(old_raw.read_text(encoding='utf-8'))['response']['channels'] if old_raw.exists() else []
+              uid=lid=None;grid_fail=[];daily_fail=[];detail_fail=[];cleanup_error=None;guide_path=None;guide_count=0;retained=0;last_coverage=[];guide_error=None
+              receipt={'source':'TitanTV','provider':p,'lineup_key':key,'requested_days':days,'history_hours':48,'schedule_timezone':str(TZ),'generated_at':dt.datetime.now(UTC).isoformat(),'synopsis_policy':'retain all exact distinct source texts; no ranking or replacement; native grid description in guide','detail_cache_policy':os.environ.get('DETAIL_SCOPE','programme-variant')+'; 90-day successful cache; retry failures on later runs','endpoints':['GET /api/user/guest','GET /api/user/{guest}','GET /api/provider/04102','PUT /api/lineup/{guest}','GET /api/lineup/{guest}','GET /api/channel/{guest}/{lineup}','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10','GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}'],'logos':'original URLs only'}
+              fatal=None
+              try:
+                  p=http.provider(p);uid=http.guest();lid=http.lineup(uid,p)
+                  channels,by_index=channel_map(p,array(http.request(f'/api/channel/{uid}/{lid}'),'channels'),old_rows)
+                  log('[CHANNELS]',len(channels),'rows',len(by_index),'schedule indexes')
+                  # FIRST: one bulk grid per local day, incl. preceding two calendar days.
+                  for date in dates:
+                      if http.stopped.is_set() or time.monotonic()>=deadline:
+                          grid_fail.append({'date':date.isoformat(),'error':http.reason or 'budget reached'});continue
+                      try:
+                          returned,n=collect_response(lib,http.schedule(uid,lid,date),'grid',by_index,channels,cutoff,end)
+                          log('[GRID]',date,'indexes',len(returned),'events',n)
+                          if len(returned)!=len(by_index):grid_fail.append({'date':date.isoformat(),'missing_indexes':len(set(by_index)-returned)})
+                      except Exception as e:
+                          grid_fail.append({'date':date.isoformat(),'error':str(e)[:160]});log('[GRID DEFERRED]',date,str(e)[:160])
+                      lib.checkpoint()
+                  lib.checkpoint(True)
+                  # Persist a useful primary schedule before the more costly secondary observations/details.
+                  def publish_current():
+                      nonlocal guide_path,guide_count,retained,last_coverage
+                      last_coverage=coverage(lib,future,by_index)
+                      # If a prior guide exists and the fresh run contains fewer covered dates, don't silently replace it.
+                      existing_prior=prior.is_file()
+                      if not any(x['airings'] for x in last_coverage):
+                          raise RuntimeError('No future source programme data; previous guide preserved')
+                      if existing_prior and any(x.get('error') for x in grid_fail) and sum(x['airings']>0 for x in last_coverage)<days:
+                          raise RuntimeError('Incomplete requested dates after failed requests; previous guide preserved')
+                      guide_path,guide_count,retained=write_guide(lib,channels,by_index,out,int(now.timestamp()),end,cutoff,prior)
+                      receipt.update(guide_file=str(guide_path),guide_programmes=guide_count,history_from_previous=retained,channels=len(channels),channel_indexes=len(by_index),coverage=last_coverage,grid_failures=grid_fail,weekly_failures=daily_fail,phase='schedule',stats=dict(STATS))
+                      atomic_json(report,receipt)
+                      # Include deletion of a previous plain/gzip alternative only if tracked.
+                      extras=[guide_path,report]
+                      if out.exists() or (lib.publish and subprocess.run(['git','ls-files','--error-unmatch',str(out)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0):extras.append(out)
+                      receipt['plain_xml_file']=str(out) if out.exists() else None
+                      atomic_json(report,receipt)
+                      lib.checkpoint(True,extras)
+                      log('[GUIDE]',guide_path,guide_count,'programmes',sum(x['airings']>0 for x in last_coverage),'/',days,'future dates with events')
+                  try:publish_current()
+                  except Exception as e:guide_error=str(e);log('[INITIAL GUIDE DEFERRED]',guide_error)
+                  # SECOND: separate backend returns seven days (tested channelCount=10).
+                  # Every current index is explicitly covered; batch order from the server is not assumed.
+                  for offset in range(0,days,7):
+                      date=today+dt.timedelta(days=offset);missing=set(by_index);failed=set()
+                      while missing:
+                          if http.stopped.is_set() or time.monotonic()>=deadline:
+                              daily_fail.append({'date':date.isoformat(),'missing_indexes':len(missing),'error':http.reason or 'budget reached'});break
+                          idx=min(missing)
+                          try:
+                              response=http.schedule(uid,lid,date,idx=idx,count=10)
+                              returned,n=collect_response(lib,response,'channel-seven-day',by_index,channels,cutoff,end)
+                              progress=missing&returned
+                              if idx not in progress:
+                                  # A provider's block ordering is not the inventory ordering.
+                                  response=http.schedule(uid,lid,date,idx=idx,count=1)
+                                  rr,n2=collect_response(lib,response,'channel-seven-day',by_index,channels,cutoff,end)
+                                  progress|=missing&rr
+                              if not progress:raise RuntimeError('No requested indexes returned')
+                              missing-=progress
+                          except Exception as e:
+                              missing.discard(idx);failed.add(idx)
+                              if isinstance(e,StopProvider):
+                                  daily_fail.append({'date':date.isoformat(),'missing_indexes':len(missing)+1,'error':str(e)[:160]});break
+                              if len(failed)<=5:log('[WEEKLY DEFERRED]',date,idx,str(e)[:160])
+                          lib.checkpoint()
+                      if failed:daily_fail.append({'date':date.isoformat(),'failed_indexes':sorted(failed)})
+                      log('[WEEKLY]',date,'covered',len(by_index)-len(missing)-len(failed),'/',len(by_index))
+                  lib.checkpoint(True)
+                  try:publish_current();guide_error=None
+                  except Exception as e:guide_error=str(e);log('[FINAL GUIDE DEFERRED]',guide_error)
+                  # THIRD: detail endpoint on every distinct programme/station/metadata variant.
+                  # No synopsis length/type gating; nonempty, short/long, and series variants all retained.
+                  pending=lib.db.execute('SELECT count(*) FROM pending').fetchone()[0];log('[DETAIL QUEUE]',pending)
+                  done=0
+                  # Thread workers only fetch; canonical database writes happen on the main thread.
+                  cursor=lib.db.execute("SELECT fingerprint,rec_id,channel_idx,channel_id,event_id,event_json FROM pending ORDER BY json_extract(event_json,'$.startTime'),fingerprint")
+                  while not http.stopped.is_set() and time.monotonic()<deadline:
+                      batch=cursor.fetchmany(60)
+                      if not batch:break
+                      options={row[0]:lib.db.execute('SELECT channel_idx,event_id FROM pending_options WHERE fingerprint=? ORDER BY rowid',(row[0],)).fetchall() for row in batch}
+                      def get(row):
+                          fp,rid,idx,cid,eid,raw=row;original=json.loads(raw)
+                          # Only use alternatives whose exact bulk metadata fingerprint matched.
+                          last_error='no matching detail response'
+                          for qidx,qeid in options.get(fp) or [(idx,eid)]:
+                              try:
+                                  response=http.detail(uid,lid,qidx,qeid)
+                                  if sval(response.get('eventId'))!=qeid or (original.get('programId') and sval(response.get('programId'))!=sval(original.get('programId'))):
+                                      last_error='identity mismatch';continue
+                                  return (fp,rid,qidx,cid,qeid,raw),response,None
+                              except Exception as e:
+                                  last_error=str(e)[:160]
+                                  if last_error!='HTTP 404':break
+                          return row,None,last_error
+                      with cf.ThreadPoolExecutor(max_workers=6) as ex:
+                          for row,response,error in ex.map(get,batch):
+                              fp,rid,idx,cid,eid,raw=row;original=json.loads(raw)
+                              if error:
+                                  if error=='Job budget reached' or http.stopped.is_set():continue
+                                  detail_fail.append({'fingerprint':fp,'error':error})
+                                  if error=='HTTP 404':lib.mark_detail(rid,fp,False,'not_found')
+                                  continue
+                              if sval(response.get('eventId'))!=eid or (original.get('programId') and sval(response.get('programId'))!=sval(original.get('programId'))):
+                                  detail_fail.append({'fingerprint':fp,'error':'identity mismatch'});STATS['detail_identity_conflict']+=1;continue
+                              # Keep source detail identity distinct if qualifiers genuinely conflict.
+                              target=lib.observe(response,'event-detail',idx,cid,queue_detail=False)
+                              # If detail adds qualifiers, record the source-target relation without replacing grid text.
+                              if target!=rid:
+                                  obj=lib.get(rid);links=obj.setdefault('relatedDetailRecords',[])
+                                  if target not in links:links.append(target);lib.save(rid,obj)
+                              lib.mark_detail(rid,fp,True);done+=1;STATS['detail_success']+=1
+                              lib.checkpoint()
+                      if (done+len(detail_fail))%60==0:log('[DETAIL]',done,'successful',len(detail_fail),'failed','/',pending)
+                  receipt['detail_queue']=pending;receipt['detail_completed']=done;receipt['detail_failed']=len(detail_fail);receipt['detail_deferred']=max(0,pending-done-len(detail_fail))
+                  receipt['detail_failure_examples']=detail_fail[:25]
+                  if http.stopped.is_set():fatal=http.reason
+              except Exception as e:
+                  fatal=str(e);log('[RUN DEFERRED]',fatal[:200])
+              finally:
+                  if uid and lid:
+                      try:http.cleanup(uid,lid)
+                      except Exception as e:cleanup_error=str(e)[:160];log('[CLEANUP DEFERRED]',cleanup_error)
+                  receipt.update(phase='finished',completed_at=dt.datetime.now(UTC).isoformat(),guide_file=str(guide_path) if guide_path else None,guide_programmes=guide_count,guide_error=guide_error,coverage=last_coverage,grid_failures=grid_fail,weekly_failures=daily_fail,cleanup_error=cleanup_error,provider_stop=fatal,stats=dict(STATS),programme_records=lib.db.execute('SELECT count(*) FROM records').fetchone()[0])
+                  receipt['all_requested_dates_have_programmes']=len(last_coverage)==days and all(x['airings']>0 for x in last_coverage)
+                  receipt['all_channels_full_day_coverage']=len(last_coverage)==days and all(x['channels_with_full_day_coverage']==x['total_schedule_indexes'] for x in last_coverage)
+                  receipt['collection_complete']=bool(guide_path and not guide_error and not grid_fail and not daily_fail and not cleanup_error and not fatal and receipt.get('detail_failed',0)==0 and receipt.get('detail_deferred',0)==0 and receipt['all_requested_dates_have_programmes'] and not STATS['bad_timestamps'] and not STATS['event_error'] and not STATS['missing_title'])
+                  atomic_json(report,receipt);lib.checkpoint(True,[report])
+                  log('[FINAL RECEIPT]',compact({k:v for k,v in receipt.items() if k not in ('provider','coverage','detail_failure_examples','endpoints')}))
+              # Honest partial coverage is not a transport failure. Return failure if the
+              # actual guide could not be created or provider access was denied.
+              if not guide_path or fatal or guide_error:raise SystemExit('Guide or provider work incomplete; see receipt; saved metadata retained')
+              if not receipt['collection_complete']:log('::warning::TitanTV returned partial coverage or deferred metadata; see receipt. Source data retained, no invented schedule.')
+
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/titantv-guide.py"
