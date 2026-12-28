@@ -232,7 +232,8 @@
     "new_records": 37375,
     "new_synopses": 36290,
     "grid_events": 104372,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 106259
   },
   "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--d-10006646.xml"
 }
