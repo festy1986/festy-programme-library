@@ -1,0 +1,167 @@
+{
+  "zip": "04102",
+  "collected_at": "2026-12-28T21:38:19.832629+00:00",
+  "discovered": 39,
+  "lineups": {
+    "ccitv-portland-auburn-area--a-10006646": {
+      "status": "collected",
+      "channel_rows": 33
+    },
+    "fubotv-portland-auburn--a-10005919": {
+      "status": "collected",
+      "channel_rows": 1
+    },
+    "spectrum-cumberland-county--a-61076": {
+      "status": "collected",
+      "channel_rows": 92
+    },
+    "broadcast-boston-ma--b-506": {
+      "status": "collected",
+      "channel_rows": 130
+    },
+    "broadcast-portland-auburn-me--b-500": {
+      "status": "collected",
+      "channel_rows": 57
+    },
+    "ccitv-portland-auburn-area--d-10006646": {
+      "status": "collected",
+      "channel_rows": 216
+    },
+    "spectrum-cumberland-county--d-61076": {
+      "status": "collected",
+      "channel_rows": 631
+    },
+    "directv-stream-national--o-10006252": {
+      "status": "collected",
+      "channel_rows": 363
+    },
+    "directv-stream-portland-auburn--o-10006437": {
+      "status": "collected",
+      "channel_rows": 373
+    },
+    "fox-now--o-10006254": {
+      "status": "collected",
+      "channel_rows": 299
+    },
+    "frndly-tv-national--o-10006281": {
+      "status": "collected",
+      "channel_rows": 43
+    },
+    "fubotv-national--o-10003645": {
+      "status": "collected",
+      "channel_rows": 179
+    },
+    "fubotv-portland-auburn--o-10005919": {
+      "status": "collected",
+      "channel_rows": 187
+    },
+    "google-tv--o-10007856": {
+      "status": "collected",
+      "channel_rows": 26
+    },
+    "hulu-live-tv-national--o-10003642": {
+      "status": "collected",
+      "channel_rows": 127
+    },
+    "hulu-live-tv-portland-auburn--o-10003943": {
+      "status": "collected",
+      "channel_rows": 137
+    },
+    "klowdtv--o-10007857": {
+      "status": "collected",
+      "channel_rows": 67
+    },
+    "lg-channels--o-10007858": {
+      "status": "collected",
+      "channel_rows": 38
+    },
+    "philo--o-10004766": {
+      "status": "collected",
+      "channel_rows": 102
+    },
+    "plex-tv--o-10007859": {
+      "status": "collected",
+      "channel_rows": 48
+    },
+    "pluto-tv--o-10004767": {
+      "status": "collected",
+      "channel_rows": 50
+    },
+    "samsung-tv-plus-national--o-10006900": {
+      "status": "collected",
+      "channel_rows": 48
+    },
+    "sling-tv-national--o-10003640": {
+      "status": "collected",
+      "channel_rows": 151
+    },
+    "sling-tv-portland-auburn--o-10003789": {
+      "status": "collected",
+      "channel_rows": 151
+    },
+    "tubi-national--o-10007860": {
+      "status": "collected",
+      "channel_rows": 27
+    },
+    "vidgo--o-10006525": {
+      "status": "collected",
+      "channel_rows": 97
+    },
+    "xumo--o-10006916": {
+      "status": "collected",
+      "channel_rows": 19
+    },
+    "xumo-play-national--o-10007456": {
+      "status": "collected",
+      "channel_rows": 344
+    },
+    "youtube-tv-national--o-10003644": {
+      "status": "collected",
+      "channel_rows": 164
+    },
+    "youtube-tv-portland-auburn--o-10005231": {
+      "status": "collected",
+      "channel_rows": 171
+    },
+    "c-band-eastern-time-zone--s-61614": {
+      "status": "collected",
+      "channel_rows": 220
+    },
+    "directv-eastern-time-zone--s-63891": {
+      "status": "collected",
+      "channel_rows": 674
+    },
+    "directv-national--s-10000486": {
+      "status": "collected",
+      "channel_rows": 674
+    },
+    "directv-portland-auburn--s-889076": {
+      "status": "collected",
+      "channel_rows": 679
+    },
+    "dish-bangor--s-92415": {
+      "status": "collected",
+      "channel_rows": 1508
+    },
+    "dish-eastern-time-zone--s-63879": {
+      "status": "collected",
+      "channel_rows": 1502
+    },
+    "dish-national--s-10000494": {
+      "status": "collected",
+      "channel_rows": 1502
+    },
+    "dish-portland-auburn--s-77305": {
+      "status": "collected",
+      "channel_rows": 1510
+    },
+    "glorystar-national--s-10004395": {
+      "status": "collected",
+      "channel_rows": 79
+    }
+  },
+  "channel_rows": 12719,
+  "phase": "channels",
+  "complete": false,
+  "cleanup_errors": []
+}

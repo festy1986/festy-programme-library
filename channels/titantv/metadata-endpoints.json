@@ -1,0 +1,19 @@
+{
+  "base": "https://www.titantv.com",
+  "guest": "GET /api/user/guest",
+  "provider": "GET /api/provider/{zip}",
+  "create_lineup": "PUT /api/lineup/{guestId}",
+  "create_lineup_payload_fields": [
+    "providerId",
+    "deviceTypeCode",
+    "lineupName",
+    "utcOffset",
+    "observesDST"
+  ],
+  "channels": "GET /api/channel/{guestId}/{lineupId}",
+  "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+  "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+  "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+  "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+  "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+}

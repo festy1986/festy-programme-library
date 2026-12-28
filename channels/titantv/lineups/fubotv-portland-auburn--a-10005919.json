@@ -1,0 +1,39 @@
+{
+  "lineup_key": "fubotv-portland-auburn--a-10005919",
+  "provider": {
+    "providerId": 10005919,
+    "deviceTypeCode": "A",
+    "providerName": "FuboTV - Portland / Auburn",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineupId": "074f9d2b-cdc7-48b9-8730-e1429db50bb3",
+  "lineup_id_scope": "session-specific; recreate with providerId and deviceTypeCode if expired or released",
+  "collected_at": "2026-12-28T21:37:05.536076+00:00",
+  "response": {
+    "lineupCacheId": 4054,
+    "channels": [
+      {
+        "channelIndex": 0,
+        "majorChannel": 0,
+        "minorChannel": 0,
+        "rfChannel": 0,
+        "callSign": "",
+        "network": "",
+        "description": "",
+        "hdCapable": false,
+        "isNextGen": false,
+        "logo": "https://cdn2.titantv.com/mizA2yB0dQNG-fc2UUJG8JfCbkbskvRk.png",
+        "channelUri": "",
+        "sortOrder": 0.0,
+        "channelId": 0,
+        "providerTypeId": 0
+      }
+    ],
+    "errorCode": 0,
+    "errorMessage": ""
+  }
+}

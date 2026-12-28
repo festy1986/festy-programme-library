@@ -1,0 +1,396 @@
+{
+  "providers": [
+    {
+      "providerId": 10006646,
+      "deviceTypeCode": "A",
+      "providerName": "CCiTV - Portland / Auburn Area",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10005919,
+      "deviceTypeCode": "A",
+      "providerName": "FuboTV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 61076,
+      "deviceTypeCode": "A",
+      "providerName": "Spectrum - Cumberland County",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 506,
+      "deviceTypeCode": "B",
+      "providerName": "Broadcast - Boston MA",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 500,
+      "deviceTypeCode": "B",
+      "providerName": "Broadcast - Portland-Auburn ME",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": true,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006646,
+      "deviceTypeCode": "D",
+      "providerName": "CCiTV - Portland / Auburn Area",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 61076,
+      "deviceTypeCode": "D",
+      "providerName": "Spectrum - Cumberland County",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006252,
+      "deviceTypeCode": "O",
+      "providerName": "DirecTV Stream - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006437,
+      "deviceTypeCode": "O",
+      "providerName": "DirecTV Stream - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006254,
+      "deviceTypeCode": "O",
+      "providerName": "FOX NOW",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006281,
+      "deviceTypeCode": "O",
+      "providerName": "Frndly TV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003645,
+      "deviceTypeCode": "O",
+      "providerName": "FuboTV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10005919,
+      "deviceTypeCode": "O",
+      "providerName": "FuboTV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007856,
+      "deviceTypeCode": "O",
+      "providerName": "Google TV",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003642,
+      "deviceTypeCode": "O",
+      "providerName": "Hulu Live TV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003943,
+      "deviceTypeCode": "O",
+      "providerName": "Hulu Live TV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007857,
+      "deviceTypeCode": "O",
+      "providerName": "KlowdTV",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007858,
+      "deviceTypeCode": "O",
+      "providerName": "LG Channels",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10004766,
+      "deviceTypeCode": "O",
+      "providerName": "Philo",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007859,
+      "deviceTypeCode": "O",
+      "providerName": "Plex TV",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10004767,
+      "deviceTypeCode": "O",
+      "providerName": "Pluto TV",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006900,
+      "deviceTypeCode": "O",
+      "providerName": "Samsung TV Plus - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003640,
+      "deviceTypeCode": "O",
+      "providerName": "Sling TV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003789,
+      "deviceTypeCode": "O",
+      "providerName": "Sling TV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007860,
+      "deviceTypeCode": "O",
+      "providerName": "Tubi - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006525,
+      "deviceTypeCode": "O",
+      "providerName": "Vidgo",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10006916,
+      "deviceTypeCode": "O",
+      "providerName": "Xumo",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10007456,
+      "deviceTypeCode": "O",
+      "providerName": "Xumo Play - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10003644,
+      "deviceTypeCode": "O",
+      "providerName": "YouTube TV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10005231,
+      "deviceTypeCode": "O",
+      "providerName": "YouTube TV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 61614,
+      "deviceTypeCode": "S",
+      "providerName": "C-band - Eastern Time Zone",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 63891,
+      "deviceTypeCode": "S",
+      "providerName": "DirecTV - Eastern Time Zone",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10000486,
+      "deviceTypeCode": "S",
+      "providerName": "DirecTV - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 889076,
+      "deviceTypeCode": "S",
+      "providerName": "DirecTV - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 92415,
+      "deviceTypeCode": "S",
+      "providerName": "Dish - Bangor",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 63879,
+      "deviceTypeCode": "S",
+      "providerName": "Dish - Eastern Time Zone",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10000494,
+      "deviceTypeCode": "S",
+      "providerName": "Dish - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 77305,
+      "deviceTypeCode": "S",
+      "providerName": "Dish - Portland / Auburn",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    },
+    {
+      "providerId": 10004395,
+      "deviceTypeCode": "S",
+      "providerName": "Glorystar - National",
+      "utcOffset": -300,
+      "observesDst": true,
+      "isPrimary": false,
+      "errorCode": 0,
+      "errorMessage": ""
+    }
+  ],
+  "errorCode": 0,
+  "errorMessage": ""
+}
