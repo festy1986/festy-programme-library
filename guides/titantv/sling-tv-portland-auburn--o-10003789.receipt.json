@@ -1,0 +1,238 @@
+{
+  "source": "TitanTV",
+  "provider": {
+    "providerId": 10003789,
+    "deviceTypeCode": "O",
+    "providerName": "Sling TV - Portland / Auburn",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineup_key": "sling-tv-portland-auburn--o-10003789",
+  "requested_days": 21,
+  "history_hours": 48,
+  "schedule_timezone": "America/New_York",
+  "generated_at": "2026-12-28T22:34:51.549031+00:00",
+  "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
+  "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
+  "endpoints": [
+    "GET /api/user/guest",
+    "GET /api/user/{guest}",
+    "GET /api/provider/04102",
+    "PUT /api/lineup/{guest}",
+    "GET /api/lineup/{guest}",
+    "GET /api/channel/{guest}/{lineup}",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10",
+    "GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}"
+  ],
+  "logos": "original URLs only",
+  "guide_file": "guides/titantv/sling-tv-portland-auburn--o-10003789.xml.gz",
+  "guide_programmes": 79776,
+  "history_from_previous": 0,
+  "channels": 151,
+  "channel_indexes": 151,
+  "coverage": [
+    {
+      "date": "2026-12-28",
+      "airings": 3850,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2026-12-29",
+      "airings": 3834,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2026-12-30",
+      "airings": 3875,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2026-12-31",
+      "airings": 3792,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-01",
+      "airings": 3992,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-02",
+      "airings": 3864,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 150,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3621.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-03",
+      "airings": 3864,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 150,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3623.5,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-04",
+      "airings": 4013,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-05",
+      "airings": 4010,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-06",
+      "airings": 4043,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-07",
+      "airings": 4019,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-08",
+      "airings": 3916,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-09",
+      "airings": 3800,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 150,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3621.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-10",
+      "airings": 3833,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 150,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3623.5,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-11",
+      "airings": 3851,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-12",
+      "airings": 3956,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-13",
+      "airings": 3962,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-14",
+      "airings": 3967,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 151,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3624.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-15",
+      "airings": 3279,
+      "channels_with_airings": 151,
+      "channels_with_full_day_coverage": 60,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 3080.75,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-16",
+      "airings": 1247,
+      "channels_with_airings": 60,
+      "channels_with_full_day_coverage": 60,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 1440.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-17",
+      "airings": 1242,
+      "channels_with_airings": 60,
+      "channels_with_full_day_coverage": 60,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 1440.0,
+      "possible_channel_hours": 3624.0
+    }
+  ],
+  "grid_failures": [],
+  "weekly_failures": [],
+  "phase": "schedule",
+  "stats": {
+    "new_records": 31004,
+    "new_synopses": 30218,
+    "grid_events": 80952,
+    "bad_timestamps": 0
+  },
+  "plain_xml_file": "guides/titantv/sling-tv-portland-auburn--o-10003789.xml"
+}
