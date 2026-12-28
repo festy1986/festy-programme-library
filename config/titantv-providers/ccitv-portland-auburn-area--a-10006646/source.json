@@ -1,0 +1,38 @@
+{
+  "lineup_key": "ccitv-portland-auburn-area--a-10006646",
+  "provider": {
+    "providerId": 10006646,
+    "deviceTypeCode": "A",
+    "providerName": "CCiTV - Portland / Auburn Area",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "collected_at": "2026-12-28T21:37:03.879789+00:00",
+  "channel_count": 33,
+  "historical_lineup_id": "164a70f1-0281-43dc-999e-897c765a8781",
+  "historical_lineup_id_scope": "not reusable; recreate lineup using providerId and deviceTypeCode",
+  "site_id_format": "providerId#deviceTypeCode#channelId#channelIndex (local composite, not a URL)",
+  "raw_record_path": "channels/titantv/lineups/ccitv-portland-auburn-area--a-10006646.json",
+  "endpoints": {
+    "base": "https://www.titantv.com",
+    "guest": "GET /api/user/guest",
+    "provider": "GET /api/provider/{zip}",
+    "create_lineup": "PUT /api/lineup/{guestId}",
+    "create_lineup_payload_fields": [
+      "providerId",
+      "deviceTypeCode",
+      "lineupName",
+      "utcOffset",
+      "observesDST"
+    ],
+    "channels": "GET /api/channel/{guestId}/{lineupId}",
+    "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+    "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+    "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+    "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+    "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+  }
+}

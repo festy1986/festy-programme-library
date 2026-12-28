@@ -1,0 +1,39 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+2005100,10007858#O#2005100#579985,138,BBCWORLDHD,BBC News HD,https://cdn2.titantv.com/vXQVsQyYmwNY2FS1LKDR72kgKak4Nm2ZLS3Raf8jjGQ.png,10007858,O,579985,0,0,138,,BBC News HD,,7,1,,,titantv
+2031516,10007858#O#2031516#579986,148,FOXWTHR,FOX Weather,https://cdn2.titantv.com/4GLjWWYP_Xod56g85w6YtVAVfvxAs7kWGlrKUbzBcA0.png,10007858,O,579986,0,0,148,,FOX Weather,,7,2,,,titantv
+2023334,10007858#O#2023334#579987,149,ACCUWTHRHD,AccuWeather HD,https://cdn2.titantv.com/xqfSNVwO9RiRrnmvNUHxKxSo0h_7mRCG2eRu_1UMdIA.png,10007858,O,579987,0,0,149,,AccuWeather HD,,7,3,,,titantv
+10941,10007858#O#10941#579988,201,IONHD,ION HD,https://cdn2.titantv.com/HkN_AUQo8OoThRsY3eJSrfMs58lg1vcsqtvcZURQHgw.png,10007858,O,579988,0,0,201,,ION HD,,7,4,,,titantv
+2007073,10007858#O#2007073#579989,246,HEARTLNDHD,The Heartland Network HD,https://cdn2.titantv.com/vXQVsQyYmwMyxX4V9mQM6a1YfGYhBn2nvfS8p2wQPAU.png,10007858,O,579989,0,0,246,,The Heartland Network HD,,7,5,,,titantv
+2012388,10007858#O#2012388#579990,326,BUZZR,BUZZR,https://cdn2.titantv.com/466RGBOxwykAHxW2H5KCNTLe9-Hd0zoSdIPobRPVhMU.png,10007858,O,579990,0,0,326,,BUZZR,,7,6,,,titantv
+2036550,10007858#O#2036550#579991,328,,Game Show Central,https://cdn2.titantv.com/4GLjWWYP_XrxXBq_b9yFNBSeSZ6MZN_SHk2Iv-q7nCk.png,10007858,O,579991,0,0,328,,Game Show Central,,7,7,,,titantv
+2036472,10007858#O#2036472#579992,380,,ION Mystery HD,https://cdn2.titantv.com/4GLjWWYP_XoBsGB7Z2n3NQqAKbhaeKpSvM0IpooWeTg.png,10007858,O,579992,0,0,380,,ION Mystery HD,,7,8,,,titantv
+2028985,10007858#O#2028985#579993,398,LAW&CRIMHD,Law & Crime Network HD,https://cdn2.titantv.com/xqfSNVwO9RjifVZUN1nDiDW8K0vxZ0Ys1gN4gk-jTjw.png,10007858,O,579993,0,0,398,,Law & Crime Network HD,,7,9,,,titantv
+2036757,10007858#O#2036757#579994,399,,Court TV HD,https://cdn2.titantv.com/4GLjWWYP_XqvndRWRRkYashXUIqfZaL3y0HFxmCLsm0.png,10007858,O,579994,0,0,399,,Court TV HD,,7,10,,,titantv
+10819,10007858#O#10819#579995,443,NHLTVHD,NHL Network HD,https://cdn2.titantv.com/IAh5p6rdd41Q4X_tyue3_2ZN5rxJ7I2rttWNZy658DE.png,10007858,O,579995,0,0,443,,NHL Network HD,,7,11,,,titantv
+2035830,10007858#O#2035830#579996,460,,Fubo Sports,https://cdn2.titantv.com/4GLjWWYP_XqmvLUgy00seUab0qGBvlzgza22qubBTvU.png,10007858,O,579996,0,0,460,,Fubo Sports,,7,12,,,titantv
+11011,10007858#O#11011#579997,713,LOCALISH,Localish,https://cdn2.titantv.com/3Qf4k1zIocBaK3awNOoiA1iEARxUgGX6etmj4QJObww.png,10007858,O,579997,0,0,713,,Localish,,7,13,,,titantv
+2015831,10007858#O#2015831#579998,750,BBCERTCHD,BBC Earth HD (Canada),https://cdn2.titantv.com/466RGBOxwykeFCVkmizX5q50LzMnIcz3247Z9MOjwuI.png,10007858,O,579998,0,0,750,,BBC Earth HD (Canada),,7,14,,,titantv
+2023273,10007858#O#2023273#579999,753,LVNATCHD,Love Nature HD (Canada),https://cdn2.titantv.com/xqfSNVwO9RgSXKBfwziDkRNaXab7EgnZ7Lq7jpNMJ4Q.png,10007858,O,579999,0,0,753,,Love Nature HD (Canada),,7,15,,,titantv
+2023917,10007858#O#2023917#580000,755,SRAYAMB-HD,Stingray Naturescape HD,https://cdn2.titantv.com/xqfSNVwO9RgtO_a_RwMxRORfACUrgggbTAtG_bzo7Zo.png,10007858,O,580000,0,0,755,,Stingray Naturescape HD,,7,16,,,titantv
+10764,10007858#O#10764#580001,772,QVCHD,QVC HD,https://cdn2.titantv.com/Pn3_ZxECk3oQYforsfM9Q7tNv7WazGCsW0vKQSwdBbk.png,10007858,O,580001,0,0,772,,QVC HD,,7,17,,,titantv
+10866,10007858#O#10866#580002,773,HSNHD,Home Shopping Network HD,https://cdn2.titantv.com/IAh5p6rdd43UXxiqqx1j1ICCXoCsr9onQVz369JWxp4.png,10007858,O,580002,0,0,773,,Home Shopping Network HD,,7,18,,,titantv
+2028978,10007858#O#2028978#580003,800,ESTRTV2,Estrella News,https://cdn2.titantv.com/xqfSNVwO9RguVIzZ-02UfbB6FZj9D46aYqKoJysZYz8.png,10007858,O,580003,0,0,800,,Estrella News,,7,19,,,titantv
+2028406,10007858#O#2028406#580004,808,ZONFUTBLHD,Zona Futbol HD,https://cdn2.titantv.com/xqfSNVwO9RikjltTB85kUc3ONTYdHuF976Ap9OJ3nPQ.png,10007858,O,580004,0,0,808,,Zona Futbol HD,,7,20,,,titantv
+10976,10007858#O#10976#580005,824,ESTRTV,Estrella TV,https://cdn2.titantv.com/HkN_AUQo8OrsLW4NNLpgzc94I9TWQXKnOYdW9424mUQ.png,10007858,O,580005,0,0,824,,Estrella TV,,7,21,,,titantv
+2020534,10007858#O#2020534#580006,849,ARIRANG,Arirang TV,https://cdn2.titantv.com/xqfSNVwO9RjgbPb5l4WDEgNclskGtGJAgS-vju74u70.png,10007858,O,580006,0,0,849,,Arirang TV,,7,22,,,titantv
+2000418,10007858#O#2000418#580007,891,COUNTRY,The Country Network,https://cdn2.titantv.com/vXQVsQyYmwONZv7BOdjzUrX2zXnq26sjaycVyZqrRo8.png,10007858,O,580007,0,0,891,,The Country Network,,7,23,,,titantv
+2008790,10007858#O#2008790#580008,900,SRAYATT1,Stingray Greatest Hits,https://cdn2.titantv.com/vXQVsQyYmwPK5cjHI7kjColL8ZFhB_q-8NZqwd3lsHQ.png,10007858,O,580008,0,0,900,,Stingray Greatest Hits,,7,24,,,titantv
+2030779,10007858#O#2030779#580009,901,SRAYTIKT,TikTok Radio on Stingray Music,https://cdn2.titantv.com/4GLjWWYP_XpILVIfsW_iVfroyvPu8y6C0cFuSrCfFP0.png,10007858,O,580009,0,0,901,,TikTok Radio on Stingray Music,,7,25,,,titantv
+2007608,10007858#O#2007608#580010,903,GALUS21,Stingray Hot Country,https://cdn2.titantv.com/vXQVsQyYmwOie0j-z8YBKrWcV5GJP9xHASmTMqvmYks.png,10007858,O,580010,0,0,903,,Stingray Hot Country,,7,26,,,titantv
+2007599,10007858#O#2007599#580011,904,GALUS12,Stingray Classic Rock,https://cdn2.titantv.com/vXQVsQyYmwMRu2OzuSKvzJfemSs-CBWdPLmHgv3ewRA.png,10007858,O,580011,0,0,904,,Stingray Classic Rock,,7,27,,,titantv
+2007592,10007858#O#2007592#580012,905,GALUS05,Stingray Flashback 70s,https://cdn2.titantv.com/vXQVsQyYmwMHGeQYjmISVwA02jXn32ddzI2VsZ46f7c.png,10007858,O,580012,0,0,905,,Stingray Flashback 70s,,7,28,,,titantv
+2008828,10007858#O#2008828#580013,906,SRAYATT32,Stingray Remember the '80s,https://cdn2.titantv.com/vXQVsQyYmwODBdgbcS0-m3bWu4_w6RurYeBFvuJcq2k.png,10007858,O,580013,0,0,906,,Stingray Remember the '80s,,7,29,,,titantv
+2007589,10007858#O#2007589#580014,907,GALUS02,Stingray Pop Adult,https://cdn2.titantv.com/vXQVsQyYmwMgRrB-Pq5MqDfzuFE2nvNLiYCyWx6U6zo.png,10007858,O,580014,0,0,907,,Stingray Pop Adult,,7,30,,,titantv
+2007617,10007858#O#2007617#580015,908,GALUS30,Stingray Hip Hop,https://cdn2.titantv.com/vXQVsQyYmwNEGPWZ1pTtkM86iYmXtxcJiU1deV8skbI.png,10007858,O,580015,0,0,908,,Stingray Hip Hop,,7,31,,,titantv
+2007632,10007858#O#2007632#580016,909,GALUS45,Stingray Éxitos del Momento,https://cdn2.titantv.com/vXQVsQyYmwM_3fruUViGuDfjrofyqDdvqjudXthyp6s.png,10007858,O,580016,0,0,909,,Stingray Éxitos del Momento,,7,32,,,titantv
+2007614,10007858#O#2007614#580017,910,GALUS27,Stingray Soul Storm,https://cdn2.titantv.com/vXQVsQyYmwNSSM9FalPZP4GVGyZlIFmk6MlQoC8Sn-s.png,10007858,O,580017,0,0,910,,Stingray Soul Storm,,7,33,,,titantv
+2007620,10007858#O#2007620#580018,911,GALUS33,Stingray Smooth Jazz,https://cdn2.titantv.com/vXQVsQyYmwOsaOUANFxakb1CTtknc66uYmjas_M0Xqo.png,10007858,O,580018,0,0,911,,Stingray Smooth Jazz,,7,34,,,titantv
+2007623,10007858#O#2007623#580019,912,GALUS36,Stingray Easy Listening,https://cdn2.titantv.com/vXQVsQyYmwO2bHu_qtd-uWY0Z7Pif8Fo3of108ufgrk.png,10007858,O,580019,0,0,912,,Stingray Easy Listening,,7,35,,,titantv
+2007594,10007858#O#2007594#580020,913,GALUS07,Stingray Nothin' But 90's,https://cdn2.titantv.com/vXQVsQyYmwO6_g0M27pHXZlJa35yIS4mSQUqVZ3ubAQ.png,10007858,O,580020,0,0,913,,Stingray Nothin' But 90's,,7,36,,,titantv
+2022429,10007858#O#2022429#580021,914,SRAY2000,Stingray 2000s,https://cdn2.titantv.com/xqfSNVwO9Rjty-oPuONcUAofCw1g4c7nKwUvmGzyPEE.png,10007858,O,580021,0,0,914,,Stingray 2000s,,7,37,,,titantv
+2007622,10007858#O#2007622#580022,924,GALUS35,Stingray The Spa,https://cdn2.titantv.com/vXQVsQyYmwNWQ0EB32CAYOdr0JQutGtsk6mW2N8sZ2k.png,10007858,O,580022,0,0,924,,Stingray The Spa,,7,38,,,titantv

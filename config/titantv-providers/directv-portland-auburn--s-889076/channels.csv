@@ -1,0 +1,680 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+9986,889076#S#9986#518698,1,OnDmd,On Demand Television,https://cdn2.titantv.com/n9X8kWNK6EYSuk6vUVTRkHywYQnvqcld.png,889076,S,518698,0,0,1,,On Demand Television,,6,1,,,titantv
+13046,889076#S#13046#518177,6,WCSH-HD,"WCSH-DT Portland, Maine (NBC)",https://cdn2.titantv.com/mWBUcnVcMXQQje03qqCb9mpMOqrXbvzo-yvVzA9AyJU.png,889076,S,518177,0,0,6,NBC,"WCSH-DT Portland, Maine (NBC)",,6,2,,,titantv
+12039,889076#S#12039#518178,8,WMTW-DT,"WMTW-DT Poland Spring, Maine (ABC)",https://cdn2.titantv.com/bjSxsVmT-OEnMq_2yNm1sJH4__IH_w0YSl1DvIHe5qk.png,889076,S,518178,0,0,8,ABC,"WMTW-DT Poland Spring, Maine (ABC)",,6,3,,,titantv
+12957,889076#S#12957#518179,10,MPBS_HD,"WCBB-DT Augusta, Me. (PBS)",https://cdn2.titantv.com/X8nlWh0P-d8nALiGXkBXWlo6CVxAER76Wgi7Z5c5SlI.png,889076,S,518179,0,0,10,PBS,"WCBB-DT Augusta, Me. (PBS)",,6,4,,,titantv
+12606,889076#S#12606#518180,13,WGME-DT,"WGME-DT Portland, Maine (CBS)",https://cdn2.titantv.com/op_gg7JgtgFCFx7REptLncerP-XFlRKcRY_GcrQDZrc.png,889076,S,518180,0,0,13,CBS,"WGME-DT Portland, Maine (CBS)",,6,5,,,titantv
+12030,889076#S#12030#518181,23,WPFO-DT1,"WPFO-DT Waterville, Maine. (ROAR)",https://cdn2.titantv.com/bjSxsVmT-OGxpmkB0gUBFl9gCiCWVEjdu3w04Ra6lbM.png,889076,S,518181,0,0,23,ROAR,"WPFO-DT Waterville, Maine. (ROAR)",,6,6,,,titantv
+2020887,889076#S#2020887#518577,35,ION,"WIPL-DT Lewiston, Maine (ION)",https://cdn2.titantv.com/xqfSNVwO9RiNLy2VQB6MDZtzgFZqBtZADKAPpK28IuI.png,889076,S,518577,0,0,35,ION,"WIPL-DT Lewiston, Maine (ION)",,6,7,,,titantv
+11935,889076#S#11935#518182,51,WPXT-DT1,"WPXT-DT Portland, Maine (CW)",https://cdn2.titantv.com/VCuzayN07LZ84_3QWPEajqqKeEMk6JLwDMXaPBMaYuk.png,889076,S,518182,0,0,51,CW,"WPXT-DT Portland, Maine (CW)",,6,8,,,titantv
+9470,889076#S#9470#518591,71,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518591,0,0,71,,Local Access Programming,,6,9,,,titantv
+2000164,889076#S#2000164#518446,72,JEWELRY,Jewelry Television,https://cdn2.titantv.com/vXQVsQyYmwO4v-Ij6Gxce59rkLE91iamE1jVllTTh7M.png,889076,S,518446,0,0,72,,Jewelry Television,,6,10,,,titantv
+2030748,889076#S#2030748#518699,77,METVHD,MeTV Network HD,https://cdn2.titantv.com/4GLjWWYP_Xqs1aFKW_-IW_Pih2VrPFXPFXSMCCazyzU.png,889076,S,518699,0,0,77,METV,MeTV Network HD,,6,11,,,titantv
+2001223,889076#S#2001223#518700,77,METV,MeTV Network,https://cdn2.titantv.com/vXQVsQyYmwOeYn3gnZ9r5ygVgIG3ljwrrNte9uOpbSU.png,889076,S,518700,0,0,77,,MeTV Network,,6,12,,,titantv
+2003165,889076#S#2003165#518592,80,COZITVE,Cozi TV,https://cdn2.titantv.com/vXQVsQyYmwNuW5yyc-yOCAG8qclOdl95XFPFwlWgkww.png,889076,S,518592,0,0,80,,Cozi TV,,6,13,,,titantv
+2008538,889076#S#2008538#518593,81,Grit,Grit,https://cdn2.titantv.com/vXQVsQyYmwMLKgHPiYmvgWGY_-8-d-LDPZ_bL6UsqIY.png,889076,S,518593,0,0,81,,Grit,,6,14,,,titantv
+2001019,889076#S#2001019#518821,82,BOUNCE,Bounce TV,https://cdn2.titantv.com/vXQVsQyYmwN71t5BDeJjZdOjjkjWXizejHrs-_0_54U.png,889076,S,518821,0,0,82,BOUNCE,Bounce TV,,6,15,,,titantv
+2022832,889076#S#2022832#518797,84,StartTV,Start TV,https://cdn2.titantv.com/xqfSNVwO9RgY_HE7F88-13FhGT4VY9xkNuuMUOCHGqg.png,889076,S,518797,0,0,84,,Start TV,,6,16,,,titantv
+2037584,889076#S#2037584#518854,86,MOVIESGDE,MovieSphere Gold,https://cdn2.titantv.com/4GLjWWYP_Xprf92wZKmp1bFQ3xUgeaY2i1ux0sEQiOI.png,889076,S,518854,0,0,86,MOVIESGD,MovieSphere Gold,,6,17,,,titantv
+9470,889076#S#9470#518594,104,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518594,0,0,104,,Local Access Programming,,6,18,,,titantv
+9470,889076#S#9470#518701,105,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518701,0,0,105,,Local Access Programming,,6,19,,,titantv
+9470,889076#S#9470#518702,106,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518702,0,0,106,,Local Access Programming,,6,20,,,titantv
+9986,889076#S#9986#518855,129,OnDmd,On Demand Television,https://cdn2.titantv.com/n9X8kWNK6EYSuk6vUVTRkHywYQnvqcld.png,889076,S,518855,0,0,129,,On Demand Television,,6,21,,,titantv
+9118,889076#S#9118#518362,202,CNN,CNN,https://cdn2.titantv.com/bTjrsL_e5J8jRbm6fAft_WeTgE4VMrw3.png,889076,S,518362,0,0,202,,CNN,,6,22,,,titantv
+10512,889076#S#10512#518183,202,CNNHD,CNN HD,https://cdn2.titantv.com/RKFHyjGy9fzRqI1nBLjKrpt505eZwmnS8XK6hMJrJxI.png,889076,S,518183,0,0,202,,CNN HD,,6,23,,,titantv
+9391,889076#S#9391#518184,204,HdlnNews,HLN,https://cdn2.titantv.com/w1Lb28Vo321Tm-azeRgAliGFF7yK2bIg.png,889076,S,518184,0,0,204,,HLN,,6,24,,,titantv
+11048,889076#S#11048#518447,204,HLNHD,HLN HD,https://cdn2.titantv.com/3Qf4k1zIocB3uIh5HIT3nd61ptENFc1lstF9VbwewAI.png,889076,S,518447,0,0,204,,HLN HD,,6,25,,,titantv
+9470,889076#S#9470#518595,205,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518595,0,0,205,,Local Access Programming,,6,26,,,titantv
+9125,889076#S#9125#518363,206,ESPN,ESPN,https://cdn2.titantv.com/FSy7bLYOFXlCQomlxfmOQz84N54GbGVG.png,889076,S,518363,0,0,206,,ESPN,,6,27,,,titantv
+9935,889076#S#9935#518185,206,ESPNHD,ESPN HD,https://cdn2.titantv.com/BBLjkYoHJiy2luYPr-S0wL3m0MkpktjI.png,889076,S,518185,0,0,206,,ESPN HD,,6,28,,,titantv
+10739,889076#S#10739#518186,207,ESPNNEWHD,ESPN News HD,https://cdn2.titantv.com/Pn3_ZxECk3pQh_dfyCbACH7btuCOISnq1o2qmAdXAIs.png,889076,S,518186,0,0,207,,ESPN News HD,,6,29,,,titantv
+9720,889076#S#9720#518364,207,ESPNWS,ESPN News,https://cdn2.titantv.com/l6LdI_6EKDx1QLIXs_WGTo-EFtG-2hV6.png,889076,S,518364,0,0,207,,ESPN News,,6,30,,,titantv
+10196,889076#S#10196#518365,208,ESPNU,ESPNU,https://cdn2.titantv.com/BCVMVGGMFK6N9jo5ME75bAGPbMPPt6d2fkW7hLe4ygI.png,889076,S,518365,0,0,208,,ESPNU,,6,31,,,titantv
+10813,889076#S#10813#518187,208,ESPNUHD,ESPNU HD,https://cdn2.titantv.com/IAh5p6rdd43xlE-y_FFlIAp4WLkQjJMybLiRR86_dBQ.png,889076,S,518187,0,0,208,,ESPNU HD,,6,32,,,titantv
+10198,889076#S#10198#518188,209,ESPN2HD,ESPN2 HD,https://cdn2.titantv.com/BCVMVGGMFK5y8_4xqKbqWTId640Xm2z0W9DDAFdn8LY.png,889076,S,518188,0,0,209,,ESPN2 HD,,6,33,,,titantv
+9194,889076#S#9194#518366,209,ESPN2,ESPN2,https://cdn2.titantv.com/_g_okQ6YE0KyQH7zmTn2SBdOcWUE3xUr.png,889076,S,518366,0,0,209,,ESPN2,,6,34,,,titantv
+10593,889076#S#10593#518596,211,REDZONE,NFL Redzone,https://cdn2.titantv.com/RKFHyjGy9fy4HWS8Lmw4cvLKL9yUfnd_zeJ6k6agsDQ.png,889076,S,518596,0,0,211,,NFL Redzone,,6,35,,,titantv
+10594,889076#S#10594#518597,211,REDZONEHD,NFL Redzone HD,https://cdn2.titantv.com/RKFHyjGy9fzfhc2DhxThcafPP0otwY35SIvP8msQ3d0.png,889076,S,518597,0,0,211,,NFL Redzone HD,,6,36,,,titantv
+10012,889076#S#10012#518367,212,NFLNET,NFL Network,https://cdn2.titantv.com/b9S4IRn_KHxm7Zfj89JoV3R9C-SwlAXpMSGuP7N5STQ.png,889076,S,518367,0,0,212,,NFL Network,,6,37,,,titantv
+10128,889076#S#10128#518189,212,NFLHD,NFL Network HD,https://cdn2.titantv.com/BCVMVGGMFK5Gwy-RPzmxZwj6Jiclu8gsoZZ1_ZdVSkU.png,889076,S,518189,0,0,212,,NFL Network HD,,6,38,,,titantv
+10299,889076#S#10299#518190,213,MLBHD,MLB Network HD,https://cdn2.titantv.com/Qmuz3w49TacTKs06JSa1YUa62DmDlG22UgO2LTd7d0w.png,889076,S,518190,0,0,213,,MLB Network HD,,6,39,,,titantv
+9500,889076#S#9500#518368,213,MLB,MLB Network,https://cdn2.titantv.com/5psouEknXlCme5TbS40lT3plmFAZXV9i.png,889076,S,518368,0,0,213,,MLB Network,,6,40,,,titantv
+10801,889076#S#10801#518551,214,RACERHD,RACER HD,https://cdn2.titantv.com/IAh5p6rdd42lKLvDE7zTAxiNJjWjSe218n8RrtWoqHk.png,889076,S,518551,0,0,214,,RACER HD,,6,41,,,titantv
+9564,889076#S#9564#518369,215,NHLTV,NHL Network,https://cdn2.titantv.com/ctyLt-r-b7pIHZP71Hy-x0I34LFjcrnS.png,889076,S,518369,0,0,215,,NHL Network,,6,42,,,titantv
+10819,889076#S#10819#518191,215,NHLTVHD,NHL Network HD,https://cdn2.titantv.com/IAh5p6rdd41Q4X_tyue3_2ZN5rxJ7I2rttWNZy658DE.png,889076,S,518191,0,0,215,,NHL Network HD,,6,43,,,titantv
+10133,889076#S#10133#518192,216,NBAHD,NBA TV HD,https://cdn2.titantv.com/BCVMVGGMFK6aiwg09VO1fxbQ06jpzz0gDUt8j9QVZNU.png,889076,S,518192,0,0,216,,NBA TV HD,,6,44,,,titantv
+9898,889076#S#9898#518370,216,NBATV,NBA TV,https://cdn2.titantv.com/fIdb-wc0-AcsQI3Jk91bJLgIh2xESoyy.png,889076,S,518370,0,0,216,,NBA TV,,6,45,,,titantv
+9951,889076#S#9951#518371,217,TENNIS,The Tennis Channel,https://cdn2.titantv.com/_t8jXRwatcTVtpmsp5_KngxA38AIDlQJ.png,889076,S,518371,0,0,217,,The Tennis Channel,,6,46,,,titantv
+10765,889076#S#10765#518193,217,TENNISHD,Tennis Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3rs7xlRewwhMPv0cR7ftf52D2U-QdqPUFw.png,889076,S,518193,0,0,217,,Tennis Channel HD,,6,47,,,titantv
+10823,889076#S#10823#518194,218,GOLFHD,Golf Channel HD,https://cdn2.titantv.com/IAh5p6rdd40I9wUPK6JAMRjuNsMu-HGHpfrN6N_MvQ0.png,889076,S,518194,0,0,218,,Golf Channel HD,,6,48,,,titantv
+9212,889076#S#9212#518372,218,GOLF,Golf Channel,https://cdn2.titantv.com/nWzyKbO9PKtsrhqBRYltxhjvlGvVvig_.png,889076,S,518372,0,0,218,,Golf Channel,,6,49,,,titantv
+10550,889076#S#10550#518469,219,FOXSPTHD,FOX Sports 1 HD,https://cdn2.titantv.com/RKFHyjGy9fzeXT1UlO5huDddXC2FLsKqoamuZXthOpk.png,889076,S,518469,0,0,219,,FOX Sports 1 HD,,6,50,,,titantv
+2036827,889076#S#2036827#518802,219,FOX Sports 1,FOX Sports 1,https://cdn2.titantv.com/4GLjWWYP_Xo8TNo6owFOVzK_aRxw2l7suXyz5QeDLzs.png,889076,S,518802,0,0,219,,FOX Sports 1,,6,51,,,titantv
+10038,889076#S#10038#518472,221,CBSSPT,CBS Sports Network,https://cdn2.titantv.com/b9S4IRn_KHyKl3DqyCYMU-juLr6R0tW_EXOwQNF3yo8.png,889076,S,518472,0,0,221,,CBS Sports Network,,6,52,,,titantv
+10802,889076#S#10802#518473,221,CBSSPTHD,CBS Sports Network HD,https://cdn2.titantv.com/IAh5p6rdd42W3xraOFWHLWygqZdZtWSHBPoDhz6tV8Y.png,889076,S,518473,0,0,221,,CBS Sports Network HD,,6,53,,,titantv
+9853,889076#S#9853#518323,223,SHOPNG,Shopping,https://cdn2.titantv.com/GiWAaDD3tNxzAfoKnV9IMUCnhac8UyAz.png,889076,S,518323,0,0,223,,Shopping,,6,54,,,titantv
+2012143,889076#S#2012143#518598,226,LIQUIDHD,Shop LC HD,https://cdn2.titantv.com/466RGBOxwynYb6pFrO_fEfb3RA-haeoHt2MQvP7k_DQ.png,889076,S,518598,0,0,226,,Shop LC HD,,6,55,,,titantv
+2009513,889076#S#2009513#518509,228,GEMNET,Gem Shopping Network,https://cdn2.titantv.com/vXQVsQyYmwM1f10KVcDCbpCrsoCtAAuakreRDP9AFd4.png,889076,S,518509,0,0,228,,Gem Shopping Network,,6,56,,,titantv
+9213,889076#S#9213#518373,229,HGTV,HGTV,https://cdn2.titantv.com/nWzyKbO9PKsidyC5-ci1PbLiehLEsTWh.png,889076,S,518373,0,0,229,,HGTV,,6,57,,,titantv
+10343,889076#S#10343#518195,229,HGTVHD,HGTV HD,https://cdn2.titantv.com/sCvKAwnrmd8VjTZVn9v8U_O002yPf3bvoF6UWdC9T54.png,889076,S,518195,0,0,229,,HGTV HD,,6,58,,,titantv
+9167,889076#S#9167#518196,230,DIY-E,MAGNOLIA Network,https://cdn2.titantv.com/MjhCEOrF285wxtPlAh8g1m_ClF_il9up.png,889076,S,518196,0,0,230,,MAGNOLIA Network,,6,59,,,titantv
+11090,889076#S#11090#518374,230,DIYHD,MAGNOLIA Network HD,https://cdn2.titantv.com/3Qf4k1zIocAhRjtXC7VN43VI07rT4rU4xFwE44K1Ohg.png,889076,S,518374,0,0,230,,MAGNOLIA Network HD,,6,60,,,titantv
+9197,889076#S#9197#518375,231,FOODTV,Food Network,https://cdn2.titantv.com/_g_okQ6YE0K3wvypqn4hZxLTT1CdGbCx.png,889076,S,518375,0,0,231,,Food Network,,6,61,,,titantv
+10372,889076#S#10372#518197,231,FOODHD,Food Network HD,https://cdn2.titantv.com/sCvKAwnrmd_P8Jt2njymTFM6MtO5ySGKcc9fOLCjHK0.png,889076,S,518197,0,0,231,,Food Network HD,,6,62,,,titantv
+9835,889076#S#9835#518198,232,COOKING,Cooking Channel,https://cdn2.titantv.com/3jjaKOOEcrFRd7PAgf7bb-TE3oLeuLM8.png,889076,S,518198,0,0,232,,Cooking Channel,,6,63,,,titantv
+11109,889076#S#11109#518448,232,COOKINGHD,Cooking Channel HD,https://cdn2.titantv.com/wJS-kTqT8EJRqNwgjWxvFcQsxDsplXh5nfO2gnvjz8w.png,889076,S,518448,0,0,232,,Cooking Channel HD,,6,64,,,titantv
+9631,889076#S#9631#518199,233,GSN-E,Game Show Network,https://cdn2.titantv.com/7DJVV6jqBtdzIbFIGbHYKIQeIkFNEJER.png,889076,S,518199,0,0,233,,Game Show Network,,6,65,,,titantv
+2000437,889076#S#2000437#518525,233,GSNHD,Game Show Network HD,https://cdn2.titantv.com/vXQVsQyYmwPF0adqCwomTJusraSznLX8ptOvBAKd-n8.png,889076,S,518525,0,0,233,,Game Show Network HD,,6,66,,,titantv
+9470,889076#S#9470#518599,235,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518599,0,0,235,,Local Access Programming,,6,67,,,titantv
+9231,889076#S#9231#518200,236,ETV-E,E!,https://cdn2.titantv.com/aeWpkrbz5M0zu_XFFzmCw7Tgm0vNuI8T.png,889076,S,518200,0,0,236,,E!,,6,68,,,titantv
+10126,889076#S#10126#518376,236,ETV-HD,E! HD,https://cdn2.titantv.com/BCVMVGGMFK62cO2A1O-g6CvYuTxQLduHYAERmw-482A.png,889076,S,518376,0,0,236,,E! HD,,6,69,,,titantv
+9111,889076#S#9111#518377,237,BRVO,Bravo,https://cdn2.titantv.com/bTjrsL_e5J9_rArx99SjIYQ6mCPMWVqE.png,889076,S,518377,0,0,237,,Bravo,,6,70,,,titantv
+10528,889076#S#10528#518324,237,BRVOHD,Bravo HD,https://cdn2.titantv.com/RKFHyjGy9fzJbC6byuK6rlIVAe9VaVnImrlCA9If5Y4.png,889076,S,518324,0,0,237,,Bravo HD,,6,71,,,titantv
+10454,889076#S#10454#518201,238,REELZ,ReelzChannel,https://cdn2.titantv.com/Ey0fCiOfdHy62IpO3ccCfK1lLEW9XQcTzvSvV0feDKU.png,889076,S,518201,0,0,238,,ReelzChannel,,6,72,,,titantv
+2000172,889076#S#2000172#518484,238,REELZHD,ReelzChannel HD,https://cdn2.titantv.com/vXQVsQyYmwNDHFLQ-VwvjaOE4KehiRbPPXJQ2BMStqI.png,889076,S,518484,0,0,238,,ReelzChannel HD,,6,73,,,titantv
+2000845,889076#S#2000845#518585,239,SUNDHD,Sundance TV HD,https://cdn2.titantv.com/vXQVsQyYmwNjgfGNkSnwFHhZLK8xpHzf-bGqHC2fMaY.png,889076,S,518585,0,0,239,,Sundance TV HD,,6,74,,,titantv
+9245,889076#S#9245#518586,239,SUN,Sundance TV,https://cdn2.titantv.com/F39KHOdKet-gbF3-ijZTbUo1ohOT7m6f.png,889076,S,518586,0,0,239,,Sundance TV,,6,75,,,titantv
+10866,889076#S#10866#518562,240,HSNHD,Home Shopping Network HD,https://cdn2.titantv.com/IAh5p6rdd43UXxiqqx1j1ICCXoCsr9onQVz369JWxp4.png,889076,S,518562,0,0,240,,Home Shopping Network HD,,6,76,,,titantv
+9134,889076#S#9134#518202,240,HSN,Home Shopping Network,https://cdn2.titantv.com/TxuI-mGc5Zu45csSb4uKwCy-wbIR4RCQ.png,889076,S,518202,0,0,240,,Home Shopping Network,,6,77,,,titantv
+2020594,889076#S#2020594#518555,241,PARAMNT,PARAMNT,https://cdn2.titantv.com/xqfSNVwO9RgEeU_ku03J8x20hGG9KNepCfRM96yKYzY.png,889076,S,518555,0,0,241,,,,6,78,,,titantv
+2020592,889076#S#2020592#518556,241,PARMT-HD,Paramount Network HD,https://cdn2.titantv.com/xqfSNVwO9RhBWDNeC7X0RxteZAjIIRjrXPVJABO4Dpg.png,889076,S,518556,0,0,241,,Paramount Network HD,,6,79,,,titantv
+10704,889076#S#10704#518203,242,USAHD,USA HD,https://cdn2.titantv.com/Pn3_ZxECk3rrVm7PyagRR5iwo2V2JKXOR4sgiWyV6rI.png,889076,S,518203,0,0,242,,USA HD,,6,80,,,titantv
+9252,889076#S#9252#518378,242,USA-E,USA,https://cdn2.titantv.com/XVOtE9NZJg8niYLOhunk01OZf05LOYRl.png,889076,S,518378,0,0,242,,USA,,6,81,,,titantv
+9240,889076#S#9240#518379,244,SCFI-E,SyFy,https://cdn2.titantv.com/F39KHOdKet9YdjKCkyWivthAqgD2YSvy.png,889076,S,518379,0,0,244,,SyFy,,6,82,,,titantv
+10533,889076#S#10533#518204,244,SCFIHD,Syfy HD,https://cdn2.titantv.com/RKFHyjGy9fxd_Y2dEDnFSjqLPWjjnadKRV11ahjhj78.png,889076,S,518204,0,0,244,,Syfy HD,,6,83,,,titantv
+10026,889076#S#10026#518205,245,TNTHD,TNT HD,https://cdn2.titantv.com/b9S4IRn_KHwh2-yJmvz1rSFF93-gp8yPO-Cv95MBFEs.png,889076,S,518205,0,0,245,,TNT HD,,6,84,,,titantv
+9249,889076#S#9249#518380,245,TNT,TNT,https://cdn2.titantv.com/F39KHOdKet-_LO05mDw81EGj7k1BPHdD.png,889076,S,518380,0,0,245,,TNT,,6,85,,,titantv
+10951,889076#S#10951#518579,245.1,TNTWHD,TNT HD (West),https://cdn2.titantv.com/HkN_AUQo8Oq0165RurPRgYfERFxCaWa5dxrJ60YFphs.png,889076,S,518579,245,1,245,,TNT HD (West),,5,86,,,titantv
+9120,889076#S#9120#518381,246,TruTV,truTV,https://cdn2.titantv.com/FSy7bLYOFXnLavYkv0bmb4dUoY0Vxydb.png,889076,S,518381,0,0,246,,truTV,,6,87,,,titantv
+11058,889076#S#11058#518354,246,TRUTVHD,truTV HD,https://cdn2.titantv.com/3Qf4k1zIocC47dZ2lh2WvJyRMv1YUgYl-8tbFzB-H7I.png,889076,S,518354,0,0,246,,truTV HD,,6,88,,,titantv
+9256,889076#S#9256#518382,247,TBS,tbs,https://cdn2.titantv.com/XVOtE9NZJg_cVsb-WdhJghp2_r6_rhDJ.png,889076,S,518382,0,0,247,,tbs,,6,89,,,titantv
+10193,889076#S#10193#518206,247,TBSHD,tbs HD,https://cdn2.titantv.com/BCVMVGGMFK4RLC3RxIavO13wZICNuKa0-wicZjjJGXk.png,889076,S,518206,0,0,247,,tbs HD,,6,90,,,titantv
+10927,889076#S#10927#518580,247.1,TBSWHD,tbs HD (West),https://cdn2.titantv.com/HkN_AUQo8OpfPTm1vsbK2Y1705wzHZOWZBxZm7OT830.png,889076,S,518580,247,1,247,,tbs HD (West),,5,91,,,titantv
+10537,889076#S#10537#518207,248,FXHD,FX HD,https://cdn2.titantv.com/RKFHyjGy9fwkrPJSmNqT93nS8skHP4A_6rcdV21JQjk.png,889076,S,518207,0,0,248,,FX HD,,6,92,,,titantv
+9203,889076#S#9203#518383,248,FX-E,FX,https://cdn2.titantv.com/W7othISwhEjeXdZflrGCqsBVeuC1CSYM.png,889076,S,518383,0,0,248,,FX,,6,93,,,titantv
+9119,889076#S#9119#518384,249,CMDY-E,Comedy Central,https://cdn2.titantv.com/bTjrsL_e5J_i861lC2Y3PeBpOqCPVOh9.png,889076,S,518384,0,0,249,,Comedy Central,,6,94,,,titantv
+10886,889076#S#10886#518325,249,COMEDYHD,Comedy Central HD,https://cdn2.titantv.com/IAh5p6rdd40Ed2Jh9jBs0mRkIWKeQEfOsQg3U6tfN20.png,889076,S,518325,0,0,249,,Comedy Central HD,,6,95,,,titantv
+10949,889076#S#10949#518600,249.1,COMEDYHDW,Comedy Central HD (West),https://cdn2.titantv.com/HkN_AUQo8OrdHE7zZ5SCQn9cTZM6OktcpNos14JrkR8.png,889076,S,518600,249,1,249,,Comedy Central HD (West),,5,96,,,titantv
+2000621,889076#S#2000621#518533,251,OXYGENHD,Oxygen HD,https://cdn2.titantv.com/vXQVsQyYmwMhcKVOTkYjNOAjfkx8X3oUA7SFcZRrNQY.png,889076,S,518533,0,0,251,,Oxygen HD,,6,97,,,titantv
+9141,889076#S#9141#518208,251,OXGN-E,Oxygen,https://cdn2.titantv.com/oJ0E999X0yaKimqLe3jmXEhDZj_iXrCP.png,889076,S,518208,0,0,251,,Oxygen,,6,98,,,titantv
+10781,889076#S#10781#518326,252,LIFEHD,Lifetime HD,https://cdn2.titantv.com/Pn3_ZxECk3olyz_AIAlhupgirZoEzYzHa8e1DZZC2wg.png,889076,S,518326,0,0,252,,Lifetime HD,,6,99,,,titantv
+9227,889076#S#9227#518385,252,LIF-E,Lifetime,https://cdn2.titantv.com/1Y7N9ao7dxD7FjIr5CzKTZtX_G2MYl9k.png,889076,S,518385,0,0,252,,Lifetime,,6,100,,,titantv
+10694,889076#S#10694#518449,253,LMNHD,LMN HD,https://cdn2.titantv.com/JYB-zdp_wzVwfJBqVHUUdrEoXFY801dJ2RA0cZ1TpJo.png,889076,S,518449,0,0,253,,LMN HD,,6,101,,,titantv
+9164,889076#S#9164#518209,253,LMN-E,LMN,https://cdn2.titantv.com/MjhCEOrF287_AAOmbByn2oljJ8X8cJZu.png,889076,S,518209,0,0,253,,LMN,,6,102,,,titantv
+10540,889076#S#10540#518327,254,AMCHD,AMC HD,https://cdn2.titantv.com/RKFHyjGy9fyZSq0obFAaR4XJOTCQ_cN8o2r-184qZzo.png,889076,S,518327,0,0,254,,AMC HD,,6,103,,,titantv
+9108,889076#S#9108#518386,254,AMCALL,AMC,https://cdn2.titantv.com/fWsYAUSqDtzDI-aeW-ySBzN6TelZs88d.png,889076,S,518386,0,0,254,,AMC,,6,104,,,titantv
+9202,889076#S#9202#518387,256,TCM,Turner Classic Movies,https://cdn2.titantv.com/W7othISwhEiv_N6ID7E25GXDPPd-Qrbe.png,889076,S,518387,0,0,256,,Turner Classic Movies,,6,105,,,titantv
+11047,889076#S#11047#518359,256,TCMHD,Turner Classic Movies HD,https://cdn2.titantv.com/3Qf4k1zIocBJEUO5-i6YUzbky2thtRZ3_s9ZFkTvuns.png,889076,S,518359,0,0,256,,Turner Classic Movies HD,,6,106,,,titantv
+9589,889076#S#9589#518210,258,FOXMOV,FX Movie Channel,https://cdn2.titantv.com/N6jgQcbBymU2px0q4uWBYXSplQ6tdsoq.png,889076,S,518210,0,0,258,,FX Movie Channel,,6,107,,,titantv
+2002295,889076#S#2002295#518538,258,FOXMOVHD,FX Movie Channel HD,https://cdn2.titantv.com/vXQVsQyYmwMorqOKxoh1JDjN27QJr3p7y3rqpdWBXj8.png,889076,S,518538,0,0,258,,FX Movie Channel HD,,6,108,,,titantv
+2004897,889076#S#2004897#518703,259,FXXHD,FXX HD,https://cdn2.titantv.com/vXQVsQyYmwOg2iIq2Mk-84fak08kpkeyHJVEc5SGTXg.png,889076,S,518703,0,0,259,,FXX HD,,6,109,,,titantv
+2004955,889076#S#2004955#518475,259,FXX,FXX,https://cdn2.titantv.com/vXQVsQyYmwNXXsSJkzZVTI8B-WkJofXuzam8iMWjjVs.png,889076,S,518475,0,0,259,,FXX,,6,110,,,titantv
+10707,889076#S#10707#518489,260,WE-HD,WE tv HD,https://cdn2.titantv.com/Pn3_ZxECk3r-UPQX7NhwmH6QFWlJKei1kYRZsbC_AIU.png,889076,S,518489,0,0,260,,WE tv HD,,6,111,,,titantv
+9150,889076#S#9150#518211,260,WE,WE tv,https://cdn2.titantv.com/12GfE-WR1sblF26JflIlZMcImBqds32F.png,889076,S,518211,0,0,260,,WE tv,,6,112,,,titantv
+9225,889076#S#9225#518212,261,FITTV,Discovery Life,https://cdn2.titantv.com/1Y7N9ao7dxD88EvMN3EKEPKy-sYciKQQ.png,889076,S,518212,0,0,261,,Discovery Life,,6,113,,,titantv
+2009716,889076#S#2009716#518601,261,DLIFHD,Discovery Life HD,https://cdn2.titantv.com/vXQVsQyYmwMH5tBzmMbwLoFl_RJAk-w3R5iJLvKOap4.png,889076,S,518601,0,0,261,,Discovery Life HD,,6,114,,,titantv
+9610,889076#S#9610#518213,264,BBCAME,BBC America,https://cdn2.titantv.com/5Hj4mmTvxccUVJzheO_92i5Y-sXB-UI5.png,889076,S,518213,0,0,264,,BBC America,,6,115,,,titantv
+11019,889076#S#11019#518388,264,BBCAMHD,BBC America HD,https://cdn2.titantv.com/3Qf4k1zIocAHNMpwIVnm-t6zXCwvjc1Hbrsbe2icxSo.png,889076,S,518388,0,0,264,,BBC America HD,,6,116,,,titantv
+9392,889076#S#9392#518389,265,A&E,A&E,https://cdn2.titantv.com/w1Lb28Vo3202YC1jG4F_AwMbWuftaqQI.png,889076,S,518389,0,0,265,,A&E,,6,117,,,titantv
+10390,889076#S#10390#518214,265,A&E-HD,A&E HD,https://cdn2.titantv.com/sCvKAwnrmd-p0tXPKHafhlikYVx6Ce7bufgnvWu53dU.png,889076,S,518214,0,0,265,,A&E HD,,6,118,,,titantv
+9540,889076#S#9540#518390,266,FYI,FYI,https://cdn2.titantv.com/IvqNVO9lHLgRXc-xMB6-ieNG2pj9mRSZ.png,889076,S,518390,0,0,266,,FYI,,6,119,,,titantv
+10710,889076#S#10710#518328,266,FYIHD,FYI HD,https://cdn2.titantv.com/Pn3_ZxECk3oUOQS78K1ZYnyXD16mnHsoujOCMkgYH9c.png,889076,S,518328,0,0,266,,FYI HD,,6,120,,,titantv
+2032564,889076#S#2032564#518602,267,EARTHX,Earthx TV,https://cdn2.titantv.com/4GLjWWYP_XrOEEc2PsGLkvs0bdfbQNFtuWXIO86do7U.png,889076,S,518602,0,0,267,,Earthx TV,,6,121,,,titantv
+9207,889076#S#9207#518391,269,THC,History,https://cdn2.titantv.com/W7othISwhEivA5PGUZzkBzp8a-RbEmd3.png,889076,S,518391,0,0,269,,History,,6,122,,,titantv
+10508,889076#S#10508#518215,269,THCHD,History HD,https://cdn2.titantv.com/RKFHyjGy9fzRL0TLJUMrhLDLP9TG4sUtrZOyOgW9jGc.png,889076,S,518215,0,0,269,,History HD,,6,123,,,titantv
+9466,889076#S#9466#518216,271,H2,VICE,https://cdn2.titantv.com/eHhnhNJKDC50TnYn3ll0gMlApMBZHw_x.png,889076,S,518216,0,0,271,,VICE,,6,124,,,titantv
+10988,889076#S#10988#518450,271,H2HD,VICE HD,https://cdn2.titantv.com/HkN_AUQo8OoTDyPNzwEkK2L3pf3uv1HApD61lKIQtAc.png,889076,S,518450,0,0,271,,VICE HD,,6,125,,,titantv
+10234,889076#S#10234#518217,272,LOGO,LOGO,https://cdn2.titantv.com/Qmuz3w49TacwUBjOfTS4IeGP40o7yt8YdtlLjHBMOVE.png,889076,S,518217,0,0,272,,LOGO,,6,126,,,titantv
+10896,889076#S#10896#518603,272,LOGOHD,LOGO HD,https://cdn2.titantv.com/IAh5p6rdd41nTQjxFymm88y9oHkyc-_hpbzlSl-tAGI.png,889076,S,518603,0,0,272,,LOGO HD,,6,127,,,titantv
+2003077,889076#S#2003077#518552,273,TVGUIDEHD,Pop Network HD,https://cdn2.titantv.com/vXQVsQyYmwMqdthROwItqcBwWqZd7aPoSa8mpIh7Yqs.png,889076,S,518552,0,0,273,,Pop Network HD,,6,128,,,titantv
+9786,889076#S#9786#518316,273,TVGC,Pop Network,https://cdn2.titantv.com/DJhkKovJ-p_bAQkKu83x2SVL2xYacXyh.png,889076,S,518316,0,0,273,,Pop Network,,6,129,,,titantv
+9632,889076#S#9632#518218,274,OVATN,Ovation,https://cdn2.titantv.com/7DJVV6jqBtctorofgVyjo0EGR9wBPnXE.png,889076,S,518218,0,0,274,,Ovation,,6,130,,,titantv
+2000526,889076#S#2000526#518485,274,OVATHD,Ovation HD,https://cdn2.titantv.com/vXQVsQyYmwMjy5tLCrG_OIPXG_cu3LdnotkYQxMvnyI.png,889076,S,518485,0,0,274,,Ovation HD,,6,131,,,titantv
+10334,889076#S#10334#518353,276,NGCHD,National Geographic Channel HD,https://cdn2.titantv.com/sCvKAwnrmd_XAmIVeSsgPqbxuYgVbjMzTWjq8eP208s.png,889076,S,518353,0,0,276,,National Geographic Channel HD,,6,132,,,titantv
+9265,889076#S#9265#518392,276,NGC-E,National Geographic Channel,https://cdn2.titantv.com/l-YzP9zwZMPEZmuz38mgTnsRGwWwBd4N.png,889076,S,518392,0,0,276,,National Geographic Channel,,6,133,,,titantv
+9264,889076#S#9264#518393,277,TRAVEL,Travel Channel,https://cdn2.titantv.com/l-YzP9zwZMMgVnNRZEp9Zx0JdMPXU1qH.png,889076,S,518393,0,0,277,,Travel Channel,,6,134,,,titantv
+10708,889076#S#10708#518219,277,TRAVELHD,Travel Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3qHxBt0uo82tbuSfZmUyy9IU16jLSznyWw.png,889076,S,518219,0,0,277,,Travel Channel HD,,6,135,,,titantv
+10703,889076#S#10703#518220,278,TDC-HD,Discovery Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3pLWmfAta_Byr2j2YzcoEpamA2XoXiVmvo.png,889076,S,518220,0,0,278,,Discovery Channel HD,,6,136,,,titantv
+9386,889076#S#9386#518394,278,TDC-E,Discovery Channel,https://cdn2.titantv.com/o1Bs5FPhQcZqA6pYjeqzG0ZLU2UDfb5R.png,889076,S,518394,0,0,278,,Discovery Channel,,6,137,,,titantv
+2000331,889076#S#2000331#518454,279,OWNHD,OWN HD,https://cdn2.titantv.com/vXQVsQyYmwMAzC0rTOwNpUTo6Ju1CO7CVIgvVMWlJeM.png,889076,S,518454,0,0,279,,OWN HD,,6,138,,,titantv
+9515,889076#S#9515#518221,279,OWN,OWN,https://cdn2.titantv.com/qWpez9wykeNLhi1gBZ2xN6m3b04CCc27.png,889076,S,518221,0,0,279,,OWN,,6,139,,,titantv
+2010360,889076#S#2010360#518588,279,OWNHDW,OWN HD (West),https://cdn2.titantv.com/466RGBOxwykdmqiIKcSwLcjXrH5PHFJqtcZdqrT-zqQ.png,889076,S,518588,0,0,279,,OWN HD (West),,6,140,,,titantv
+10509,889076#S#10509#518222,280,TLCHD,TLC HD,https://cdn2.titantv.com/RKFHyjGy9fwq7AlcvMIbwNqgunNkhe6vcB7dw41CYNI.png,889076,S,518222,0,0,280,,TLC HD,,6,141,,,titantv
+9246,889076#S#9246#518395,280,TLC,TLC,https://cdn2.titantv.com/F39KHOdKet8uTJGrRgLi4EnQ5q35ioa_.png,889076,S,518395,0,0,280,,TLC,,6,142,,,titantv
+9420,889076#S#9420#518223,281,DSTURBOHD,Discovery Turbo HD,https://cdn2.titantv.com/sVSOdfTdw-wez72HAoMLaKi97Z-ehQxY.png,889076,S,518223,0,0,281,,Discovery Turbo HD,,6,143,,,titantv
+10510,889076#S#10510#518224,282,ANIMALHD,Animal Planet HD,https://cdn2.titantv.com/RKFHyjGy9fyvWLriOfYlJwq3hyyGkRUlQRS_EM6ayk8.png,889076,S,518224,0,0,282,,Animal Planet HD,,6,144,,,titantv
+9146,889076#S#9146#518396,282,ANIMAL,Animal Planet,https://cdn2.titantv.com/oJ0E999X0yYvlxtwGoFzF-15rydd4o7j.png,889076,S,518396,0,0,282,,Animal Planet,,6,145,,,titantv
+11050,889076#S#11050#518397,283,NGEOWILDHD,National Geographic Wild HD,https://cdn2.titantv.com/3Qf4k1zIocCAHYCSQ4Qoo-UBlFE54vnSw9hD3a2Gskk.png,889076,S,518397,0,0,283,,National Geographic Wild HD,,6,146,,,titantv
+11027,889076#S#11027#518225,283,NGEOWILD,National Geographic Wild,https://cdn2.titantv.com/3Qf4k1zIocBco4fmKcWrgljYNQWRJRObvMP7LlDPuqs.png,889076,S,518225,0,0,283,,National Geographic Wild,,6,147,,,titantv
+10511,889076#S#10511#518226,284,SCIENCEHD,Science HD,https://cdn2.titantv.com/RKFHyjGy9fyJ8QL4dkIvlcDXtC0rFolKbjeFBEE3HlI.png,889076,S,518226,0,0,284,,Science HD,,6,148,,,titantv
+9629,889076#S#9629#518398,284,SCICH,Science,https://cdn2.titantv.com/PRm2NMKOQU0EMXmcVMjKjAlsddC_0iYk.png,889076,S,518398,0,0,284,,Science,,6,149,,,titantv
+10987,889076#S#10987#518451,285,INVSTDSCHD,Investigation Discovery HD,https://cdn2.titantv.com/HkN_AUQo8OrqEQIPyd7EEdD7B8b4ogrsxaVhFQXbgcc.png,889076,S,518451,0,0,285,,Investigation Discovery HD,,6,150,,,titantv
+9618,889076#S#9618#518227,285,ID,Investigation Discovery,https://cdn2.titantv.com/5Hj4mmTvxcdheCQoqJRKl73UTTAB03Ut.png,889076,S,518227,0,0,285,,Investigation Discovery,,6,151,,,titantv
+2002168,889076#S#2002168#518355,286,Dest Amer HD,Destination America HD,https://cdn2.titantv.com/vXQVsQyYmwMUu3rwVEMjS2wDbk5_iKkT80Pg1apyDb8.png,889076,S,518355,0,0,286,,Destination America HD,,6,152,,,titantv
+2002166,889076#S#2002166#518399,286,Destination,Destination America,https://cdn2.titantv.com/vXQVsQyYmwNFQOWERjimoOUDDfNQQvKtU4fDSAUj8SI.png,889076,S,518399,0,0,286,,Destination America,,6,153,,,titantv
+9684,889076#S#9684#518228,287,AHC,American Heroes Channel,https://cdn2.titantv.com/2xuaXE8sUD6fY7H645ZUoIpMUhq-3hqc.png,889076,S,518228,0,0,287,,American Heroes Channel,,6,154,,,titantv
+2003372,889076#S#2003372#518539,287,AHCHD,American Heroes Channel HD,https://cdn2.titantv.com/vXQVsQyYmwO8YVyBY4UmNRUyahgaPaYWm8x7ICBnS-Y.png,889076,S,518539,0,0,287,,American Heroes Channel HD,,6,155,,,titantv
+2015041,889076#S#2015041#518604,288,PBSKids247,PBS KIDS 24/7,https://cdn2.titantv.com/466RGBOxwymtT5351rFWiowmv0GApqpnRcnXnXsm6Oc.png,889076,S,518604,0,0,288,PBSKIDS247,PBS KIDS 24/7,,6,156,,,titantv
+2002336,889076#S#2002336#518400,289,DISNEYJRHD,Disney Junior HD,https://cdn2.titantv.com/vXQVsQyYmwPXjfgKyuAJ1_Z8m0-DKDhzpsnH0iuFnXk.png,889076,S,518400,0,0,289,,Disney Junior HD,,6,157,,,titantv
+2001400,889076#S#2001400#518358,289,DISNEYJR,Disney Junior,https://cdn2.titantv.com/vXQVsQyYmwNe6TQE38l6FQAu6s-8U20BHjDJnlTxgyk.png,889076,S,518358,0,0,289,,Disney Junior,,6,158,,,titantv
+9289,889076#S#9289#518401,290,DIS-E,Disney Channel,https://cdn2.titantv.com/bVbuwmLWx-FjSiompc-_fAXZ6Lr_Nk89.png,889076,S,518401,0,0,290,,Disney Channel,,6,159,,,titantv
+10717,889076#S#10717#518229,290,DISNEYHD,Disney Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3q_zi9l7V2TDmnGQ26_NyE-BJBPdNL4iiY.png,889076,S,518229,0,0,290,,Disney Channel HD,,6,160,,,titantv
+9661,889076#S#9661#518230,291,DIS-W,Disney Channel (West),https://cdn2.titantv.com/raz78cZC6PMvVAI5vfkVYVexkDJ1DERG.png,889076,S,518230,0,0,291,,Disney Channel (West),,6,161,,,titantv
+10934,889076#S#10934#518605,291,DISNEYHDW,Disney Channel HD (West),https://cdn2.titantv.com/HkN_AUQo8OpCxQyDWB-LZlA2wQ-YQigFS0ZMMMEEEcg.png,889076,S,518605,0,0,291,,Disney Channel HD (West),,6,162,,,titantv
+10724,889076#S#10724#518510,292,DISNEYXDHD,Disney XD HD,https://cdn2.titantv.com/Pn3_ZxECk3qdS9dyy00bOfwk7vaVLB618xV5HA9v5rI.png,889076,S,518510,0,0,292,,Disney XD HD,,6,163,,,titantv
+9615,889076#S#9615#518329,292,DISNEYXD,Disney XD,https://cdn2.titantv.com/5Hj4mmTvxcd6FEA9uAQtaYuTk63ShzlD.png,889076,S,518329,0,0,292,,Disney XD,,6,164,,,titantv
+2001344,889076#S#2001344#518402,293,BABYFIRST,BabyFirst TV,https://cdn2.titantv.com/vXQVsQyYmwPVT2GRABg145iJsP9ovVYQM0pNXg6zkLg.png,889076,S,518402,0,0,293,,BabyFirst TV,,6,165,,,titantv
+9704,889076#S#9704#518231,294,D-KIDS,Discovery Family Channel,https://cdn2.titantv.com/RyHPndg9kiVapX9_y3JxsdJ2AHlczs5L.png,889076,S,518231,0,0,294,,Discovery Family Channel,,6,166,,,titantv
+11087,889076#S#11087#518540,294,DISCKIDSHD,Discovery Family Channel HD,https://cdn2.titantv.com/3Qf4k1zIocB00nS8qC9mAtG-5vS17M-Xw5yoA36mBdQ.png,889076,S,518540,0,0,294,,Discovery Family Channel HD,,6,167,,,titantv
+2034808,889076#S#2034808#518853,295,METOON,MeTV Toons,https://cdn2.titantv.com/4GLjWWYP_XrSOAcBt52xK6_weP_caAwh73nqbYD9bwA.png,889076,S,518853,0,0,295,,MeTV Toons,,6,168,,,titantv
+10874,889076#S#10874#518232,296,TOONHD,Cartoon Network HD,https://cdn2.titantv.com/IAh5p6rdd43Y_Izi2FtzmTRmDfqKJkGla74asyLQb28.png,889076,S,518232,0,0,296,,Cartoon Network HD,,6,169,,,titantv
+9613,889076#S#9613#518403,296,TOON-E,Cartoon Network,https://cdn2.titantv.com/5Hj4mmTvxcdWmVxAQTe7RZHBV8HjCAFr.png,889076,S,518403,0,0,296,,Cartoon Network,,6,170,,,titantv
+9614,889076#S#9614#518233,297,TOON-W,Cartoon Network (West),https://cdn2.titantv.com/5Hj4mmTvxcepVAuRrncYYNHVVFz5A8uM.png,889076,S,518233,0,0,297,,Cartoon Network (West),,6,171,,,titantv
+2000135,889076#S#2000135#518606,297,CARTOONWHD,Cartoon Network HD (West),https://cdn2.titantv.com/vXQVsQyYmwOjQxbldRIOvBw4VKYa2dR6PEX2UDK7UtY.png,889076,S,518606,0,0,297,,Cartoon Network HD (West),,6,172,,,titantv
+2026480,889076#S#2026480#518607,298,BOOM-HD,Boomerang HD,https://cdn2.titantv.com/xqfSNVwO9RgjvHK3r5rZpy9P7YREUxspB2qYBIyeZiE.png,889076,S,518607,0,0,298,,Boomerang HD,,6,173,,,titantv
+9142,889076#S#9142#518234,298,BOOM-E,Boomerang,https://cdn2.titantv.com/oJ0E999X0yaaW_jwIFfa8P_qkpcxl5KT.png,889076,S,518234,0,0,298,,Boomerang,,6,174,,,titantv
+10725,889076#S#10725#518235,299,NICKHD,Nickelodeon HD,https://cdn2.titantv.com/Pn3_ZxECk3rB-dDnphYkE7PrxgTTpj1wwyaMJ1SiAzU.png,889076,S,518235,0,0,299,,Nickelodeon HD,,6,175,,,titantv
+9263,889076#S#9263#518404,299,NIC-E,Nickelodeon,https://cdn2.titantv.com/l-YzP9zwZMPFuSgaApExnFj6Su9iMpiu.png,889076,S,518404,0,0,299,,Nickelodeon,,6,176,,,titantv
+9433,889076#S#9433#518236,300,NIC-W,Nickelodeon (West),https://cdn2.titantv.com/2FnWp9vCti2P6DJCmXK0Dh4puIsHwsAj.png,889076,S,518236,0,0,300,,Nickelodeon (West),,6,177,,,titantv
+9792,889076#S#9792#518237,301,NGN-E,Nick Jr.,https://cdn2.titantv.com/Z7Iwqgc-3YcMeexiTgNCx1TC14gNxpio.png,889076,S,518237,0,0,301,,Nick Jr.,,6,178,,,titantv
+2005090,889076#S#2005090#518504,301,NICKJRHD,Nick Jr. HD,https://cdn2.titantv.com/vXQVsQyYmwNb9PXfeVJqsg-gNPOn3kmsd-BKlieeTsw.png,889076,S,518504,0,0,301,,Nick Jr. HD,,6,179,,,titantv
+2005070,889076#S#2005070#518608,302,NTOONHD,Nicktoons HD,https://cdn2.titantv.com/vXQVsQyYmwPuLKuMlL-L92itLsxvsb_jk5kSDMqcQCE.png,889076,S,518608,0,0,302,,Nicktoons HD,,6,180,,,titantv
+9740,889076#S#9740#518238,302,NTOON,Nicktoons,https://cdn2.titantv.com/PLWqFga1nTU3m8RGsdfTLpFlQ8ZJz0nj.png,889076,S,518238,0,0,302,,Nicktoons,,6,181,,,titantv
+9189,889076#S#9189#518239,303,THEN,TeenNick,https://cdn2.titantv.com/-yL1IMnCJnPySduNChMotw3KrQcLfuYf.png,889076,S,518239,0,0,303,,TeenNick,,6,182,,,titantv
+2012781,889076#S#2012781#518609,303,TEENNCKHD,TeenNick HD,https://cdn2.titantv.com/466RGBOxwymXlzq7ZOWWgu2ooTQbMSl5DER6SmVaiEw.png,889076,S,518609,0,0,303,,TeenNick HD,,6,183,,,titantv
+9224,889076#S#9224#518240,304,TVLAND,TV Land,https://cdn2.titantv.com/1Y7N9ao7dxChNV1d36xrhgbJjn1px2ys.png,889076,S,518240,0,0,304,,TV Land,,6,184,,,titantv
+2001030,889076#S#2001030#518452,304,TVLANDHD,TV Land HD,https://cdn2.titantv.com/vXQVsQyYmwNntKiy8fu7TmTwN0ki1gELGLy4-N-Xkh4.png,889076,S,518452,0,0,304,,TV Land HD,,6,185,,,titantv
+10941,889076#S#10941#518405,305,IONHD,ION HD,https://cdn2.titantv.com/HkN_AUQo8OoThRsY3eJSrfMs58lg1vcsqtvcZURQHgw.png,889076,S,518405,0,0,305,,ION HD,,6,186,,,titantv
+10124,889076#S#10124#518406,307,NewsNation,NewsNation,https://cdn2.titantv.com/BCVMVGGMFK6H3rAb7wEMwyKtxZztMaaHI_RVgqcBqWM.png,889076,S,518406,0,0,307,,NewsNation,,6,187,,,titantv
+10554,889076#S#10554#518241,307,NewsNation,NewsNation HD,https://cdn2.titantv.com/RKFHyjGy9fxQH1Kv72wrBCj0pKeVJahiNsXha8gWtS0.png,889076,S,518241,0,0,307,,NewsNation HD,,6,188,,,titantv
+11122,889076#S#11122#518571,310,HSN2,Home Shopping Network 2,https://cdn2.titantv.com/wJS-kTqT8EKIYg9RaWeVCkD9DsizqKz62Xe0KeZOBZc.png,889076,S,518571,0,0,310,,Home Shopping Network 2,,6,189,,,titantv
+10718,889076#S#10718#518242,311,ABCFAMHD,Freeform HD,https://cdn2.titantv.com/Pn3_ZxECk3r_NVBWyLjvEsIF-YALeioR72DfrGGnj2A.png,889076,S,518242,0,0,311,,Freeform HD,,6,190,,,titantv
+9616,889076#S#9616#518407,311,FAM-E,Freeform,https://cdn2.titantv.com/5Hj4mmTvxcfx8yTwHneAHHQecYhVD5DX.png,889076,S,518407,0,0,311,,Freeform,,6,191,,,titantv
+9255,889076#S#9255#518408,312,HALMRK,Hallmark Channel,https://cdn2.titantv.com/XVOtE9NZJg9nGGKkNsmWDJhEFB3pzPwn.png,889076,S,518408,0,0,312,,Hallmark Channel,,6,192,,,titantv
+11018,889076#S#11018#518330,312,HALLMARKHD,Hallmark Channel HD,https://cdn2.titantv.com/3Qf4k1zIocCyl9y6Rtc8w-z87qVQuMxCTvdPzq2TWtg.png,889076,S,518330,0,0,312,,Hallmark Channel HD,,6,193,,,titantv
+2000164,889076#S#2000164#518314,313,JEWELRY,Jewelry Television,https://cdn2.titantv.com/vXQVsQyYmwO4v-Ij6Gxce59rkLE91iamE1jVllTTh7M.png,889076,S,518314,0,0,313,,Jewelry Television,,6,194,,,titantv
+2005783,889076#S#2005783#518610,313,JEWELRYHD,Jewelry Television HD,https://cdn2.titantv.com/vXQVsQyYmwPBw4qUdAT-EJ50lyPudiAujPOlyYCuILg.png,889076,S,518610,0,0,313,,Jewelry Television HD,,6,195,,,titantv
+2031457,889076#S#2031457#518704,314,FMC,Family Movie Classics,https://cdn2.titantv.com/4GLjWWYP_Xp62-A5hd8dHK1ZVf3RgrWtqB7-yK71i7A.png,889076,S,518704,0,0,314,,Family Movie Classics,,6,196,,,titantv
+2012777,889076#S#2012777#518611,315,QVCPLUSHD,QVC2 HD,https://cdn2.titantv.com/466RGBOxwyngU6GUTJLejnlk2uB3pc2z7ArBAHLlfg8.png,889076,S,518611,0,0,315,,QVC2 HD,,6,197,,,titantv
+2005609,889076#S#2005609#518534,315,QVCPLUS,QVC2,https://cdn2.titantv.com/vXQVsQyYmwNW95a_iC_nGhju7t8BxGjWH1MW_7i8fiI.png,889076,S,518534,0,0,315,,QVC2,,6,198,,,titantv
+10764,889076#S#10764#518470,317,QVCHD,QVC HD,https://cdn2.titantv.com/Pn3_ZxECk3oQYforsfM9Q7tNv7WazGCsW0vKQSwdBbk.png,889076,S,518470,0,0,317,,QVC HD,,6,199,,,titantv
+9237,889076#S#9237#518243,317,QVC,QVC,https://cdn2.titantv.com/aeWpkrbz5M2jOq4THNiQfzWgg7bX95tr.png,889076,S,518243,0,0,317,,QVC,,6,200,,,titantv
+2037122,889076#S#2037122#518806,318,QVC3,QVC3,https://cdn2.titantv.com/4GLjWWYP_Xp-CnZ1tSvUEBEgiWpATO4L2dsG5X7KYzo.png,889076,S,518806,0,0,318,,QVC3,,6,201,,,titantv
+2021805,889076#S#2021805#518612,320,SCN-TV,Scientology Network,https://cdn2.titantv.com/xqfSNVwO9RjFMEdZNu7BsZ0xOc0aOfrMA_-j91PYhcQ.png,889076,S,518612,0,0,320,,Scientology Network,,6,202,,,titantv
+9397,889076#S#9397#518613,322,NHK,NHK World,https://cdn2.titantv.com/w1Lb28Vo3221EUokxzKtPMnSIybv0kJH.png,889076,S,518613,0,0,322,,NHK World,,6,203,,,titantv
+2005890,889076#S#2005890#518614,322,NHKWORLDHD,NHK World HD,https://cdn2.titantv.com/vXQVsQyYmwMMi35pkAOL82cGCkeYZFnKIgSM1cU9QMA.png,889076,S,518614,0,0,322,,NHK World HD,,6,204,,,titantv
+2030431,889076#S#2030431#518615,323,FETVHD,FETV HD,https://cdn2.titantv.com/4GLjWWYP_XqAi1G2zGzt9o8P-tzz2eFrz20GoIQf4LA.png,889076,S,518615,0,0,323,,FETV HD,,6,205,,,titantv
+2022773,889076#S#2022773#518566,323,FETV,FETV,https://cdn2.titantv.com/xqfSNVwO9RjDOBT4ztF3q4AjqnLDfUBxPCYJ-KQiq5c.png,889076,S,518566,0,0,323,,,,6,206,,,titantv
+10729,889076#S#10729#518582,325,JLTV,Jewish Life Television,https://cdn2.titantv.com/Pn3_ZxECk3rxOXTR32g_YOoHwcwMwduKQeSkZ--QGH0.png,889076,S,518582,0,0,325,,Jewish Life Television,,6,207,,,titantv
+2005718,889076#S#2005718#518553,326,GACHD,Great American Family HD,https://cdn2.titantv.com/vXQVsQyYmwOKqZojZNCQPJ5CcfOCnd5Ougkm--gvRzg.png,889076,S,518553,0,0,326,,Great American Family HD,,6,208,,,titantv
+9223,889076#S#9223#518244,326,GAC-E,Great American Family,https://cdn2.titantv.com/1Y7N9ao7dxA5sLCY0QcTCJnILl9Xu7B1.png,889076,S,518244,0,0,326,,Great American Family,,6,209,,,titantv
+10873,889076#S#10873#518245,327,CMTHD,CMT HD,https://cdn2.titantv.com/IAh5p6rdd40fUQe4F-O_BUXdy5UzxzkpmVnnBA_dG2Q.png,889076,S,518245,0,0,327,,CMT HD,,6,210,,,titantv
+9116,889076#S#9116#518409,327,CMTV,CMT,https://cdn2.titantv.com/bTjrsL_e5J9poGcCjnh1Q9h6GvnpUI7P.png,889076,S,518409,0,0,327,,CMT,,6,211,,,titantv
+10890,889076#S#10890#518554,328,TVONEHD,TV One HD,https://cdn2.titantv.com/IAh5p6rdd43jb7xj8NHoxHuZMNExrWRpsEzdorCmow4.png,889076,S,518554,0,0,328,,TV One HD,,6,212,,,titantv
+9110,889076#S#9110#518410,329,BET,BET,https://cdn2.titantv.com/bTjrsL_e5J9exAUPFEdlmAUCAeyuqY6C.png,889076,S,518410,0,0,329,,BET,,6,213,,,titantv
+10898,889076#S#10898#518246,329,BETHD,BET HD,https://cdn2.titantv.com/IAh5p6rdd41uplzWQYrkolnYE73rZ3pAA9SFlZ50aO4.png,889076,S,518246,0,0,329,,BET HD,,6,214,,,titantv
+10974,889076#S#10974#518616,329.1,BETHDW,BET HD (West),https://cdn2.titantv.com/HkN_AUQo8Orquj51HwZ_O3OcRtW9ULwGgoFP6u69yjM.png,889076,S,518616,329,1,329,,BET HD (West),,5,215,,,titantv
+2026037,889076#S#2026037#518617,330,BETHERSD,BET HER SD,https://cdn2.titantv.com/xqfSNVwO9RjYGEWjEvWR-MT5KxWmICwt8VRtY74Oh3o.png,889076,S,518617,0,0,330,,BET HER SD,,6,216,,,titantv
+9703,889076#S#9703#518247,330,BET J,BET Her HD,https://cdn2.titantv.com/RyHPndg9kiX1jd9ayA2YdI-YyMK4sFzA.png,889076,S,518247,0,0,330,,BET Her HD,,6,217,,,titantv
+10901,889076#S#10901#518248,331,MTVHD,MTV HD,https://cdn2.titantv.com/HkN_AUQo8OrBFQW6_oCnBZkb4FQ75EtuY2sxNKY4BVU.png,889076,S,518248,0,0,331,,MTV HD,,6,218,,,titantv
+9230,889076#S#9230#518411,331,MTV-E,MTV,https://cdn2.titantv.com/aeWpkrbz5M0j2MUdQpIpcNIenhIsK6zA.png,889076,S,518411,0,0,331,,MTV,,6,219,,,titantv
+10946,889076#S#10946#518581,331.1,MTVHDW,MTV HD (West),https://cdn2.titantv.com/HkN_AUQo8OrRZOu4ozhxpC6XTxI7TDkmM-Hv3_HwlsU.png,889076,S,518581,331,1,331,,MTV HD (West),,5,220,,,titantv
+2001338,889076#S#2001338#518519,332,MTV2HD,MTV2 HD,https://cdn2.titantv.com/vXQVsQyYmwPPlF5ydC8ere9EaPbGviCYe7SSnFy2ZH4.png,889076,S,518519,0,0,332,,MTV2 HD,,6,221,,,titantv
+9147,889076#S#9147#518520,332,MTV2-E,MTV2,https://cdn2.titantv.com/oJ0E999X0ya2peSgK5R8gF5NAdj2_xRH.png,889076,S,518520,0,0,332,,MTV2,,6,222,,,titantv
+9210,889076#S#9210#518521,333,IFC,IFC,https://cdn2.titantv.com/nWzyKbO9PKtNqpjgAiYLb8o6wv6g28FZ.png,889076,S,518521,0,0,333,,IFC,,6,223,,,titantv
+10816,889076#S#10816#518522,333,IFCHD,IFC HD,https://cdn2.titantv.com/IAh5p6rdd41HM_a92akIh7CUfHVTTqP4LpBLfR87Dtc.png,889076,S,518522,0,0,333,,IFC HD,,6,224,,,titantv
+9253,889076#S#9253#518412,335,VH-1E,VH1,https://cdn2.titantv.com/XVOtE9NZJg_RAItEoVAoCCBWLTksOUPI.png,889076,S,518412,0,0,335,,VH1,,6,225,,,titantv
+10872,889076#S#10872#518249,335,VH1HD,VH1 HD,https://cdn2.titantv.com/IAh5p6rdd41cUQNiILQSq6Z9AxUe6Azy7NpPw0su_EU.png,889076,S,518249,0,0,335,,VH1 HD,,6,226,,,titantv
+9554,889076#S#9554#518523,336,VH1CL,MTV Classic,https://cdn2.titantv.com/KGnkOJoW7fhJo1kr5unMfajfaQrr0sjo.png,889076,S,518523,0,0,336,,MTV Classic,,6,227,,,titantv
+2015917,889076#S#2015917#518618,336,MTVCLHD,MTV Classic HD,https://cdn2.titantv.com/466RGBOxwynt12A_RJeTiO7WTN_WIMUdQkCLxa9qE78.png,889076,S,518618,0,0,336,,MTV Classic HD,,6,228,,,titantv
+2000939,889076#S#2000939#518619,338,UP-HD,Up Entertainment HD,https://cdn2.titantv.com/vXQVsQyYmwOwiDW2T_-bCVPyIihCxtrYc3JDsVRCkmg.png,889076,S,518619,0,0,338,,Up Entertainment HD,,6,229,,,titantv
+2031165,889076#S#2031165#518590,338,UpTV,Up Entertainment,https://cdn2.titantv.com/4GLjWWYP_XrZvxrkZAlH8xixLhqRzvtnBJTCc6P034Q.png,889076,S,518590,0,0,338,,Up Entertainment,,6,230,,,titantv
+10815,889076#S#10815#518526,339,FUSEHD,Fuse HD,https://cdn2.titantv.com/IAh5p6rdd41EdzHhSqv0ye20ZJV-yoa1HDA_iKD_dpE.png,889076,S,518526,0,0,339,,Fuse HD,,6,231,,,titantv
+9298,889076#S#9298#518361,340,HDNET,AXS TV HD,https://cdn2.titantv.com/HgescfvBLZdDvstOcEy-zwIWfF26xURU.png,889076,S,518361,0,0,340,,AXS TV HD,,6,232,,,titantv
+2029457,889076#S#2029457#518620,341,CLEOTVHD,Cleo TV HD,https://cdn2.titantv.com/xqfSNVwO9Ri9e7ZQuEkrgiCpMLbmmmCfF5es8XzM1eA.png,889076,S,518620,0,0,341,,Cleo TV HD,,6,233,,,titantv
+2036579,889076#S#2036579#518809,342,GRIOCAB,The Grio (Cable),https://cdn2.titantv.com/4GLjWWYP_XrrkiVh14xuiqGJwiZozNJkSgVnPljg5Qc.png,889076,S,518809,0,0,342,,The Grio (Cable),,6,234,,,titantv
+2025778,889076#S#2025778#518621,343,I24NEWSHD,i24 News HD,https://cdn2.titantv.com/xqfSNVwO9RhCQw2CbD8tM1nycN38jYifFcW-Jjqnbag.png,889076,S,518621,0,0,343,,i24 News HD,,6,235,,,titantv
+2025777,889076#S#2025777#518584,343,I24NEWS,i24 News,https://cdn2.titantv.com/xqfSNVwO9RiWskooyNNol6dmFDpsaQ4YCDQ7Ryt65lg.png,889076,S,518584,0,0,343,,i24 News,,6,236,,,titantv
+2032912,889076#S#2032912#518622,344,SONLIFEHD,SonLife Broadcasting Network HD,https://cdn2.titantv.com/4GLjWWYP_XqbmrkwjLGS-RFBSB7Hsy9y-smpYu064F4.png,889076,S,518622,0,0,344,,SonLife Broadcasting Network HD,,6,237,,,titantv
+2000851,889076#S#2000851#518511,344,SONLIFE,SonLife Broadcasting Network,https://cdn2.titantv.com/vXQVsQyYmwMNjMrXVemT3qnGpS4YMzu6ji1U5cAkOfs.png,889076,S,518511,0,0,344,,SonLife Broadcasting Network,,6,238,,,titantv
+10937,889076#S#10937#518541,345,RFDTVHD,Rural Free Delivery TV HD,https://cdn2.titantv.com/HkN_AUQo8OqpnoVfvsaBVmYti7uek62t1cqxpCk2YzA.png,889076,S,518541,0,0,345,,Rural Free Delivery TV HD,,6,239,,,titantv
+2005100,889076#S#2005100#518490,346,BBCWORLDHD,BBC News HD,https://cdn2.titantv.com/vXQVsQyYmwNY2FS1LKDR72kgKak4Nm2ZLS3Raf8jjGQ.png,889076,S,518490,0,0,346,,BBC News HD,,6,240,,,titantv
+2032495,889076#S#2032495#518623,347,FIRSTTVHD,The First TV HD,https://cdn2.titantv.com/4GLjWWYP_XoKQ6B4it02LrLe7nIoHaLGk8uWhKGqAPU.png,889076,S,518623,0,0,347,,The First TV HD,,6,241,,,titantv
+10029,889076#S#10029#518331,348,FSTV,Free Speech TV,https://cdn2.titantv.com/b9S4IRn_KHwx0bfTmgUI2up0s4rP--kZmH1jbccIZPU.png,889076,S,518331,0,0,348,,Free Speech TV,,6,242,,,titantv
+2019765,889076#S#2019765#518570,349,NEWSMAXHD,Newsmax SD,https://cdn2.titantv.com/466RGBOxwykhhz3AKFTv8Cr4TFUN0_VEej6wzoxl3To.png,889076,S,518570,0,0,349,,Newsmax SD,,6,243,,,titantv
+2037279,889076#S#2037279#518810,349,,Newsmax SD,https://cdn2.titantv.com/4GLjWWYP_XpzHdYzKEgarEW9toicVdV62LoMLVjRUJo.png,889076,S,518810,0,0,349,,Newsmax SD,,6,244,,,titantv
+2002403,889076#S#2002403#518624,350,CSPANHD,C-SPAN HD,https://cdn2.titantv.com/vXQVsQyYmwMoD3CJQOyge7lF5YWrRSymMdR-6AgC3AA.png,889076,S,518624,0,0,350,,C-SPAN HD,,6,245,,,titantv
+9121,889076#S#9121#518250,350,CSPA-1,C-SPAN,https://cdn2.titantv.com/FSy7bLYOFXluUJNMQAvrwuOF85h2XSNK.png,889076,S,518250,0,0,350,,C-SPAN,,6,246,,,titantv
+9122,889076#S#9122#518251,351,CSPA-2,C-SPAN 2,https://cdn2.titantv.com/FSy7bLYOFXkFdXMg8lTNG2VKxvQZ0knh.png,889076,S,518251,0,0,351,,C-SPAN 2,,6,247,,,titantv
+2002402,889076#S#2002402#518625,351,CSPAN2HD,C-SPAN 2 HD,https://cdn2.titantv.com/vXQVsQyYmwOAaZRu4E5-M52fstg7bspRHGnz088S7Zk.png,889076,S,518625,0,0,351,,C-SPAN 2 HD,,6,248,,,titantv
+9204,889076#S#9204#518626,353,Bloombrg,Bloomberg Television,https://cdn2.titantv.com/W7othISwhEiPzchXu0poPEYZOZf0Hmtx.png,889076,S,518626,0,0,353,,Bloomberg Television,,6,249,,,titantv
+2000970,889076#S#2000970#518627,353,BLOOMBRGHD,Bloomberg Television HD,https://cdn2.titantv.com/vXQVsQyYmwNXopi0LJBLeVVg6J0JJV_EMkyLiigV9bU.png,889076,S,518627,0,0,353,,Bloomberg Television HD,,6,250,,,titantv
+2022890,889076#S#2022890#518569,354,CHEDDAR,Cheddar News HD,https://cdn2.titantv.com/xqfSNVwO9RjCuTCNHhBtjH_x0PdnhPFeNURw8esgdz0.png,889076,S,518569,0,0,354,,Cheddar News HD,,6,251,,,titantv
+10713,889076#S#10713#518252,355,CNBCHD,CNBC HD,https://cdn2.titantv.com/Pn3_ZxECk3oWrKlsD3xu-AUO_6IhKH6OmaFyiCfpOwI.png,889076,S,518252,0,0,355,,CNBC HD,,6,252,,,titantv
+9117,889076#S#9117#518413,355,CNBC,CNBC,https://cdn2.titantv.com/bTjrsL_e5J9BwT9A2tdiozpBU6cYTxH4.png,889076,S,518413,0,0,355,,CNBC,,6,253,,,titantv
+9144,889076#S#9144#518414,356,MS NOW,MS NOW,https://cdn2.titantv.com/oJ0E999X0yZ97WafnWEyZDYzi4mUa6VC.png,889076,S,518414,0,0,356,,MS NOW,,6,254,,,titantv
+10958,889076#S#10958#518253,356,MS NOW HD,MS NOW HD,https://cdn2.titantv.com/HkN_AUQo8Opyhqktt0cyKisjadAJHJpwvQox23NKOYQ.png,889076,S,518253,0,0,356,,MS NOW HD,,6,255,,,titantv
+9830,889076#S#9830#518254,357,CNBC-W,CNBC World,https://cdn2.titantv.com/3jjaKOOEcrGxzlXDvDH8PV1wGMJ9DNRe.png,889076,S,518254,0,0,357,,CNBC World,,6,256,,,titantv
+2015854,889076#S#2015854#518628,357,CNBCWRLDHD,CNBC World HD,https://cdn2.titantv.com/466RGBOxwymjEKvu5tHLi9dIIiXkWGK9fsETKUbadrk.png,889076,S,518628,0,0,357,,CNBC World HD,,6,257,,,titantv
+9634,889076#S#9634#518629,358,CNNIDM,CNN International (USA),https://cdn2.titantv.com/7DJVV6jqBtcOXqe0W1KotbSxMiNiX-7e.png,889076,S,518629,0,0,358,,CNN International (USA),,6,258,,,titantv
+2026574,889076#S#2026574#518630,358,CNNINTLHD,CNN International HD (USA),https://cdn2.titantv.com/xqfSNVwO9RjaY_hHXhsGmujpy-IgXnKTs2BSn9mpFl8.png,889076,S,518630,0,0,358,,CNN International HD (USA),,6,259,,,titantv
+10740,889076#S#10740#518255,359,FBNHD,Fox Business Network HD,https://cdn2.titantv.com/Pn3_ZxECk3pkW9CBPPoza0m-aDckai72jUqeClJ444E.png,889076,S,518255,0,0,359,,Fox Business Network HD,,6,260,,,titantv
+10574,889076#S#10574#518415,359,FB,Fox Business Network,https://cdn2.titantv.com/RKFHyjGy9fysqWHiqFIxj6Wm_elsKQfBs7so1qC2zLc.png,889076,S,518415,0,0,359,,Fox Business Network,,6,261,,,titantv
+9149,889076#S#9149#518416,360,FoxNews,Fox News Channel,https://cdn2.titantv.com/oJ0E999X0yZsGqiCVNzIht7jVBkd-_gQ.png,889076,S,518416,0,0,360,,Fox News Channel,,6,262,,,titantv
+10726,889076#S#10726#518256,360,FNCHD,Fox News Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3pLFVbSsqpXiKxu1my8Jw-hhchztpx9yh4.png,889076,S,518256,0,0,360,,Fox News Channel HD,,6,263,,,titantv
+2023334,889076#S#2023334#518572,361,ACCUWTHRHD,AccuWeather HD,https://cdn2.titantv.com/xqfSNVwO9RiRrnmvNUHxKxSo0h_7mRCG2eRu_1UMdIA.png,889076,S,518572,0,0,361,,AccuWeather HD,,6,264,,,titantv
+10702,889076#S#10702#518257,362,TWCHD,The Weather Channel HD,https://cdn2.titantv.com/Pn3_ZxECk3pBGEc7QPv16pKLxcTRNTUJt8XTmN1p61k.png,889076,S,518257,0,0,362,,The Weather Channel HD,,6,265,,,titantv
+9251,889076#S#9251#518417,362,TWC,The Weather Channel,https://cdn2.titantv.com/XVOtE9NZJg9zwwzwkp9EISCEgWvKpJv8.png,889076,S,518417,0,0,362,,The Weather Channel,,6,266,,,titantv
+9236,889076#S#9236#518481,364,INSP,The Inspiration Network,https://cdn2.titantv.com/aeWpkrbz5M1B4X0PT6WrKeWY8Sbt4AiQ.png,889076,S,518481,0,0,364,,The Inspiration Network,,6,267,,,titantv
+2015829,889076#S#2015829#518561,364,INSPHD,The Inspiration Network HD,https://cdn2.titantv.com/466RGBOxwyn9Kqum_BEERstupqFjqIuq_MHIrJX1h08.png,889076,S,518561,0,0,364,,The Inspiration Network HD,,6,268,,,titantv
+10498,889076#S#10498#518258,365,GODTV,GOD TV,https://cdn2.titantv.com/Ey0fCiOfdHy1jN6vUmqc-HtVi9fZtHLQlLC8NjFyvrA.png,889076,S,518258,0,0,365,,GOD TV,,6,269,,,titantv
+2036755,889076#S#2036755#518801,365,,GOD TV HD,https://cdn2.titantv.com/4GLjWWYP_Xp3Ku5Qu6Y2uLQ8nX2g8ATX9CtMv3ewjHs.png,889076,S,518801,0,0,365,,GOD TV HD,,6,270,,,titantv
+9470,889076#S#9470#518795,365.1,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518795,365,1,365,,Local Access Programming,,5,271,,,titantv
+2037124,889076#S#2037124#518807,366,Victory Network,Victory Network,https://cdn2.titantv.com/4GLjWWYP_Xrfw1WMRhqE2SA11Bn-dC47ulJIZoq-GgQ.png,889076,S,518807,0,0,366,,Victory Network,,6,272,,,titantv
+2008338,889076#S#2008338#518487,367,WHT,World Harvest Television,https://cdn2.titantv.com/vXQVsQyYmwO2pmY31uIFHINgH3xlKIT7-WQFAEVl718.png,889076,S,518487,0,0,367,WHT,World Harvest Television,,6,273,,,titantv
+2023418,889076#S#2023418#518631,368,HOPEUSA,Hope Channel North America,https://cdn2.titantv.com/xqfSNVwO9Riq5L4aoWsGgCVCt457CjpCp15AsBWoNTU.png,889076,S,518631,0,0,368,,Hope Channel North America,,6,274,,,titantv
+2026038,889076#S#2026038#518632,368,HOPEUSAHD,Hope Channel North America HD,https://cdn2.titantv.com/xqfSNVwO9RgA1dHhB95MaAZk-wKNhWyKpcFHApssBxU.png,889076,S,518632,0,0,368,,Hope Channel North America HD,,6,275,,,titantv
+2010127,889076#S#2010127#518633,369,DAYSTRC,Daystar Television Network HD,https://cdn2.titantv.com/466RGBOxwynjLPnSSdieKDVI_2d70WbGNvuW55wO-RY.png,889076,S,518633,0,0,369,,Daystar Television Network HD,,6,276,,,titantv
+2003267,889076#S#2003267#518634,370,EWTNHD,EWTN Global Catholic Network HD,https://cdn2.titantv.com/vXQVsQyYmwParzOjAoKZb61c28D7be08Vqahg_3hABA.png,889076,S,518634,0,0,370,,EWTN Global Catholic Network HD,,6,277,,,titantv
+9126,889076#S#9126#518259,370,EWTN,EWTN Global Catholic Network,https://cdn2.titantv.com/FSy7bLYOFXm7ecgqhhLSm9_2ZvpbPYJ1.png,889076,S,518259,0,0,370,,EWTN Global Catholic Network,,6,278,,,titantv
+9883,889076#S#9883#518260,371,TCCD,TBN Inspire,https://cdn2.titantv.com/bNOtMLXuiksnhHw-Gf7VpnqkdMajx2tp.png,889076,S,518260,0,0,371,,TBN Inspire,,6,279,,,titantv
+2026318,889076#S#2026318#518635,371,HILLSNGHD,TBN Inspire HD,https://cdn2.titantv.com/xqfSNVwO9RiR4kNR642Xog0cRHSRQID-W0qvVnWWHag.png,889076,S,518635,0,0,371,,TBN Inspire HD,,6,280,,,titantv
+11003,889076#S#11003#518636,372,TBNHD,TBN HD,https://cdn2.titantv.com/3Qf4k1zIocCycN-h_MjaCHDlDW0Ix3C3I7JB4vQZw2Q.png,889076,S,518636,0,0,372,,TBN HD,,6,281,,,titantv
+9496,889076#S#9496#518261,373,TWN-E,The Word Network,https://cdn2.titantv.com/ubDZO5A9-kL5xgL6GFtQQfHVVLVieQCa.png,889076,S,518261,0,0,373,,The Word Network,,6,282,,,titantv
+9586,889076#S#9586#518262,374,BYUTV,BYU Television,https://cdn2.titantv.com/N6jgQcbBymXt7Hq_yWEJ8qcYBo-pG4T0.png,889076,S,518262,0,0,374,,BYU Television,,6,283,,,titantv
+2000806,889076#S#2000806#518637,374,BYUHD,BYU Television HD,https://cdn2.titantv.com/vXQVsQyYmwNaQcncQKXLwTNhpSSEvA_xNzWzqnSb2x8.png,889076,S,518637,0,0,374,,BYU Television HD,,6,284,,,titantv
+9470,889076#S#9470#518697,375,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518697,0,0,375,,Local Access Programming,,6,285,,,titantv
+2037268,889076#S#2037268#518811,376,CTN, CTN-Christian Television Network,https://cdn2.titantv.com/4GLjWWYP_XqwFo_lPcc31IP7FZ9mGeyFgFCWzJ5dm8A.png,889076,S,518811,0,0,376,, CTN-Christian Television Network,,6,286,,,titantv
+2000789,889076#S#2000789#518332,377,TCT,TCT Television Network,https://cdn2.titantv.com/vXQVsQyYmwNpwJfka1vLy1w0ZfvguPOGhm_ZQY_ziEM.png,889076,S,518332,0,0,377,,TCT Television Network,,6,287,,,titantv
+10331,889076#S#10331#518512,378,NRBNET,National Religious Broadcasters,https://cdn2.titantv.com/sCvKAwnrmd8LMSaTvFjrKTreJa9AjKAA6FCtNkMWIdM.png,889076,S,518512,0,0,378,,National Religious Broadcasters,,6,288,,,titantv
+2008385,889076#S#2008385#518812,379,UPLFT,Living Faith Network,https://cdn2.titantv.com/vXQVsQyYmwMWHaMtFrzDm8JPnDqWQV0zcTcKsK-X9VQ.png,889076,S,518812,0,0,379,,Living Faith Network,,6,289,,,titantv
+2023338,889076#S#2023338#518813,379,UPLFTHD,Living Faith Network HD,https://cdn2.titantv.com/xqfSNVwO9RhKjLBIQHE2nVdo-P_SiREIwbRSaaMDcxo.png,889076,S,518813,0,0,379,,Living Faith Network HD,,6,290,,,titantv
+2019406,889076#S#2019406#518558,380,IMPACTNET,Impact Network,https://cdn2.titantv.com/466RGBOxwylpux9EcKfYxPGfjFJiWGYXyN4VtgeedSI.png,889076,S,518558,0,0,380,,Impact Network,,6,291,,,titantv
+2020049,889076#S#2020049#518638,380,IMPACTNTHD,Impact Network HD,https://cdn2.titantv.com/xqfSNVwO9Rjoia4Hw8xilHvulYXHTKHG5bxRI8OXKOg.png,889076,S,518638,0,0,380,,Impact Network HD,,6,292,,,titantv
+2012132,889076#S#2012132#518508,381,ASPIREHD,ASPiRE HD,https://cdn2.titantv.com/466RGBOxwymN5vITwuiQUiMfBayV_cHGjS4q4V1j6rA.png,889076,S,518508,0,0,381,,ASPiRE HD,,6,293,,,titantv
+2029509,889076#S#2029509#518639,382,COMEDYTV-E,Comedy.TV HD,https://cdn2.titantv.com/xqfSNVwO9RjgV1WzorlkA2b8qwYln9gZF9IzMRdxW64.png,889076,S,518639,0,0,382,,Comedy.TV HD,,6,294,,,titantv
+2002949,889076#S#2002949#518527,383,JUSTICEHD,Justice Central HD,https://cdn2.titantv.com/vXQVsQyYmwNwHEPyqYdB-zjC3JrClW495sEDcQb2I1k.png,889076,S,518527,0,0,383,,Justice Central HD,,6,295,,,titantv
+2012175,889076#S#2012175#518528,384,REVOLTHD,Revolt HD,https://cdn2.titantv.com/466RGBOxwymZV-WbFkyzCtFN5BdN-yAbD38qjqhl0iI.png,889076,S,518528,0,0,384,,Revolt HD,,6,296,,,titantv
+2030747,889076#S#2030747#518696,385,H&IHD,Heroes & Icons Network HD,https://cdn2.titantv.com/4GLjWWYP_XpxMm0-7YnVePJBLmw1j9JY8gW3ZWOrk6U.png,889076,S,518696,0,0,385,H&I,Heroes & Icons Network HD,,6,297,,,titantv
+2011603,889076#S#2011603#518529,386,FMHD,FM HD,https://cdn2.titantv.com/466RGBOxwyke1tzDifVQ4RVNzAjOtOGEIBEE_UtQZG8.png,889076,S,518529,0,0,386,,FM HD,,6,298,,,titantv
+2032517,889076#S#2032517#518640,388,JBS,Jewish Broadcast Services,https://cdn2.titantv.com/4GLjWWYP_XoTqdauD5kYponRT-Ad4gVn3A5FBd7uBQ4.png,889076,S,518640,0,0,388,,Jewish Broadcast Services,,6,299,,,titantv
+10780,889076#S#10780#518641,401,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518641,0,0,401,,International Programming,,6,300,,,titantv
+11089,889076#S#11089#518418,402,UNIVISHD,Univision HD,https://cdn2.titantv.com/3Qf4k1zIocBwFoSIhPwCN-B3s9pBIlTKMaXcXzpG88s.png,889076,S,518418,0,0,402,,Univision HD,,6,301,,,titantv
+9243,889076#S#9243#518263,402,UNI-E,Univision,https://cdn2.titantv.com/F39KHOdKet-mVETs1UgUmARsbRkAQ5jd.png,889076,S,518263,0,0,402,,Univision,,6,302,,,titantv
+9510,889076#S#9510#518264,403,UNI-W,Univision (West),https://cdn2.titantv.com/qWpez9wykeNcWdlcJF6P6jO6D1WMDaNr.png,889076,S,518264,0,0,403,,Univision (West),,6,303,,,titantv
+2010614,889076#S#2010614#518642,403,UNIVIPHD,Univision HD (West),https://cdn2.titantv.com/466RGBOxwym1MoeJhUsNnTmB47I3Ose0KzoFjFTaXus.png,889076,S,518642,0,0,403,,Univision HD (West),,6,304,,,titantv
+9129,889076#S#9129#518265,404,GALA-E,Galavision,https://cdn2.titantv.com/FSy7bLYOFXlcr00ScM0zUMs2uwYNmmqU.png,889076,S,518265,0,0,404,,Galavision,,6,305,,,titantv
+11097,889076#S#11097#518471,404,GALAVHD,Galavision HD,https://cdn2.titantv.com/3Qf4k1zIocAUsQ98jQLGjk2zVZYmTYbs-x28vitEe_I.png,889076,S,518471,0,0,404,,Galavision HD,,6,306,,,titantv
+11142,889076#S#11142#518333,405,MEGATV,Mega TV,https://cdn2.titantv.com/wJS-kTqT8ELgYDtvLjFHyjoE2FRRsJ4LvAryv9EEuV0.png,889076,S,518333,0,0,405,,Mega TV,,6,307,,,titantv
+2006134,889076#S#2006134#518513,405,MEGATVHD,Mega TV HD,https://cdn2.titantv.com/vXQVsQyYmwPMatxrQ3Wk5OpS2NuftPRxkwQ47lVjFf4.png,889076,S,518513,0,0,405,,Mega TV HD,,6,308,,,titantv
+2010293,889076#S#2010293#518643,406,TELEMUNDHD,Telemundo HD,https://cdn2.titantv.com/466RGBOxwykvOscqqrxOkO6_d--50WTFZ1yHwBkjJNk.png,889076,S,518643,0,0,406,,Telemundo HD,,6,309,,,titantv
+9130,889076#S#9130#518266,406,TELMUN,Telemundo,https://cdn2.titantv.com/TxuI-mGc5ZuGy4mrPFZV5b4if_AXq8Es.png,889076,S,518266,0,0,406,,Telemundo,,6,310,,,titantv
+10395,889076#S#10395#518267,407,TELM-W,Telemundo (West),https://cdn2.titantv.com/sCvKAwnrmd9AcNfx8XBuzsRqWPNn84DH7FFiPesqeqc.png,889076,S,518267,0,0,407,,Telemundo (West),,6,311,,,titantv
+9570,889076#S#9570#518814,408,TELE-E,UniMas,https://cdn2.titantv.com/dnpjvyQAJ0_4Qj_DzuPwiR2cCKcFfvnZ.png,889076,S,518814,0,0,408,,UniMas,,6,312,,,titantv
+2001222,889076#S#2001222#518815,408,FUTURAHD,UniMas HD,https://cdn2.titantv.com/vXQVsQyYmwNQSoL7EVqxexp4uzvFt7xhyzGiluZGVbM.png,889076,S,518815,0,0,408,UniMas,UniMas HD,,6,313,,,titantv
+10780,889076#S#10780#518537,409,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518537,0,0,409,,International Programming,,6,314,,,titantv
+2008484,889076#S#2008484#518514,410,UNIVSOHD,UNIVERSO HD,https://cdn2.titantv.com/vXQVsQyYmwNGFMfCu-trGMpfOGq4jhA7kAUok9TVzxU.png,889076,S,518514,0,0,410,,UNIVERSO HD,,6,315,,,titantv
+9449,889076#S#9449#518268,410,MUN2-E,UNIVERSO,https://cdn2.titantv.com/yleqYwn9bo0bU3mA2Qcq78vGLuXwnOkH.png,889076,S,518268,0,0,410,,UNIVERSO,,6,316,,,titantv
+9522,889076#S#9522#518269,411,TELEFE,Telefe Internacional,https://cdn2.titantv.com/yH_AoUTDfVj80vCU_J67sWoXJXAwaoJt.png,889076,S,518269,0,0,411,,Telefe Internacional,,6,317,,,titantv
+11131,889076#S#11131#518524,412,MULTIMED,Multimedios Television,https://cdn2.titantv.com/wJS-kTqT8ELtOMhR1po5N5UingsUMQ9RD_M8oy-XLNM.png,889076,S,518524,0,0,412,,Multimedios Television,,6,318,,,titantv
+2002101,889076#S#2002101#518644,412,MULTIMEDHD,Multimedios Television HD,https://cdn2.titantv.com/vXQVsQyYmwMuxCb6YcCK83OSzzhlDWzNsAmu6OcxdAs.png,889076,S,518644,0,0,412,,Multimedios Television HD,,6,319,,,titantv
+2015915,889076#S#2015915#518645,413,DSCESPHD,Discovery Espanol HD,https://cdn2.titantv.com/466RGBOxwynU90fMZKHed15gQUsntfUAhVysjPrrblo.png,889076,S,518645,0,0,413,,Discovery Espanol HD,,6,320,,,titantv
+9689,889076#S#9689#518270,413,DSCP-E,Discovery Espanol,https://cdn2.titantv.com/2xuaXE8sUD76ourzjK4pK02C6_3_8p6_.png,889076,S,518270,0,0,413,,Discovery Espanol,,6,321,,,titantv
+10852,889076#S#10852#518271,414,WAPATV,WAPA America,https://cdn2.titantv.com/IAh5p6rdd41ARns6uvbYhuD0bRYgtHPH_zX5qSeKJ0I.png,889076,S,518271,0,0,414,,WAPA America,,6,322,,,titantv
+9828,889076#S#9828#518505,415,ROLA,Video Rola,https://cdn2.titantv.com/zD0QYoBcTLBvw7zg-fZVXntFVAn5FgVm.png,889076,S,518505,0,0,415,,Video Rola,,6,323,,,titantv
+10156,889076#S#10156#518334,416,TVCOL,Nuestra Tele,https://cdn2.titantv.com/BCVMVGGMFK5J9CI4H1am3x2G4xQaBTddLyVhG9Wt18U.png,889076,S,518334,0,0,416,,Nuestra Tele,,6,324,,,titantv
+2000836,889076#S#2000836#518335,417,CARACOL,Caracol Television,https://cdn2.titantv.com/vXQVsQyYmwMqFqrf7ANgwZ1Pj9E3WmsTz8jgli-OImE.png,889076,S,518335,0,0,417,,Caracol Television,,6,325,,,titantv
+10780,889076#S#10780#518272,418,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518272,0,0,418,,International Programming,,6,326,,,titantv
+9739,889076#S#9739#518273,419,CNNESP,CNN (Espanol),https://cdn2.titantv.com/j1flRlcC2O7woH_QshDFIZeEUjuP86_y.png,889076,S,518273,0,0,419,,CNN (Espanol),,6,327,,,titantv
+2015913,889076#S#2015913#518646,419,CNNESPHD,CNN (Espanol),https://cdn2.titantv.com/466RGBOxwyl_0Ul_sPzPOheyG1msDIgacCRMDmkMmrw.png,889076,S,518646,0,0,419,,CNN (Espanol),,6,328,,,titantv
+10780,889076#S#10780#518506,420,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518506,0,0,420,,International Programming,,6,329,,,titantv
+2001327,889076#S#2001327#518356,422,CINESTELAR,Cine Estelar,https://cdn2.titantv.com/vXQVsQyYmwOtoCVmGWyk-Gfsi5v-_k6UuhjuxpqhZuE.png,889076,S,518356,0,0,422,,Cine Estelar,,6,330,,,titantv
+10604,889076#S#10604#518313,423,CINELAT,Cine Latino Español,https://cdn2.titantv.com/JYB-zdp_wzURwjng620AzEWpX2KXmU645QT7Wi4R-1Y.png,889076,S,518313,0,0,423,,Cine Latino Español,,6,331,,,titantv
+2001067,889076#S#2001067#518336,424,CINENOS,Cine Nostalgia,https://cdn2.titantv.com/vXQVsQyYmwPVZBviHm-Z4y6c2eFkoE28mzQwC3Ovu2w.png,889076,S,518336,0,0,424,,Cine Nostalgia,,6,332,,,titantv
+2010268,889076#S#2010268#518647,425,BABYTVLAT,BabyTV,https://cdn2.titantv.com/466RGBOxwyn4bhZbM7jHWm047qGMJLy3-Pr0-jyvWm0.png,889076,S,518647,0,0,425,,BabyTV,,6,333,,,titantv
+2019836,889076#S#2019836#518648,426,ENCRESPHD,STARZ ENCORE Espanol HD,https://cdn2.titantv.com/466RGBOxwynP5FLKJ5c_tUmxon5K8vtdzqewtZ6OKNw.png,889076,S,518648,0,0,426,,STARZ ENCORE Espanol HD,,6,334,,,titantv
+2000795,889076#S#2000795#518550,426,ENCORESP,STARZ ENCORE Espanol,https://cdn2.titantv.com/vXQVsQyYmwMKPsqi2IgBtcWtj0F6ycHMPdXpiN2GGXc.png,889076,S,518550,0,0,426,,STARZ ENCORE Espanol,,6,335,,,titantv
+10212,889076#S#10212#518274,428,CENTRO,Centroamerica TV,https://cdn2.titantv.com/Qmuz3w49Tadf1HSNmOtYFoWfORL_D62Lf4PONj9WbTM.png,889076,S,518274,0,0,428,,Centroamerica TV,,6,336,,,titantv
+10780,889076#S#10780#518275,429,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518275,0,0,429,,International Programming,,6,337,,,titantv
+10780,889076#S#10780#518515,430,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518515,0,0,430,,International Programming,,6,338,,,titantv
+10780,889076#S#10780#518337,431,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518337,0,0,431,,International Programming,,6,339,,,titantv
+10780,889076#S#10780#518507,432,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518507,0,0,432,,International Programming,,6,340,,,titantv
+11129,889076#S#11129#518476,433,BANDAMAX,Bandamax,https://cdn2.titantv.com/wJS-kTqT8EJ8ZQY-4yF6Cs17GFgaXqJS9YlrebXoWc4.png,889076,S,518476,0,0,433,,Bandamax,,6,341,,,titantv
+10780,889076#S#10780#518649,434,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518649,0,0,434,,International Programming,,6,342,,,titantv
+2015918,889076#S#2015918#518650,435,NGCMUNDOHD,Nat Geo Mundo HD,https://cdn2.titantv.com/466RGBOxwynW9VVeYCeQ9tbA-GBJPwtoWBWLZdL_Q-o.png,889076,S,518650,0,0,435,,Nat Geo Mundo HD,,6,343,,,titantv
+2000753,889076#S#2000753#518419,435,Nat Geo,Nat Geo Mundo,https://cdn2.titantv.com/vXQVsQyYmwOEYcC20W4Vg--cdb5sdIir62wcif60vHY.png,889076,S,518419,0,0,435,,Nat Geo Mundo,,6,344,,,titantv
+10630,889076#S#10630#518276,436,DFAM,Discovery Familia,https://cdn2.titantv.com/JYB-zdp_wzWBWHEwmEX48lV03H68kgf4DjgY_xrSTVs.png,889076,S,518276,0,0,436,,Discovery Familia,,6,345,,,titantv
+2015914,889076#S#2015914#518651,436,DFAMHD,Discovery Familia HD,https://cdn2.titantv.com/466RGBOxwykk_R5s0KxA-ZHdTFYUnDEzZxPeBUlpRGE.png,889076,S,518651,0,0,436,,Discovery Familia HD,,6,346,,,titantv
+9155,889076#S#9155#518277,437,TVN,TV Chile,https://cdn2.titantv.com/12GfE-WR1sZztCGS0iNAmhICs3ArKact.png,889076,S,518277,0,0,437,,TV Chile,,6,347,,,titantv
+2000904,889076#S#2000904#518338,438,ECUAVISA,Ecuavisa,https://cdn2.titantv.com/vXQVsQyYmwMW1jx3Lmd3gtrvJbmXbB0A0v-n_c5u5aY.png,889076,S,518338,0,0,438,,Ecuavisa,,6,348,,,titantv
+2032130,889076#S#2032130#518652,439,SURPERU,Sur Peru,https://cdn2.titantv.com/4GLjWWYP_Xp58E5-9k2vt5DOi795m5u3OIwVnFlXvvs.png,889076,S,518652,0,0,439,,Sur Peru,,6,349,,,titantv
+10480,889076#S#10480#518278,440,V-ME,V-me,https://cdn2.titantv.com/Ey0fCiOfdHxLAK2YuqPzDPHyGLZYRVuQj4FCA9UFLgk.png,889076,S,518278,0,0,440,,V-me,,6,350,,,titantv
+10976,889076#S#10976#518532,442,ESTRTV,Estrella TV,https://cdn2.titantv.com/HkN_AUQo8OrsLW4NNLpgzc94I9TWQXKnOYdW9424mUQ.png,889076,S,518532,0,0,442,,Estrella TV,,6,351,,,titantv
+2020457,889076#S#2020457#518705,443,HISTESPHD,HISTESPHD (History en Español HD),https://cdn2.titantv.com/xqfSNVwO9Rio7SizkpkrHa05Y3o5gcu6PGcamQnsWpU.png,889076,S,518705,0,0,443,,HISTESPHD (History en Español HD),,6,352,,,titantv
+10129,889076#S#10129#518279,443,THCSP,History en Español,https://cdn2.titantv.com/BCVMVGGMFK5YGtRMfBHGv-KwONNggJH4Kzixz6rV27o.png,889076,S,518279,0,0,443,,History en Español,,6,353,,,titantv
+11134,889076#S#11134#518280,444,PASIONES,Pasiones TV,https://cdn2.titantv.com/wJS-kTqT8ELLNFRrpEMxH8n2aNRyyRwkfk6c5yrXz_s.png,889076,S,518280,0,0,444,,Pasiones TV,,6,354,,,titantv
+9455,889076#S#9455#518281,445,MTV3,TR3S,https://cdn2.titantv.com/IZi7jQZzizHQOpfa35lv9mx5GVDbBgJh.png,889076,S,518281,0,0,445,,TR3S,,6,355,,,titantv
+2001024,889076#S#2001024#518360,446,CANAL22,Canal 22 Internacional (Mexico22),https://cdn2.titantv.com/vXQVsQyYmwMfuApD8_Vli1wzkGVAXBmrs9dvp1Bzcmw.png,889076,S,518360,0,0,446,,Canal 22 Internacional (Mexico22),,6,356,,,titantv
+2010126,889076#S#2010126#518653,446,CANAL22HD,Canal 22 Internacional (Mexico22) HD,https://cdn2.titantv.com/466RGBOxwymW5FA0XCt7FzFZsP75UsI0dX-ZA64BXh8.png,889076,S,518653,0,0,446,,Canal 22 Internacional (Mexico22) HD,,6,357,,,titantv
+11130,889076#S#11130#518339,447,ONCETV,Canal Once,https://cdn2.titantv.com/wJS-kTqT8ELXYdjaMtgUf5iDaegvHRVemXPyz0UGuj0.png,889076,S,518339,0,0,447,,Canal Once,,6,358,,,titantv
+10617,889076#S#10617#518282,448,TBNENL,Enlace (USA),https://cdn2.titantv.com/JYB-zdp_wzVx1uR6RqNapvEg_-bGCpK7qPe91RWLuj4.png,889076,S,518282,0,0,448,,Enlace (USA),,6,359,,,titantv
+2032913,889076#S#2032913#518654,448,TBNENLHD,Enlace (USA) HD,https://cdn2.titantv.com/4GLjWWYP_XoYgfp-d_GnMdzKfLFlF8PIuijki4NsH3E.png,889076,S,518654,0,0,448,,Enlace (USA) HD,,6,360,,,titantv
+2029147,889076#S#2029147#518655,449,SONYCINEHD,Sony Cine HD,https://cdn2.titantv.com/xqfSNVwO9RhWPOmM4B5uZOGUvENZ9H_TINbnfbYedmo.png,889076,S,518655,0,0,449,,Sony Cine HD,,6,361,,,titantv
+2002269,889076#S#2002269#518488,449,CINESONY,Sony Cine,https://cdn2.titantv.com/vXQVsQyYmwNTDfZD7gZADAp6XLxr6wSe6kGpx4IPoEk.png,889076,S,518488,0,0,449,,Sony Cine,,6,362,,,titantv
+11133,889076#S#11133#518477,450,VENE,ViendoMovies HD,https://cdn2.titantv.com/wJS-kTqT8ELZWi3o9cPRKn9B4X8A0tnn72tNQ0NfM3E.png,889076,S,518477,0,0,450,,ViendoMovies HD,,6,363,,,titantv
+9514,889076#S#9514#518478,451,CORTE,De Película,https://cdn2.titantv.com/qWpez9wykeNYTh6c9Ie2zETetC11LZZY.png,889076,S,518478,0,0,451,,De Película,,6,364,,,titantv
+10034,889076#S#10034#518479,452,CORTCL,De Película Clásico,https://cdn2.titantv.com/b9S4IRn_KHztjmpY6G71pib85ZhlYCzsCMJQg5jztLc.png,889076,S,518479,0,0,452,,De Película Clásico,,6,365,,,titantv
+2001496,889076#S#2001496#518455,453,FOROTV,FORO TV,https://cdn2.titantv.com/vXQVsQyYmwPypf8iUXRceKmrVah_t9sFXR6FF9wlm58.png,889076,S,518455,0,0,453,,FORO TV,,6,366,,,titantv
+2006483,889076#S#2006483#518656,453,FOROTVHD,FORO TV HD,https://cdn2.titantv.com/vXQVsQyYmwM_HMdOIKPrJOJvq_JQ0_kh8FfRKhfS58o.png,889076,S,518656,0,0,453,,FORO TV HD,,6,367,,,titantv
+2001340,889076#S#2001340#518706,454,TLNOVUNI,Univision tlnovelas,https://cdn2.titantv.com/vXQVsQyYmwMsu15m0ZoacCAtQ_Kzawy0Sg--51eQdzo.png,889076,S,518706,0,0,454,,Univision tlnovelas,,6,368,,,titantv
+10780,889076#S#10780#518567,456,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518567,0,0,456,,International Programming,,6,369,,,titantv
+10780,889076#S#10780#518420,457,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518420,0,0,457,,International Programming,,6,370,,,titantv
+10140,889076#S#10140#518535,458,ANTENA,Antenna,https://cdn2.titantv.com/BCVMVGGMFK7jrqrQw4D7wD0p3Hk3j8HuHCbnAJmH1go.png,889076,S,518535,0,0,458,,Antenna,,6,371,,,titantv
+10780,889076#S#10780#518589,459,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518589,0,0,459,,International Programming,,6,372,,,titantv
+2027522,889076#S#2027522#518657,460,TVEHD,TVE Internacional HD,https://cdn2.titantv.com/xqfSNVwO9RjSYwZlRw73hWWjS2T2R6SfBhFmLpDghhQ.png,889076,S,518657,0,0,460,,TVE Internacional HD,,6,373,,,titantv
+9160,889076#S#9160#518283,460,TVE,TVE Internacional,https://cdn2.titantv.com/MjhCEOrF285KORl2l74ciKG5fpCnpimy.png,889076,S,518283,0,0,460,,TVE Internacional,,6,374,,,titantv
+9159,889076#S#9159#518486,461,HITN,HITN,https://cdn2.titantv.com/12GfE-WR1sb8MR16fhhMYfT4tLxQU43G.png,889076,S,518486,0,0,461,,HITN,,6,375,,,titantv
+2016092,889076#S#2016092#518819,462,CINEMEXI,Cine Mexicano,https://cdn2.titantv.com/466RGBOxwymV-lNwPyOG4svzliU6sIa8kq7RhDvh0pU.png,889076,S,518819,0,0,462,,Cine Mexicano,,6,376,,,titantv
+2001658,889076#S#2001658#518498,464,UNIDEPHD,TUDN HD,https://cdn2.titantv.com/vXQVsQyYmwNyyFEWnbLayXMWZdUVy7JXEJPgXpC2eyg.png,889076,S,518498,0,0,464,,TUDN HD,,6,377,,,titantv
+2001657,889076#S#2001657#518499,464,UNIDEP,TUDN,https://cdn2.titantv.com/vXQVsQyYmwM7QO1UFfkgItqGdyJHiEsGneQP3w6xXYE.png,889076,S,518499,0,0,464,,TUDN,,6,378,,,titantv
+9485,889076#S#9485#518500,465,FOXAM,FOX Deportes,https://cdn2.titantv.com/pKy3BZqQhRnmWxaIhHupYINmoTxkE0HL.png,889076,S,518500,0,0,465,,FOX Deportes,,6,379,,,titantv
+2000934,889076#S#2000934#518516,465,FOXDEPORHD,Fox Deportes HD,https://cdn2.titantv.com/vXQVsQyYmwNu1i-WS8_Y7DxQ3WktBVhDTndinyaFRhg.png,889076,S,518516,0,0,465,,Fox Deportes HD,,6,380,,,titantv
+2002212,889076#S#2002212#518501,466,ESPNDEPHD,ESPN Deportes HD,https://cdn2.titantv.com/vXQVsQyYmwOhVqqZQBvyV5MpBnRmEpsosC9mq0Iq6Yk.png,889076,S,518501,0,0,466,,ESPN Deportes HD,,6,381,,,titantv
+9823,889076#S#9823#518502,466,ESPNDEP,ESPN Deportes,https://cdn2.titantv.com/zD0QYoBcTLDsCztUhdXA6iC-BxuJ35S8.png,889076,S,518502,0,0,466,,ESPN Deportes,,6,382,,,titantv
+2000300,889076#S#2000300#518503,469,TYC,TyC Sports,https://cdn2.titantv.com/vXQVsQyYmwMzsMaoRUO_Epnsy9sg7SbtAU3nkOUPP_M.png,889076,S,518503,0,0,469,,TyC Sports,,6,383,,,titantv
+10780,889076#S#10780#518658,472,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518658,0,0,472,,International Programming,,6,384,,,titantv
+2028978,889076#S#2028978#518659,473,ESTRTV2,Estrella News,https://cdn2.titantv.com/xqfSNVwO9RguVIzZ-02UfbB6FZj9D46aYqKoJysZYz8.png,889076,S,518659,0,0,473,,Estrella News,,6,385,,,titantv
+10780,889076#S#10780#518660,474,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518660,0,0,474,,International Programming,,6,386,,,titantv
+2005928,889076#S#2005928#518707,475,EWTNESPHD,EWTN Español HD,https://cdn2.titantv.com/vXQVsQyYmwMXVRPY_gZ8cZARzcR9cJNurvNVcoXZn3E.png,889076,S,518707,0,0,475,,EWTN Español HD,,6,387,,,titantv
+9475,889076#S#9475#518708,475,EWTNI,EWTN Español,https://cdn2.titantv.com/GROPiSSyOD6QN8kQn05ZuYz8h8gdJCUp.png,889076,S,518708,0,0,475,,EWTN Español,,6,388,,,titantv
+9188,889076#S#9188#518284,501,HBOHD,HBO HD,https://cdn2.titantv.com/-yL1IMnCJnOqteC1TZl1oZUqC_834zRa.png,889076,S,518284,0,0,501,,HBO HD,,6,389,,,titantv
+9131,889076#S#9131#518421,501,HBO,HBO,https://cdn2.titantv.com/TxuI-mGc5Zt85XHzTOJfkWlhBIgGyqE_.png,889076,S,518421,0,0,501,,HBO,,6,390,,,titantv
+9132,889076#S#9132#518422,502,HBO2,HBO 2,https://cdn2.titantv.com/TxuI-mGc5ZtGYnUOSt6bM_G4S-n2Od20.png,889076,S,518422,0,0,502,,HBO 2,,6,391,,,titantv
+10719,889076#S#10719#518340,502,HBO2HD,HBO 2 HD,https://cdn2.titantv.com/Pn3_ZxECk3paqK7LzgtE_UyVMq8ErleLvBTClh-r660.png,889076,S,518340,0,0,502,,HBO 2 HD,,6,392,,,titantv
+10757,889076#S#10757#518317,503,HBOSIGHD,HBO Signature HD,https://cdn2.titantv.com/Pn3_ZxECk3r5BtVgcWVZdaO0Jb8E9-ZRL8UR6p-6Plg.png,889076,S,518317,0,0,503,,HBO Signature HD,,6,393,,,titantv
+9133,889076#S#9133#518709,503,HBOSG,HBO Signature,https://cdn2.titantv.com/TxuI-mGc5Zs1MfWLmtKStCrPqSM4D-Ax.png,889076,S,518709,0,0,503,,HBO Signature,,6,394,,,titantv
+9641,889076#S#9641#518423,504,HBOWAL,HBO (West),https://cdn2.titantv.com/7vEd4z7IhQDN8tyVtixweiYdH4gUmQHK.png,889076,S,518423,0,0,504,,HBO (West),,6,395,,,titantv
+9190,889076#S#9190#518285,504,HBOHDP,HBO HD (West),https://cdn2.titantv.com/_g_okQ6YE0J19hvaEAKaVg9AQEqoBDt-.png,889076,S,518285,0,0,504,,HBO HD (West),,6,396,,,titantv
+9697,889076#S#9697#518424,505,HBO2W,HBO2 (West),https://cdn2.titantv.com/alz7ZcMv2zuYOweeQO6fzKQslt6tobFx.png,889076,S,518424,0,0,505,,HBO2 (West),,6,397,,,titantv
+10752,889076#S#10752#518341,505,HBO2HDW,HBO 2 HD (West),https://cdn2.titantv.com/Pn3_ZxECk3otiZTIFiFtKBQ85UHTpjqrUxQU3RKq-oE.png,889076,S,518341,0,0,505,,HBO 2 HD (West),,6,398,,,titantv
+10721,889076#S#10721#518318,506,HBOCOMHD,HBO Comedy HD,https://cdn2.titantv.com/Pn3_ZxECk3q7kFiUHf9n5B_BU5NtF9E0KPSVqDYvsLQ.png,889076,S,518318,0,0,506,,HBO Comedy HD,,6,399,,,titantv
+10759,889076#S#10759#518315,509,HBOZONHD,HBO Zone HD,https://cdn2.titantv.com/Pn3_ZxECk3o0MLP2I2AW1zqXvyC3Rc8Y6V5e39OLMRQ.png,889076,S,518315,0,0,509,,HBO Zone HD,,6,400,,,titantv
+10755,889076#S#10755#518319,511,HBOLATHD,HBO Latino HD,https://cdn2.titantv.com/Pn3_ZxECk3rLhAOyt1QyVvhc5cONQhs5IyZIYlLAxvg.png,889076,S,518319,0,0,511,,HBO Latino HD,,6,401,,,titantv
+9259,889076#S#9259#518425,511,HBOL-E,HBO Latino,https://cdn2.titantv.com/XVOtE9NZJg9uvTL4I2wFpqpvB0BBi6CK.png,889076,S,518425,0,0,511,,HBO Latino,,6,402,,,titantv
+9114,889076#S#9114#518426,515,MAXEAL,Cinemax,https://cdn2.titantv.com/bTjrsL_e5J_I6Hbt60_p2DAARxHzA2Ka.png,889076,S,518426,0,0,515,,Cinemax,,6,403,,,titantv
+9972,889076#S#9972#518286,515,MAX-EHD,Cinemax HD,https://cdn2.titantv.com/eiNJNplL0Sa0zNAemumQSDB-6d6LSgaq.png,889076,S,518286,0,0,515,,Cinemax HD,,6,404,,,titantv
+9973,889076#S#9973#518287,516,MAXHDW,Cinemax HD (West),https://cdn2.titantv.com/eiNJNplL0SZoq249nz0ASQwXMPDq6254.png,889076,S,518287,0,0,516,,Cinemax HD (West),,6,405,,,titantv
+9665,889076#S#9665#518427,516,MAXWAL,Cinemax (West),https://cdn2.titantv.com/raz78cZC6PObfccubSHXGza7CnkbRrkP.png,889076,S,518427,0,0,516,,Cinemax (West),,6,406,,,titantv
+9115,889076#S#9115#518428,517,MMX-E,MoreMax,https://cdn2.titantv.com/bTjrsL_e5J9JKtUlXB_cRXBggHsCeCFR.png,889076,S,518428,0,0,517,,MoreMax,,6,407,,,titantv
+10761,889076#S#10761#518320,517,MOREMAXHD,MoreMax HD,https://cdn2.titantv.com/Pn3_ZxECk3oefXtqzErZ2zJqzcVexsL1k0Hshwn-phY.png,889076,S,518320,0,0,517,,MoreMax HD,,6,408,,,titantv
+10747,889076#S#10747#518321,519,ACTMAXHD,ActionMax HD,https://cdn2.titantv.com/Pn3_ZxECk3p7ikk51O8MX7Y1U39oBrV0wCs9B-d2I14.png,889076,S,518321,0,0,519,,ActionMax HD,,6,409,,,titantv
+10750,889076#S#10750#518322,520,5STARMAXHD,5StarMax HD,https://cdn2.titantv.com/Pn3_ZxECk3ryLy0frgtTwnlc_gyQBifOTbNNDC5EsTM.png,889076,S,518322,0,0,520,,5StarMax HD,,6,410,,,titantv
+2004178,889076#S#2004178#518456,523,MAXLATHD,Cinemax HD (Latino),https://cdn2.titantv.com/vXQVsQyYmwPOHDN6RJ8aGmvpyc1leCHc4B9Lcpqsumw.png,889076,S,518456,0,0,523,,Cinemax HD (Latino),,6,411,,,titantv
+2004177,889076#S#2004177#518710,523,MAXLAT,Cinemax (Latino),https://cdn2.titantv.com/vXQVsQyYmwMWqE_AmjYHXCjKuhFTWSnbHX5jLvxJ8vw.png,889076,S,518710,0,0,523,,Cinemax (Latino),,6,412,,,titantv
+9199,889076#S#9199#518491,525,STRZ-E,Starz,https://cdn2.titantv.com/_g_okQ6YE0IzTy01mJ6J6XqVjVDJxlQP.png,889076,S,518491,0,0,525,,Starz,,6,413,,,titantv
+9982,889076#S#9982#518492,525,STZHD,Starz HD,https://cdn2.titantv.com/n9X8kWNK6EYegEoDopGUOGFHacaiPxPi.png,889076,S,518492,0,0,525,,Starz HD,,6,414,,,titantv
+9593,889076#S#9593#518493,526,STRZ-W,Starz (West),https://cdn2.titantv.com/38bM4SEL9OItpZUP12kNHoE91YRmCTHX.png,889076,S,518493,0,0,526,,Starz (West),,6,415,,,titantv
+9983,889076#S#9983#518494,526,STZHDW,Starz HD (West),https://cdn2.titantv.com/n9X8kWNK6EYMJTxrxi8bKwUw2_SGm6ub.png,889076,S,518494,0,0,526,,Starz HD (West),,6,416,,,titantv
+10507,889076#S#10507#518495,527,STARZFAMHD,STARZ Kids & Family HD,https://cdn2.titantv.com/RKFHyjGy9fwPJUVBN2skUsLoc1gBPwXtxaOb4ua2zHQ.png,889076,S,518495,0,0,527,,STARZ Kids & Family HD,,6,417,,,titantv
+10506,889076#S#10506#518496,528,STZCHD,Starz Comedy HD,https://cdn2.titantv.com/RKFHyjGy9fyuzZushZst6dyalJLmr83srbMeFkpkw6k.png,889076,S,518496,0,0,528,,Starz Comedy HD,,6,418,,,titantv
+9620,889076#S#9620#518429,529,STRZED,Starz Edge,https://cdn2.titantv.com/PRm2NMKOQU3hXtb4kbV71OtA-yQx3tMm.png,889076,S,518429,0,0,529,,Starz Edge,,6,419,,,titantv
+10811,889076#S#10811#518288,529,STZEHD,Starz Edge HD,https://cdn2.titantv.com/IAh5p6rdd42kSlpGW228E1PG-RmQJCU5KCXt3a1T9kM.png,889076,S,518288,0,0,529,,Starz Edge HD,,6,420,,,titantv
+9648,889076#S#9648#518430,530,STRZBK,Starz InBlack,https://cdn2.titantv.com/7vEd4z7IhQBt5khtI1I1Jm6eY_zx7Dj5.png,889076,S,518430,0,0,530,,Starz InBlack,,6,421,,,titantv
+2000254,889076#S#2000254#518342,530,STARZBLKHD,Starz InBlack HD,https://cdn2.titantv.com/vXQVsQyYmwOmtTiwnqbaQ0z0w4gMYKErLDz5BR4VDhg.png,889076,S,518342,0,0,530,,Starz InBlack HD,,6,422,,,titantv
+2000067,889076#S#2000067#518343,531,STARZCINHD,Starz Cinema HD,https://cdn2.titantv.com/vXQVsQyYmwPCwyG80ycwM5IJOITWsMQu_ETL6bmN-1w.png,889076,S,518343,0,0,531,,Starz Cinema HD,,6,423,,,titantv
+10015,889076#S#10015#518344,535,ENCHD,STARZ ENCORE HD,https://cdn2.titantv.com/b9S4IRn_KHxE_VuJnyi3WIiO7DxXCg2IixW_-W8UegU.png,889076,S,518344,0,0,535,,STARZ ENCORE HD,,6,424,,,titantv
+9124,889076#S#9124#518431,535,ENC-E,STARZ ENCORE,https://cdn2.titantv.com/FSy7bLYOFXmzFFOLO4gSw5BGBVz6DjZp.png,889076,S,518431,0,0,535,,STARZ ENCORE,,6,425,,,titantv
+9640,889076#S#9640#518289,536,ENC-W,STARZ ENCORE (West),https://cdn2.titantv.com/7vEd4z7IhQBelol0dEh2L_9gnzwqLNXv.png,889076,S,518289,0,0,536,,STARZ ENCORE (West),,6,426,,,titantv
+2000434,889076#S#2000434#518661,536,ENCOREHDW,STARZ ENCORE HD (West),https://cdn2.titantv.com/vXQVsQyYmwOzP29DEz2b9HSJNy1WUTPCMMfDLahFtT0.png,889076,S,518661,0,0,536,,STARZ ENCORE HD (West),,6,427,,,titantv
+2005489,889076#S#2005489#518662,537,ENCRCLHD,STARZ ENCORE Classic HD,https://cdn2.titantv.com/vXQVsQyYmwMxQM56teUqZ3Trbg_3x5nkRWiucPEhf9M.png,889076,S,518662,0,0,537,,STARZ ENCORE Classic HD,,6,428,,,titantv
+9205,889076#S#9205#518290,537,ENCLOV,STARZ ENCORE Classic,https://cdn2.titantv.com/W7othISwhEidsPQpB-Zf7MKxjJMRpt1M.png,889076,S,518290,0,0,537,,STARZ ENCORE Classic,,6,429,,,titantv
+9578,889076#S#9578#518291,538,ENCWES,STARZ ENCORE Westerns,https://cdn2.titantv.com/dnpjvyQAJ09FzggWXjN3k4YBKAhkgjYC.png,889076,S,518291,0,0,538,,STARZ ENCORE Westerns,,6,430,,,titantv
+2015500,889076#S#2015500#518663,538,ENCRWSTHD,STARZ ENCORE Westerns HD,https://cdn2.titantv.com/466RGBOxwyl6-oi3Cz1p_G8oF2l68Q2eyrKZBiQ_RSw.png,889076,S,518663,0,0,538,,STARZ ENCORE Westerns HD,,6,431,,,titantv
+2005488,889076#S#2005488#518664,539,ENCORSHD,STARZ ENCORE Suspense HD,https://cdn2.titantv.com/vXQVsQyYmwNR3rfgdIkwTcKTMfVgNBb8AQmMnx61LXM.png,889076,S,518664,0,0,539,,STARZ ENCORE Suspense HD,,6,432,,,titantv
+9206,889076#S#9206#518292,539,ENCMYS,STARZ ENCORE Suspense,https://cdn2.titantv.com/W7othISwhEiKvh8ZIG_EhK2K4Ql05gur.png,889076,S,518292,0,0,539,,STARZ ENCORE Suspense,,6,433,,,titantv
+9208,889076#S#9208#518293,540,ENCDRM,STARZ ENCORE Black,https://cdn2.titantv.com/W7othISwhEiKn1j8e_6W6cxECoBlQgXo.png,889076,S,518293,0,0,540,,STARZ ENCORE Black,,6,434,,,titantv
+2003365,889076#S#2003365#518665,540,DRAMAHD,STARZ ENCORE Black HD,https://cdn2.titantv.com/vXQVsQyYmwN6pqN990yPL5DD9J2csBxauFposW1FvZA.png,889076,S,518665,0,0,540,,STARZ ENCORE Black HD,,6,435,,,titantv
+9209,889076#S#9209#518294,541,ENCACT,STARZ ENCORE Action,https://cdn2.titantv.com/W7othISwhEgl4yaD8Eh5yhAYoV_5iZ_g.png,889076,S,518294,0,0,541,,STARZ ENCORE Action,,6,436,,,titantv
+2003332,889076#S#2003332#518453,541,ACTIONHD,STARZ ENCORE Action HD,https://cdn2.titantv.com/vXQVsQyYmwMEnQL5ZxRUal-vdToWChpRhfEALn2sxSc.png,889076,S,518453,0,0,541,,STARZ ENCORE Action HD,,6,437,,,titantv
+9211,889076#S#9211#518295,542,ENCORFM,STARZ ENCORE Family,https://cdn2.titantv.com/nWzyKbO9PKs4opq7u38CGd4u8sJ22iUc.png,889076,S,518295,0,0,542,,STARZ ENCORE Family,,6,438,,,titantv
+2012207,889076#S#2012207#518666,542,ENCORFMHD,STARZ ENCORE Family HD,https://cdn2.titantv.com/466RGBOxwymzb6EK-5K0-MzHQXG5b94p5q4oZcToe98.png,889076,S,518666,0,0,542,,STARZ ENCORE Family HD,,6,439,,,titantv
+9508,889076#S#9508#518296,545,SHOHD,Paramount+ with Showtime HD,https://cdn2.titantv.com/5psouEknXlDBjf-zENtWDWr6xEbQ4jqt.png,889076,S,518296,0,0,545,,Paramount+ with Showtime HD,,6,440,,,titantv
+9242,889076#S#9242#518432,545,SHOEAL,Paramount+ with Showtime,https://cdn2.titantv.com/F39KHOdKet_uQqZaTVClp-7JECjZvRhD.png,889076,S,518432,0,0,545,,Paramount+ with Showtime,,6,441,,,titantv
+9642,889076#S#9642#518433,546,SHOWAL,Paramount+ with Showtime (West),https://cdn2.titantv.com/7vEd4z7IhQAFO3bBbSIFM9IfQu2JrjBx.png,889076,S,518433,0,0,546,,Paramount+ with Showtime (West),,6,442,,,titantv
+9890,889076#S#9890#518297,546,SHOHDP,Paramount+ with Showtime HD (West),https://cdn2.titantv.com/fIdb-wc0-AcfJzNk-r8IDE5DtlCPDZOb.png,889076,S,518297,0,0,546,,Paramount+ with Showtime HD (West),,6,443,,,titantv
+10741,889076#S#10741#518298,547,SHO2XEHD,Showtime 2 HD,https://cdn2.titantv.com/Pn3_ZxECk3rEvyuRegJJGAB_n12SQ8z29mUX3BN_lcE.png,889076,S,518298,0,0,547,,Showtime 2 HD,,6,444,,,titantv
+9581,889076#S#9581#518434,547,SHO2XE,Showtime 2,https://cdn2.titantv.com/N6jgQcbBymWLqEWyq4UNGxHWlUnxMris.png,889076,S,518434,0,0,547,,Showtime 2,,6,445,,,titantv
+10769,889076#S#10769#518299,548,SHWCASEHD,SHOxBET HD,https://cdn2.titantv.com/Pn3_ZxECk3o4PQXq6xLpp8hXM80Q_MHDy4p7aT4tHRI.png,889076,S,518299,0,0,548,,SHOxBET HD,,6,446,,,titantv
+10771,889076#S#10771#518300,549,SHOWEXHD,Showtime Extreme HD,https://cdn2.titantv.com/Pn3_ZxECk3rCutUDfTr7CVuxo173epHMDwZ5A8OKGyA.png,889076,S,518300,0,0,549,,Showtime Extreme HD,,6,447,,,titantv
+9446,889076#S#9446#518435,549,SHOX-E,Showtime Extreme,https://cdn2.titantv.com/yleqYwn9bo1C267xj4N8Djt4McUOf-4r.png,889076,S,518435,0,0,549,,Showtime Extreme,,6,448,,,titantv
+11099,889076#S#11099#518345,550,SHOWBEYHD,SHOWTIME SHOWCASE HD,https://cdn2.titantv.com/3Qf4k1zIocDRIcyoZHVFWvMgSUDA1bEd_2i-1DSo2aA.png,889076,S,518345,0,0,550,,SHOWTIME SHOWCASE HD,,6,449,,,titantv
+11120,889076#S#11120#518346,551,SHONXTHD,Showtime Next HD,https://cdn2.titantv.com/wJS-kTqT8EIk5CoRBnBPdicsg0lJHm4B40IOF-jBoCs.png,889076,S,518346,0,0,551,,Showtime Next HD,,6,450,,,titantv
+2019514,889076#S#2019514#518667,552,SHOWFAMHD,SHOWTIME FAMILY ZONE HD,https://cdn2.titantv.com/466RGBOxwykK_bL8jcSxO7_WYgDC8Vew4QxnBzeVKMU.png,889076,S,518667,0,0,552,,SHOWTIME FAMILY ZONE HD,,6,451,,,titantv
+10006,889076#S#10006#518457,553,TMCHD,The Movie Channel HD,https://cdn2.titantv.com/b9S4IRn_KHzmEpTSaGbEUCUc9r2w53tmySdfhYLJyJY.png,889076,S,518457,0,0,553,,The Movie Channel HD,,6,452,,,titantv
+9247,889076#S#9247#518458,553,TMCEAL,The Movie Channel,https://cdn2.titantv.com/F39KHOdKet9J0TKpZX-ongLx8CBYSN-s.png,889076,S,518458,0,0,553,,The Movie Channel,,6,453,,,titantv
+9598,889076#S#9598#518459,554,TMCWAL,The Movie Channel West,https://cdn2.titantv.com/38bM4SEL9OJsJzEXOH6pAJKizw2TdBwc.png,889076,S,518459,0,0,554,,The Movie Channel West,,6,454,,,titantv
+10768,889076#S#10768#518668,554,TMCWHD,The Movie Channel HD (West),https://cdn2.titantv.com/Pn3_ZxECk3qdvnSqCiNhhY4iM1SdPQjEXjWnhQRwv6I.png,889076,S,518668,0,0,554,,The Movie Channel HD (West),,6,455,,,titantv
+9582,889076#S#9582#518711,555,TMC2XE,The Movie Channel Xtra,https://cdn2.titantv.com/N6jgQcbBymUPvEUD_iHMBMfO9kDtq9DK.png,889076,S,518711,0,0,555,,The Movie Channel Xtra,,6,456,,,titantv
+10770,889076#S#10770#518460,555,TMCXTRAHD,The Movie Channel Xtra HD,https://cdn2.titantv.com/Pn3_ZxECk3r64c6hw0hhhkudTOOkOuF-MSEL4Y0PuQw.png,889076,S,518460,0,0,555,,The Movie Channel Xtra HD,,6,457,,,titantv
+9128,889076#S#9128#518461,556,FLIX-E,Flix,https://cdn2.titantv.com/FSy7bLYOFXnLhW1ZxFLvqG3Rycl8muZx.png,889076,S,518461,0,0,556,,Flix,,6,458,,,titantv
+2020622,889076#S#2020622#518669,556,FLIXHD,Flix HD,https://cdn2.titantv.com/xqfSNVwO9RhTBj6G5l27gSQjaIj1G4n7GlMoKKlgu8c.png,889076,S,518669,0,0,556,,Flix HD,,6,459,,,titantv
+10993,889076#S#10993#518712,558,EPIX,MGM+,https://cdn2.titantv.com/HkN_AUQo8Ooni6TQtxNdnDg7_3P3y4i0q2nj85zkrlc.png,889076,S,518712,0,0,558,,MGM+,,6,460,,,titantv
+10996,889076#S#10996#518713,558,EPIXHD,MGM+ HD,https://cdn2.titantv.com/HkN_AUQo8OoSGLxVXt4ntPDY6trCdoUZxUnGXT28X8k.png,889076,S,518713,0,0,558,,MGM+ HD,,6,461,,,titantv
+11092,889076#S#11092#518714,559,EPIXIIHD,MGM+ Hits HD,https://cdn2.titantv.com/3Qf4k1zIocAthWKrND3pifUMa_J7ifdfVo6l4781ed4.png,889076,S,518714,0,0,559,,MGM+ Hits HD,,6,462,,,titantv
+2000997,889076#S#2000997#518715,559,EPIX2,MGM+ Hits,https://cdn2.titantv.com/vXQVsQyYmwOZHbGMy964Ky4fM4eGQX-icPZwF7UCvUw.png,889076,S,518715,0,0,559,,MGM+ Hits,,6,463,,,titantv
+2003456,889076#S#2003456#518716,560,EPIX3HD,MGM+ Marquee HD,https://cdn2.titantv.com/vXQVsQyYmwMuWhAy47A_NljnHY4cstntGjyzt8HChFk.png,889076,S,518716,0,0,560,,MGM+ Marquee HD,,6,464,,,titantv
+9470,889076#S#9470#518670,563,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518670,0,0,563,,Local Access Programming,,6,465,,,titantv
+2020452,889076#S#2020452#518671,564,HALLDRM,Hallmark Family,https://cdn2.titantv.com/xqfSNVwO9RhfqNMqqNz5f7dnQ7A-3ml-5FfEKOo_BKY.png,889076,S,518671,0,0,564,,Hallmark Family,,6,466,,,titantv
+2020453,889076#S#2020453#518568,564,HALLDRMHD,Hallmark Family HD,https://cdn2.titantv.com/xqfSNVwO9RgvzdAaDi0IHwpQ_i290IyfeWwcVqJrsIo.png,889076,S,518568,0,0,564,,Hallmark Family HD,,6,467,,,titantv
+10714,889076#S#10714#518462,565,HALLMVHD,Hallmark Mystery HD,https://cdn2.titantv.com/Pn3_ZxECk3rghaCbaBKM04b-sGZ13_xwX2Per5_PSzw.png,889076,S,518462,0,0,565,,Hallmark Mystery HD,,6,468,,,titantv
+9943,889076#S#9943#518463,566,HDNTM,HDNet Movies,https://cdn2.titantv.com/T2rwZ_tFjMHF4zcHp_wr6YQQI-A4abgy.png,889076,S,518463,0,0,566,,HDNet Movies,,6,469,,,titantv
+2000144,889076#S#2000144#518464,568,SONYMOVHD,Sony Movie Channel HD,https://cdn2.titantv.com/vXQVsQyYmwNAyNG-aFYmrVEGXYFx160X8lWq-txou3Y.png,889076,S,518464,0,0,568,,Sony Movie Channel HD,,6,470,,,titantv
+10783,889076#S#10783#518465,570,SMITHSONHD,Smithsonian HD,https://cdn2.titantv.com/Pn3_ZxECk3pCNXoi2w0GmN2ZOycBUVhjGdhzMDotzi0.png,889076,S,518465,0,0,570,,Smithsonian HD,,6,471,,,titantv
+10562,889076#S#10562#518672,570,SMITHSON,Smithsonian,https://cdn2.titantv.com/RKFHyjGy9fyT4qTXS4vbc6cH_B-_DIaPo-u9fVSyxSk.png,889076,S,518672,0,0,570,,Smithsonian,,6,472,,,titantv
+10313,889076#S#10313#518673,571,CRIMEINV,Crime & Investigation Network,https://cdn2.titantv.com/sCvKAwnrmd9CWjBTKmB8Aw4dwcMNsyu6xHICczcsHWQ.png,889076,S,518673,0,0,571,,Crime & Investigation Network,,6,473,,,titantv
+10868,889076#S#10868#518466,571,CRIMEINVHD,Crime & Investigation Network HD,https://cdn2.titantv.com/IAh5p6rdd41FfPjOpHbwYNf_kk6bSXDx_zEbifm7B-g.png,889076,S,518466,0,0,571,,Crime & Investigation Network HD,,6,474,,,titantv
+10315,889076#S#10315#518467,572,PALLADIA,MTV Live,https://cdn2.titantv.com/sCvKAwnrmd_vhogN4-6G2J_pUalvj8EKqaT647jauF8.png,889076,S,518467,0,0,572,,MTV Live,,6,475,,,titantv
+10943,889076#S#10943#518468,573,SHORTSHD,Shorts HD,https://cdn2.titantv.com/HkN_AUQo8Oocs_O2d8_50ax8yS8afTvG60sGDNX3gqY.png,889076,S,518468,0,0,573,,Shorts HD,,6,476,,,titantv
+9470,889076#S#9470#518674,600,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,889076,S,518674,0,0,600,,Local Access Programming,,6,477,,,titantv
+2014509,889076#S#2014509#518675,602,TVGAMEHD,FanDuel TV HD,https://cdn2.titantv.com/466RGBOxwyknULNEyNpT2IFoSEbENx4kgjN6UwPfLrY.png,889076,S,518675,0,0,602,,FanDuel TV HD,,6,478,,,titantv
+2010411,889076#S#2010411#518676,603,COWBOYHD,Cowboy Channel HD,https://cdn2.titantv.com/466RGBOxwylPsQgtsvbBWypA-tvffKt4WsUab3hd88E.png,889076,S,518676,0,0,603,,Cowboy Channel HD,,6,479,,,titantv
+9127,889076#S#9127#518559,603,COWBOY,Cowboy Channel,https://cdn2.titantv.com/FSy7bLYOFXnWZ2FHx2_APo5uggEoVVSx.png,889076,S,518559,0,0,603,,Cowboy Channel,,6,480,,,titantv
+2015355,889076#S#2015355#518677,604,PURSUITHD,Pursuit Channel HD,https://cdn2.titantv.com/466RGBOxwynOjPTyXVjN2PNXxQmu1aWgh1xgnalyUsk.png,889076,S,518677,0,0,604,,Pursuit Channel HD,,6,481,,,titantv
+11103,889076#S#11103#518578,604,PURSUIT,Pursuit Channel,https://cdn2.titantv.com/wJS-kTqT8EJfQWOglTh3ZCPrNlNuYL8CWUqiFA09rRc.png,889076,S,518578,0,0,604,,Pursuit Channel,,6,482,,,titantv
+11017,889076#S#11017#518678,605,SPRTMANHD,Sportsman Channel HD,https://cdn2.titantv.com/3Qf4k1zIocANirx3gp4zeADCmBrWzKFjAcvBqsOoXdU.png,889076,S,518678,0,0,605,,Sportsman Channel HD,,6,483,,,titantv
+10163,889076#S#10163#518301,605,SPTMAN,Sportsman Channel,https://cdn2.titantv.com/BCVMVGGMFK57v8hEQe9O0GOqoR6y40KtxVStHRz-woI.png,889076,S,518301,0,0,605,,Sportsman Channel,,6,484,,,titantv
+10211,889076#S#10211#518542,606,OUTHDE,Outdoor Channel HD,https://cdn2.titantv.com/Qmuz3w49Tae-DQmtoHqcF5jCjZpLZfMB2BD3NXd03X0.png,889076,S,518542,0,0,606,,Outdoor Channel HD,,6,485,,,titantv
+9706,889076#S#9706#518530,606,OUTDRE,Outdoor Channel,https://cdn2.titantv.com/RyHPndg9kiW3ecStY-waNtviakqdbv9c.png,889076,S,518530,0,0,606,,Outdoor Channel,,6,486,,,titantv
+10505,889076#S#10505#518302,610,BIG10HD,Big Ten Network HD,https://cdn2.titantv.com/RKFHyjGy9fzyo8BJf-bmLZw95wJtQWH4GVTgc9eKjjU.png,889076,S,518302,0,0,610,,Big Ten Network HD,,6,487,,,titantv
+10504,889076#S#10504#518436,610,BIG10,Big Ten Network,https://cdn2.titantv.com/RKFHyjGy9fwu3-We4Vgqw0VKOyzKiVxKJsqbV6VqCro.png,889076,S,518436,0,0,610,,Big Ten Network,,6,488,,,titantv
+2007167,889076#S#2007167#518482,611,SECNETHD,SEC Network HD,https://cdn2.titantv.com/vXQVsQyYmwN-Plsmjd2x2xW5gbWzc487mvxCSWgNBM8.png,889076,S,518482,0,0,611,,SEC Network HD,,6,489,,,titantv
+2007166,889076#S#2007166#518483,611,SECNET,SEC Network,https://cdn2.titantv.com/vXQVsQyYmwOKzjRptCl5QtnGJOkkjlae-K4f--2MmX8.png,889076,S,518483,0,0,611,,SEC Network,,6,490,,,titantv
+2024244,889076#S#2024244#518679,612,ACCN,ACC Network,https://cdn2.titantv.com/xqfSNVwO9RjL25P1suHSHzgqq45FDlLA3h4lWbd61j4.png,889076,S,518679,0,0,612,,ACC Network,,6,491,,,titantv
+2024245,889076#S#2024245#518583,612,ACCNHD,ACC Network HD,https://cdn2.titantv.com/xqfSNVwO9Ri0N7vOKNLyG2HiC9-L9xrdFyuQMaWJwlI.png,889076,S,518583,0,0,612,,ACC Network HD,,6,492,,,titantv
+10168,889076#S#10168#518437,618,FOXSPT2,FOX Sports 2,https://cdn2.titantv.com/BCVMVGGMFK4QzrQ8dQc7kL3apsbZ-nmPtPuvt7DMjOs.png,889076,S,518437,0,0,618,,FOX Sports 2,,6,493,,,titantv
+10910,889076#S#10910#518303,618,FOXS2HD,FOX Sports 2 HD,https://cdn2.titantv.com/HkN_AUQo8Orlmub5_zknP6omtIdXioLZ4-Muyi8C-HM.png,889076,S,518303,0,0,618,,FOX Sports 2 HD,,6,494,,,titantv
+2014219,889076#S#2014219#518531,623,ONEWORLD,Next Level Sports,https://cdn2.titantv.com/466RGBOxwylono_p52vgT_N4Ud-xLp6t6ELlEUU_KHw.png,889076,S,518531,0,0,623,,Next Level Sports,,6,495,,,titantv
+2031841,889076#S#2031841#518694,625,WILLOW,Willow,https://cdn2.titantv.com/4GLjWWYP_XoHo2OgHfNJgMz1f5YRLsG3-ElTjeuENVg.png,889076,S,518694,0,0,625,,Willow,,6,496,,,titantv
+10187,889076#S#10187#518695,626.1,SPOPRO,Sports Programming,https://cdn2.titantv.com/BCVMVGGMFK6-vHT8Uw3LHW8DoER8yhIy6d-W17ZS63U.png,889076,S,518695,626,1,626,,Sports Programming,,5,497,,,titantv
+10013,889076#S#10013#518808,628,NESNHD,New England Sports Network HD,https://cdn2.titantv.com/b9S4IRn_KHz3DBorHI4KHTIW52OSRuLqaAC8WpQGsqI.png,889076,S,518808,0,0,628,,New England Sports Network HD,,6,498,,,titantv
+9233,889076#S#9233#518438,628,NESN,New England Sports Network,https://cdn2.titantv.com/aeWpkrbz5M3DuMDksd_7gYXzuZy_FlCb.png,889076,S,518438,0,0,628,,New England Sports Network,,6,499,,,titantv
+10283,889076#S#10283#518439,630,CSNNEHD,NBC Sports Boston HD,https://cdn2.titantv.com/Qmuz3w49TadLNIX_3lybFdaqdNsVGHPfm5K1zzQ0jhs.png,889076,S,518439,0,0,630,,NBC Sports Boston HD,,6,500,,,titantv
+9682,889076#S#9682#518347,630,CSNE-1,NBC Sports Boston,https://cdn2.titantv.com/2xuaXE8sUD4GGFOhPVKiVF-G3kkpDX5O.png,889076,S,518347,0,0,630,,NBC Sports Boston,,6,501,,,titantv
+9573,889076#S#9573#518717,631,YESTV,Yankees Entertainment and Sports Network,https://cdn2.titantv.com/dnpjvyQAJ08UjQ-MUqCAujPbpy1QAE_F.png,889076,S,518717,0,0,631,,Yankees Entertainment and Sports Network,,6,502,,,titantv
+10213,889076#S#10213#518718,631,YESHD,Yankees Entertainment and Sports Network HD,https://cdn2.titantv.com/Qmuz3w49TafbNsvHKlurOyKLFp73kHfaEwOXtA2CILA.png,889076,S,518718,0,0,631,,Yankees Entertainment and Sports Network HD,,6,503,,,titantv
+9228,889076#S#9228#518719,634,MSG,MSG,https://cdn2.titantv.com/1Y7N9ao7dxBYlg9WCxikWNlmGguyRjeL.png,889076,S,518719,0,0,634,,MSG,,6,504,,,titantv
+10490,889076#S#10490#518720,634,MSGHD,MSG HD,https://cdn2.titantv.com/Ey0fCiOfdHyn4NTxsz92KNXR5m02HOK2a5IJgsRZNiU.png,889076,S,518720,0,0,634,,MSG HD,,6,505,,,titantv
+10187,889076#S#10187#518721,635,SPOPRO,Sports Programming,https://cdn2.titantv.com/BCVMVGGMFK6-vHT8Uw3LHW8DoER8yhIy6d-W17ZS63U.png,889076,S,518721,0,0,635,,Sports Programming,,6,506,,,titantv
+10324,889076#S#10324#518722,639,SNYHD,SportsNet New York HD,https://cdn2.titantv.com/sCvKAwnrmd9ixv7Q-gzF5U2BAixmWklh7Jc5UUIVe6s.png,889076,S,518722,0,0,639,,SportsNet New York HD,,6,507,,,titantv
+10320,889076#S#10320#518723,639,SNY,SportsNet New York,https://cdn2.titantv.com/sCvKAwnrmd9PylAD9IejkHvvW-fpqCXeLXhh8fufCr8.png,889076,S,518723,0,0,639,,SportsNet New York,,6,508,,,titantv
+10800,889076#S#10800#518724,640,MASNHD,Mid-Atlantic Sports Network HD,https://cdn2.titantv.com/IAh5p6rdd406y_pajqPplGlz3VjOdCFeyd5b-18HF8c.png,889076,S,518724,0,0,640,,Mid-Atlantic Sports Network HD,,6,509,,,titantv
+10335,889076#S#10335#518725,640,MASN,Mid-Atlantic Sports Network,https://cdn2.titantv.com/sCvKAwnrmd_8qqKMlHhG78sl7jf3OdFiUZ37H1h6nd4.png,889076,S,518725,0,0,640,,Mid-Atlantic Sports Network,,6,510,,,titantv
+9974,889076#S#9974#518726,642,CSNMAHD,Monumental Sports Network HD,https://cdn2.titantv.com/eiNJNplL0SaWOfUGg0EyQDFV_HfINPdx.png,889076,S,518726,0,0,642,,Monumental Sports Network HD,,6,511,,,titantv
+9490,889076#S#9490#518727,642,CSNMA,Monumental Sports Network,https://cdn2.titantv.com/ubDZO5A9-kLpc_4Qy6TCO0LccjaTv8Q8.png,889076,S,518727,0,0,642,,Monumental Sports Network,,6,512,,,titantv
+10458,889076#S#10458#518728,659,ROOTPTHD,SportsNet Pittsburgh HD,https://cdn2.titantv.com/Ey0fCiOfdHxyJcBSCFzUpiT3nFIObV-EIfkHNnNTCAQ.png,889076,S,518728,0,0,659,,SportsNet Pittsburgh HD,,6,513,,,titantv
+9630,889076#S#9630#518729,659,ROOTPT,SportsNet Pittsburgh,https://cdn2.titantv.com/7DJVV6jqBtf-VNZzM1eIChME9ogZXdeC.png,889076,S,518729,0,0,659,,SportsNet Pittsburgh,,6,514,,,titantv
+2033302,889076#S#2033302#518803,662,CLEGMLB,Cleveland Guardians,https://cdn2.titantv.com/4GLjWWYP_Xrc0UXySm17puLO7CDsxGVCacy3iK6zUqc.png,889076,S,518803,0,0,662,,Cleveland Guardians,,6,515,,,titantv
+2026292,889076#S#2026292#518730,664,MARQHD,Marquee Sports Network HD,https://cdn2.titantv.com/xqfSNVwO9Rgz07dyCYK2cN0Q7gv2LHdAomQ0CrhNtJE.png,889076,S,518730,0,0,664,,Marquee Sports Network HD,,6,516,,,titantv
+2026291,889076#S#2026291#518731,664,MARQ,Marquee Sports Network,https://cdn2.titantv.com/xqfSNVwO9RigykbjodkTizEonK79DsZTNAqzPDwVKx8.png,889076,S,518731,0,0,664,,Marquee Sports Network,,6,517,,,titantv
+2033021,889076#S#2033021#518804,668.3,MNNTMLB,Minnesota Twins,https://cdn2.titantv.com/4GLjWWYP_Xpkwej3Yh_s050IRjjhFSJgz85mg0onRZA.png,889076,S,518804,668,3,668,,Minnesota Twins,,5,518,,,titantv
+2007809,889076#S#2007809#518732,674,Space City Home Network,Space City Home Network,https://cdn2.titantv.com/vXQVsQyYmwOwhCPz5WXozpDSFSmR7RTmsbK0BLZmjAk.png,889076,S,518732,0,0,674,,Space City Home Network,,6,519,,,titantv
+2007810,889076#S#2007810#518733,674,SCHNHD,Space City Home Network HD,https://cdn2.titantv.com/vXQVsQyYmwOIZl5WEaXiKGOnrLAnQr351FhnK5txdxs.png,889076,S,518733,0,0,674,,Space City Home Network HD,,6,520,,,titantv
+2033303,889076#S#2033303#518805,677,TEXRMLB,Texas Rangers,https://cdn2.titantv.com/4GLjWWYP_XrkmN98c_EmlALif5Dl6xWT9i6q3zUj0gA.png,889076,S,518805,0,0,677,,Texas Rangers,,6,521,,,titantv
+10118,889076#S#10118#518734,681,ALTNET,Altitude Sports,https://cdn2.titantv.com/BCVMVGGMFK4nhPWc23_yBKnDV2B5oPPKONLEuYYHoHQ.png,889076,S,518734,0,0,681,,Altitude Sports,,6,522,,,titantv
+10270,889076#S#10270#518735,681,ALTNETHD,Altitude Sports HD,https://cdn2.titantv.com/Qmuz3w49Tad5GJZh94fZ_JDooC1a7MuGCq3cAu5qtz8.png,889076,S,518735,0,0,681,,Altitude Sports HD,,6,523,,,titantv
+2006221,889076#S#2006221#518736,690,SpectSportLA,Spectrum SportsNet LA (Dodgers),https://cdn2.titantv.com/vXQVsQyYmwOyoR841dTydi4Ngjgx3iz7Curp5IvCk9k.png,889076,S,518736,0,0,690,,Spectrum SportsNet LA (Dodgers),,6,524,,,titantv
+2006352,889076#S#2006352#518737,690,SPORTNLAHD,Spectrum SportsNet LA HD (Dodgers),https://cdn2.titantv.com/vXQVsQyYmwMv-4z_FLeJE7007FBqiDc30LIodufPPOc.png,889076,S,518737,0,0,690,,Spectrum SportsNet LA HD (Dodgers),,6,525,,,titantv
+2002399,889076#S#2002399#518738,691,TWCLAHD,Spectrum SportsNet HD,https://cdn2.titantv.com/vXQVsQyYmwPUyS3Hf5R3cE21gKgQDthNWtdhe9lHhwo.png,889076,S,518738,0,0,691,,Spectrum SportsNet HD,,6,526,,,titantv
+2002395,889076#S#2002395#518739,691,SpecSportNet,Spectrum SportsNet,https://cdn2.titantv.com/vXQVsQyYmwPAmr-98lMet_JB6mPW397u3e6NMFHWdu0.png,889076,S,518739,0,0,691,,Spectrum SportsNet,,6,527,,,titantv
+10218,889076#S#10218#518740,692,ABTHD,Angels Broadcast Television HD,https://cdn2.titantv.com/Qmuz3w49TafAnSDQuBEsdZidj_ON31tUAdLTDotl8kQ.png,889076,S,518740,0,0,692,,Angels Broadcast Television HD,,6,528,,,titantv
+9235,889076#S#9235#518741,692,ABT,Angels Broadcast Television,https://cdn2.titantv.com/aeWpkrbz5M2jCeqJcQ1Ds8YMu1vcpfBR.png,889076,S,518741,0,0,692,,Angels Broadcast Television,,6,529,,,titantv
+10127,889076#S#10127#518742,696,CSNBAHD,NBC Sports Bay Area HD,https://cdn2.titantv.com/BCVMVGGMFK6Ih7wCMjinAyZbPPjPVekY4qrRS3OvwLI.png,889076,S,518742,0,0,696,,NBC Sports Bay Area HD,,6,530,,,titantv
+9241,889076#S#9241#518743,696,CSNBA,NBC Sports Bay Area,https://cdn2.titantv.com/F39KHOdKet80gASyaHmpubijZLgakUJ3.png,889076,S,518743,0,0,696,,NBC Sports Bay Area,,6,531,,,titantv
+10182,889076#S#10182#518744,698,CSNCAL,NBC Sports California,https://cdn2.titantv.com/BCVMVGGMFK4yIhOwHrGwhSeGQ2QwFoEAJ4ocsyLcKCg.png,889076,S,518744,0,0,698,,NBC Sports California,,6,532,,,titantv
+10456,889076#S#10456#518745,698,CSNCALHD,NBC Sports California HD,https://cdn2.titantv.com/Ey0fCiOfdHxIzn3m8ic_nqAuTWQA1oY1E727I0mhrx8.png,889076,S,518745,0,0,698,,NBC Sports California HD,,6,533,,,titantv
+10594,889076#S#10594#518680,703,REDZONEHD,NFL Redzone HD,https://cdn2.titantv.com/RKFHyjGy9fzfhc2DhxThcafPP0otwY35SIvP8msQ3d0.png,889076,S,518680,0,0,703,,NFL Redzone HD,,6,534,,,titantv
+10593,889076#S#10593#518681,703,REDZONE,NFL Redzone,https://cdn2.titantv.com/RKFHyjGy9fy4HWS8Lmw4cvLKL9yUfnd_zeJ6k6agsDQ.png,889076,S,518681,0,0,703,,NFL Redzone,,6,535,,,titantv
+2002078,889076#S#2002078#518822,719,MLBSTRIKE,MLB Network - Strike Zone,https://cdn2.titantv.com/vXQVsQyYmwMEcko4CikcHcnsE_m79p24ZNbsXHw3nWU.png,889076,S,518822,0,0,719,,MLB Network - Strike Zone,,6,536,,,titantv
+10187,889076#S#10187#518823,720,SPOPRO,Sports Programming,https://cdn2.titantv.com/BCVMVGGMFK6-vHT8Uw3LHW8DoER8yhIy6d-W17ZS63U.png,889076,S,518823,0,0,720,,Sports Programming,,6,537,,,titantv
+10742,889076#S#10742#518824,721,NHLHD,NHL Center Ice - MLB Extra Innings HD,https://cdn2.titantv.com/Pn3_ZxECk3qzfXYePg7u1mpnb4f6LS83qt_SBK4RKL0.png,889076,S,518824,0,0,721,,NHL Center Ice - MLB Extra Innings HD,,6,538,,,titantv
+11028,889076#S#11028#518825,722,NHLMLBHD2,NHL Center Ice - MLB Extra Innings HD 2,https://cdn2.titantv.com/3Qf4k1zIocDiEMQEnYONAdycQz-9dFOs7BXcz1Arbok.png,889076,S,518825,0,0,722,,NHL Center Ice - MLB Extra Innings HD 2,,6,539,,,titantv
+2002054,889076#S#2002054#518826,723,NHLMLBHD3,NHL Center Ice - MLB Extra Innings HD 3,https://cdn2.titantv.com/vXQVsQyYmwMSV6JlyXfKueWmAlXKJPxTcoddGsna4z8.png,889076,S,518826,0,0,723,,NHL Center Ice - MLB Extra Innings HD 3,,6,540,,,titantv
+2002056,889076#S#2002056#518827,724,NHLMLBHD4,NHL Center Ice - MLB Extra Innings HD 4,https://cdn2.titantv.com/vXQVsQyYmwNN01axWid3Dec5ty9rW97PoETE6s5X8Uo.png,889076,S,518827,0,0,724,,NHL Center Ice - MLB Extra Innings HD 4,,6,541,,,titantv
+2002059,889076#S#2002059#518828,725,NHLMLBHD5,NHL Center Ice - MLB Extra Innings HD 5,https://cdn2.titantv.com/vXQVsQyYmwOwDAKQfLls4kwLx3Zo0iT8DHgOFm6HjuE.png,889076,S,518828,0,0,725,,NHL Center Ice - MLB Extra Innings HD 5,,6,542,,,titantv
+2003407,889076#S#2003407#518829,726,NHLMLBHD6,NHL Center Ice - MLB Extra Innings HD 6,https://cdn2.titantv.com/vXQVsQyYmwO8fw29ygVXcbHo1VQwt6P4CMBplAt32a4.png,889076,S,518829,0,0,726,,NHL Center Ice - MLB Extra Innings HD 6,,6,543,,,titantv
+2003408,889076#S#2003408#518830,727,NHLMLBHD7,NHL Center Ice - MLB Extra Innings HD 7,https://cdn2.titantv.com/vXQVsQyYmwMF-9npXDYDdi4bk8ds-M5F3a9_XjBMGDw.png,889076,S,518830,0,0,727,,NHL Center Ice - MLB Extra Innings HD 7,,6,544,,,titantv
+2003409,889076#S#2003409#518831,728,NHLMLBHD8,NHL Center Ice - MLB Extra Innings HD 8,https://cdn2.titantv.com/vXQVsQyYmwPihMmD84Vp9DDdjaaGBSKG4ltSJ7Px-QE.png,889076,S,518831,0,0,728,,NHL Center Ice - MLB Extra Innings HD 8,,6,545,,,titantv
+2003410,889076#S#2003410#518832,729,NHLMLBHD9,NHLMLBHD9,https://cdn2.titantv.com/vXQVsQyYmwPcKmEkSaiabHEZJWUbakR3oaWBjC6I3Co.png,889076,S,518832,0,0,729,,,,6,546,,,titantv
+2015429,889076#S#2015429#518833,730,NHLMLHD10,NHLMLHD10,https://cdn2.titantv.com/466RGBOxwynxsggVtrMDyUWVsUW2NPQhGeTXMbHl01I.png,889076,S,518833,0,0,730,,NHLMLHD10,,6,547,,,titantv
+2015430,889076#S#2015430#518834,731,,,https://cdn2.titantv.com/466RGBOxwylSdWVAw_uqkpK_TOCzepQ4T1h6eJhYx0g.png,889076,S,518834,0,0,731,,,,6,548,,,titantv
+2015431,889076#S#2015431#518835,732,,,https://cdn2.titantv.com/466RGBOxwymTfAS5Kr42Y8kcOV4hkEo7D8fLUrHlQkw.png,889076,S,518835,0,0,732,,,,6,549,,,titantv
+2015432,889076#S#2015432#518836,733,,,https://cdn2.titantv.com/466RGBOxwynuxp6LptXwkYTdZNuS-N_gc_lvtTQ26uI.png,889076,S,518836,0,0,733,,,,6,550,,,titantv
+2015433,889076#S#2015433#518837,734,,,https://cdn2.titantv.com/466RGBOxwymjvvifGXgvGeTFbvLr4xBEi3KJoWFtxEU.png,889076,S,518837,0,0,734,,,,6,551,,,titantv
+10187,889076#S#10187#518838,735,SPOPRO,Sports Programming,https://cdn2.titantv.com/BCVMVGGMFK6-vHT8Uw3LHW8DoER8yhIy6d-W17ZS63U.png,889076,S,518838,0,0,735,,Sports Programming,,6,552,,,titantv
+10742,889076#S#10742#518839,736,NHLHD,NHL Center Ice - MLB Extra Innings HD,https://cdn2.titantv.com/Pn3_ZxECk3qzfXYePg7u1mpnb4f6LS83qt_SBK4RKL0.png,889076,S,518839,0,0,736,,NHL Center Ice - MLB Extra Innings HD,,6,553,,,titantv
+11028,889076#S#11028#518840,737,NHLMLBHD2,NHL Center Ice - MLB Extra Innings HD 2,https://cdn2.titantv.com/3Qf4k1zIocDiEMQEnYONAdycQz-9dFOs7BXcz1Arbok.png,889076,S,518840,0,0,737,,NHL Center Ice - MLB Extra Innings HD 2,,6,554,,,titantv
+2002054,889076#S#2002054#518841,738,NHLMLBHD3,NHL Center Ice - MLB Extra Innings HD 3,https://cdn2.titantv.com/vXQVsQyYmwMSV6JlyXfKueWmAlXKJPxTcoddGsna4z8.png,889076,S,518841,0,0,738,,NHL Center Ice - MLB Extra Innings HD 3,,6,555,,,titantv
+2002056,889076#S#2002056#518842,739,NHLMLBHD4,NHL Center Ice - MLB Extra Innings HD 4,https://cdn2.titantv.com/vXQVsQyYmwNN01axWid3Dec5ty9rW97PoETE6s5X8Uo.png,889076,S,518842,0,0,739,,NHL Center Ice - MLB Extra Innings HD 4,,6,556,,,titantv
+2002059,889076#S#2002059#518843,740,NHLMLBHD5,NHL Center Ice - MLB Extra Innings HD 5,https://cdn2.titantv.com/vXQVsQyYmwOwDAKQfLls4kwLx3Zo0iT8DHgOFm6HjuE.png,889076,S,518843,0,0,740,,NHL Center Ice - MLB Extra Innings HD 5,,6,557,,,titantv
+2003407,889076#S#2003407#518844,741,NHLMLBHD6,NHL Center Ice - MLB Extra Innings HD 6,https://cdn2.titantv.com/vXQVsQyYmwO8fw29ygVXcbHo1VQwt6P4CMBplAt32a4.png,889076,S,518844,0,0,741,,NHL Center Ice - MLB Extra Innings HD 6,,6,558,,,titantv
+2003408,889076#S#2003408#518845,742,NHLMLBHD7,NHL Center Ice - MLB Extra Innings HD 7,https://cdn2.titantv.com/vXQVsQyYmwMF-9npXDYDdi4bk8ds-M5F3a9_XjBMGDw.png,889076,S,518845,0,0,742,,NHL Center Ice - MLB Extra Innings HD 7,,6,559,,,titantv
+2003409,889076#S#2003409#518846,743,NHLMLBHD8,NHL Center Ice - MLB Extra Innings HD 8,https://cdn2.titantv.com/vXQVsQyYmwPihMmD84Vp9DDdjaaGBSKG4ltSJ7Px-QE.png,889076,S,518846,0,0,743,,NHL Center Ice - MLB Extra Innings HD 8,,6,560,,,titantv
+2003410,889076#S#2003410#518847,744,NHLMLBHD9,NHLMLBHD9,https://cdn2.titantv.com/vXQVsQyYmwPcKmEkSaiabHEZJWUbakR3oaWBjC6I3Co.png,889076,S,518847,0,0,744,,,,6,561,,,titantv
+2015429,889076#S#2015429#518848,745,NHLMLHD10,NHLMLHD10,https://cdn2.titantv.com/466RGBOxwynxsggVtrMDyUWVsUW2NPQhGeTXMbHl01I.png,889076,S,518848,0,0,745,,NHLMLHD10,,6,562,,,titantv
+2015430,889076#S#2015430#518849,746,,,https://cdn2.titantv.com/466RGBOxwylSdWVAw_uqkpK_TOCzepQ4T1h6eJhYx0g.png,889076,S,518849,0,0,746,,,,6,563,,,titantv
+2015432,889076#S#2015432#518850,747,,,https://cdn2.titantv.com/466RGBOxwynuxp6LptXwkYTdZNuS-N_gc_lvtTQ26uI.png,889076,S,518850,0,0,747,,,,6,564,,,titantv
+2015433,889076#S#2015433#518851,748,,,https://cdn2.titantv.com/466RGBOxwymjvvifGXgvGeTFbvLr4xBEi3KJoWFtxEU.png,889076,S,518851,0,0,748,,,,6,565,,,titantv
+2015433,889076#S#2015433#518852,749,,,https://cdn2.titantv.com/466RGBOxwymjvvifGXgvGeTFbvLr4xBEi3KJoWFtxEU.png,889076,S,518852,0,0,749,,,,6,566,,,titantv
+10062,889076#S#10062#518746,803,3MC,Music Choice 60's,https://cdn2.titantv.com/b9S4IRn_KHxDruAOyVxOw5wYO_u_Jkzx2PrhgZ4tLlM.png,889076,S,518746,0,0,803,,Music Choice 60's,,6,567,,,titantv
+10081,889076#S#10081#518747,804,23MC,Music Choice 70's,https://cdn2.titantv.com/b9S4IRn_KHyZlm_19Nh5PhgjvOXFzxdFuMS7OyfVmFw.png,889076,S,518747,0,0,804,,Music Choice 70's,,6,568,,,titantv
+9539,889076#S#9539#518748,805,22MC,Music Choice 80's,https://cdn2.titantv.com/MyyaeD6it17RVatc3EA7kZLtkMyevkE3.png,889076,S,518748,0,0,805,,Music Choice 80's,,6,569,,,titantv
+10080,889076#S#10080#518749,806,21MC,Music Choice 90's,https://cdn2.titantv.com/b9S4IRn_KHyCpDN3n0bUE1X6jbB_G7p1zbtZZRueZk0.png,889076,S,518749,0,0,806,,Music Choice 90's,,6,570,,,titantv
+10111,889076#S#10111#518750,807,47MC,Music Choice Singers & Swing,https://cdn2.titantv.com/BCVMVGGMFK59GzCuwmKMm7QpEmFaSwgvGGiZSwN61yU.png,889076,S,518750,0,0,807,,Music Choice Singers & Swing,,6,571,,,titantv
+10089,889076#S#10089#518751,808,31MC,Music Choice Classic Country,https://cdn2.titantv.com/b9S4IRn_KHwASxZUKKeMjoNvb01TCH4DwhAUFSfGQlI.png,889076,S,518751,0,0,808,,Music Choice Classic Country,,6,572,,,titantv
+10088,889076#S#10088#518752,809,30MC,Music Choice Country Hits,https://cdn2.titantv.com/b9S4IRn_KHwaHykCRPTaU0n0CcRFW-_DzYYP5RxOpuU.png,889076,S,518752,0,0,809,,Music Choice Country Hits,,6,573,,,titantv
+10087,889076#S#10087#518753,814,29MC,Music Choice Today's Country,https://cdn2.titantv.com/b9S4IRn_KHyME8Y5f119he52caygTm3Z82wEfeEm8U4.png,889076,S,518753,0,0,814,,Music Choice Today's Country,,6,574,,,titantv
+10091,889076#S#10091#518754,815,33MC,Music Choice Sounds of the Seasons,https://cdn2.titantv.com/b9S4IRn_KHxBbMaTUGzSznjp9Z0XK3yRpNluWawuJwU.png,889076,S,518754,0,0,815,,Music Choice Sounds of the Seasons,,6,575,,,titantv
+10102,889076#S#10102#518755,816,1MC,Music Choice Hit list,https://cdn2.titantv.com/BCVMVGGMFK6oH4gwFAskd0GSWYsbVc5m_6624k6j6Vc.png,889076,S,518755,0,0,816,,Music Choice Hit list,,6,576,,,titantv
+2005606,889076#S#2005606#518756,817,NEWMC3,Music Choice Y2K,https://cdn2.titantv.com/vXQVsQyYmwMkt2Gbq7vSFSsHixUm59UZ8GraP5UbI1Y.png,889076,S,518756,0,0,817,,Music Choice Y2K,,6,577,,,titantv
+2005604,889076#S#2005604#518757,818,NEWMC1,Music Choice Max,https://cdn2.titantv.com/vXQVsQyYmwM8nIlC-0H0SQL1kbKGjfz_MyPyQu3olv0.png,889076,S,518757,0,0,818,,Music Choice Max,,6,578,,,titantv
+2005608,889076#S#2005608#518758,819,NEWMC5,MC - Love Songs,https://cdn2.titantv.com/vXQVsQyYmwOIiEjiqZ3RcutW5ZC-wJrLuiCx-7h2xR0.png,889076,S,518758,0,0,819,,MC - Love Songs,,6,579,,,titantv
+10079,889076#S#10079#518759,821,20MC,Music Choice Pop Hits,https://cdn2.titantv.com/b9S4IRn_KHxX8QwDXU-ON8xF3ao1b907ZBaktPbuGW4.png,889076,S,518759,0,0,821,,Music Choice Pop Hits,,6,580,,,titantv
+10061,889076#S#10061#518760,825,2MC,Music Choice Hip-Hop and R&B,https://cdn2.titantv.com/b9S4IRn_KHxGocU92Hs2492x3bUlylWu4XsQy06a43E.png,889076,S,518760,0,0,825,,Music Choice Hip-Hop and R&B,,6,581,,,titantv
+10090,889076#S#10090#518761,826,32MC,Music Choice Contemporary Christian,https://cdn2.titantv.com/b9S4IRn_KHxVa_LdHF3-22RipQKIkc_DKeMUi0ofQPY.png,889076,S,518761,0,0,826,,Music Choice Contemporary Christian,,6,582,,,titantv
+10069,889076#S#10069#518762,827,10MC,Music Choice Gospel,https://cdn2.titantv.com/b9S4IRn_KHxZ1qiEGNfPTwFceKMXgpkARA7-nN5dwTg.png,889076,S,518762,0,0,827,,Music Choice Gospel,,6,583,,,titantv
+10075,889076#S#10075#518820,832,16MC,Music Choice Adult Alternative,https://cdn2.titantv.com/b9S4IRn_KHy3sqISn4CO4Y5x27QCh9E-kh72bAeH6H8.png,889076,S,518820,0,0,832,,Music Choice Adult Alternative,,6,584,,,titantv
+10077,889076#S#10077#518800,833,18MC,Music Choice Adult Alternative,https://cdn2.titantv.com/b9S4IRn_KHzC1tCGKP8PhyUVPNjevKkDiF_wWXY4Yc4.png,889076,S,518800,0,0,833,,Music Choice Adult Alternative,,6,585,,,titantv
+10072,889076#S#10072#518816,837,13MC,Music Choice Rock Hits,https://cdn2.titantv.com/b9S4IRn_KHz-OnkVeSHfKyr2ppAQrWEFlLW-ftd6rUM.png,889076,S,518816,0,0,837,,Music Choice Rock Hits,,6,586,,,titantv
+2005607,889076#S#2005607#518763,840,NEWMC4,Music Choice Pop & Country,https://cdn2.titantv.com/vXQVsQyYmwMO89hVMWTESR39n0IrIGhTlUYAVCdPgbE.png,889076,S,518763,0,0,840,,Music Choice Pop & Country,,6,587,,,titantv
+10073,889076#S#10073#518817,841,14MC,Music Choice Rock,https://cdn2.titantv.com/b9S4IRn_KHxDHOMqktmcIWQoC837WZ_Nf4qgcO-u4iA.png,889076,S,518817,0,0,841,,Music Choice Rock,,6,588,,,titantv
+10067,889076#S#10067#518764,842,8MC,Music Choice R&B Classics,https://cdn2.titantv.com/b9S4IRn_KHzLuuvW9R3auN0D1JnT-gIAwsLBxX8DG5U.png,889076,S,518764,0,0,842,,Music Choice R&B Classics,,6,589,,,titantv
+10068,889076#S#10068#518765,843,9MC,Music Choice R&B Soul,https://cdn2.titantv.com/b9S4IRn_KHxcoeIpTTvRKb1bFZbQUMwjyi45dmzRmGY.png,889076,S,518765,0,0,843,,Music Choice R&B Soul,,6,590,,,titantv
+10064,889076#S#10064#518766,846,5MC,Music Choice Rap,https://cdn2.titantv.com/b9S4IRn_KHyTMS7lrcO7anR-mW4vcIkIJEVAm2r_61E.png,889076,S,518766,0,0,846,,Music Choice Rap,,6,591,,,titantv
+10066,889076#S#10066#518767,848,7MC,Music Choice Throwback Jamz,https://cdn2.titantv.com/b9S4IRn_KHzQXVTKWNWCxGLahsPQ-2i5u4gWAAoc_j0.png,889076,S,518767,0,0,848,,Music Choice Throwback Jamz,,6,592,,,titantv
+10078,889076#S#10078#518768,849,19MC,Music Choice Soft Rock,https://cdn2.titantv.com/b9S4IRn_KHwue_9_lSlz90vnSiHM5OadHE6VhAVer7g.png,889076,S,518768,0,0,849,,Music Choice Soft Rock,,6,593,,,titantv
+9722,889076#S#9722#518769,851,35MC,Music Choice Smooth Jazz,https://cdn2.titantv.com/l6LdI_6EKDzJ5An59itSa5NscBD_mKh-.png,889076,S,518769,0,0,851,,Music Choice Smooth Jazz,,6,594,,,titantv
+10094,889076#S#10094#518770,852,36MC,Music Choice Jazz,https://cdn2.titantv.com/b9S4IRn_KHziMeI7OoTTXGImRtHAUYPEsdCFvD67WVU.png,889076,S,518770,0,0,852,,Music Choice Jazz,,6,595,,,titantv
+2005746,889076#S#2005746#518771,853,49MC,Music Choice Easy Listening,https://cdn2.titantv.com/vXQVsQyYmwMjMhUq__cvb0XKYu3wmYV18X9nmEyvQO8.png,889076,S,518771,0,0,853,,Music Choice Easy Listening,,6,596,,,titantv
+10095,889076#S#10095#518772,854,37MC,Music Choice Blues,https://cdn2.titantv.com/b9S4IRn_KHxFGDVfBGQ9AIjY4PByEFXiGoT6a-955V0.png,889076,S,518772,0,0,854,,Music Choice Blues,,6,597,,,titantv
+10092,889076#S#10092#518773,857,34MC,Music Choice Soundscapes,https://cdn2.titantv.com/b9S4IRn_KHy6Ow8XarEywXr-SAKXdHqyBsjNraBNObg.png,889076,S,518773,0,0,857,,Music Choice Soundscapes,,6,598,,,titantv
+10063,889076#S#10063#518774,859,4MC,Music Choice Dance,https://cdn2.titantv.com/b9S4IRn_KHz2NbHLJLzPSJnkGPuTvyMF3SiWt121aqg.png,889076,S,518774,0,0,859,,Music Choice Dance,,6,599,,,titantv
+10071,889076#S#10071#518796,863,12MC,Music Choice Classic Rock,https://cdn2.titantv.com/b9S4IRn_KHxutSzmsm5zoO89X_-d_3YwLuwqSYEfGl4.png,889076,S,518796,0,0,863,,Music Choice Classic Rock,,6,600,,,titantv
+10093,889076#S#10093#518775,865,48MC,Music Choice Classical Masterpieces,https://cdn2.titantv.com/b9S4IRn_KHw7qIYLa97pEAvB49nB1zk_X0EV2JmGOSI.png,889076,S,518775,0,0,865,,Music Choice Classical Masterpieces,,6,601,,,titantv
+9896,889076#S#9896#518776,866,50MC,Music Choice Light Classical,https://cdn2.titantv.com/fIdb-wc0-Ae8ZDMzz2Nuy5yY8Dd6BXii.png,889076,S,518776,0,0,866,,Music Choice Light Classical,,6,602,,,titantv
+2005605,889076#S#2005605#518777,867,NEWMC2,Music Choice Teen Hits,https://cdn2.titantv.com/vXQVsQyYmwNFQmyKecBT_tq0WFAQ1FCV6cyUhyc1V0Q.png,889076,S,518777,0,0,867,,Music Choice Teen Hits,,6,603,,,titantv
+10085,889076#S#10085#518778,868,27MC,Music Choice Kidz Only!,https://cdn2.titantv.com/b9S4IRn_KHwcN57__gi99nJ47-Zcer8bz5nBKKLt_Ag.png,889076,S,518778,0,0,868,,Music Choice Kidz Only!,,6,604,,,titantv
+10086,889076#S#10086#518779,869,28MC,Music Choice Toddler Tunes,https://cdn2.titantv.com/b9S4IRn_KHzIwyvVPtD54cOtP6ZVo_9Kz14gaGQf008.png,889076,S,518779,0,0,869,,Music Choice Toddler Tunes,,6,605,,,titantv
+10100,889076#S#10100#518780,870,46MC,Music Choice Romances,https://cdn2.titantv.com/BCVMVGGMFK5HKWuIVgVDUkmOjAjpBPj05XWxoKbQREc.png,889076,S,518780,0,0,870,,Music Choice Romances,,6,606,,,titantv
+10101,889076#S#10101#518781,871,43MC,Music Choice Pop Latino,https://cdn2.titantv.com/BCVMVGGMFK6V_cq_Vqk35R8d-hF0AN5imJ3qGgsLDP0.png,889076,S,518781,0,0,871,,Music Choice Pop Latino,,6,607,,,titantv
+9757,889076#S#9757#518782,874,44MC,Music Choice Tropicales,https://cdn2.titantv.com/Mi17lu98GLAqd4j6NWXwexTuImsQgBC8.png,889076,S,518782,0,0,874,,Music Choice Tropicales,,6,608,,,titantv
+10103,889076#S#10103#518783,876,45MC,Music Choice Mexicana,https://cdn2.titantv.com/BCVMVGGMFK4Gxx919R8adJNFKUsqDMSyJLjuGE3EtOo.png,889076,S,518783,0,0,876,,Music Choice Mexicana,,6,609,,,titantv
+10083,889076#S#10083#518784,880,25MC,Music Choice Party Favorites,https://cdn2.titantv.com/b9S4IRn_KHzhPcaewWtTkd-UQya6YckYU7pbrVnmhuQ.png,889076,S,518784,0,0,880,,Music Choice Party Favorites,,6,610,,,titantv
+9897,889076#S#9897#518785,881,51MC,Music Choice Taste of Italy,https://cdn2.titantv.com/fIdb-wc0-AeUalbtEzR_5KNdi219GfNH.png,889076,S,518785,0,0,881,,Music Choice Taste of Italy,,6,611,,,titantv
+2000905,889076#S#2000905#518536,2020,MEDIASET,Mediaset Italia,https://cdn2.titantv.com/vXQVsQyYmwPZbzGcayFmkHxSJIAbKq-Y53rypSK5yQA.png,889076,S,518536,0,0,2020,,Mediaset Italia,,6,612,,,titantv
+10153,889076#S#10153#518563,2021,RAIUSA,Radiotelevisione Italiana (USA),https://cdn2.titantv.com/BCVMVGGMFK6iEsh9A4qpOrmr9qHPfHbWmCi2AMQQ1tc.png,889076,S,518563,0,0,2021,,Radiotelevisione Italiana (USA),,6,613,,,titantv
+2022237,889076#S#2022237#518682,2021,RAIUSAHD,Radiotelevisione Italiana HD (USA),https://cdn2.titantv.com/xqfSNVwO9RgkXDBPuyXtugyRxZDjhhwzf5EDJXHzxAc.png,889076,S,518682,0,0,2021,,Radiotelevisione Italiana HD (USA),,6,614,,,titantv
+10780,889076#S#10780#518564,2022,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518564,0,0,2022,,International Programming,,6,615,,,titantv
+10780,889076#S#10780#518565,2023,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518565,0,0,2023,,International Programming,,6,616,,,titantv
+10152,889076#S#10152#518786,2024,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,889076,S,518786,0,0,2024,,Radio,,6,617,,,titantv
+9344,889076#S#9344#518545,2030,SBN,SBTN Saigon Broadcasting Television Network,https://cdn2.titantv.com/Jr4_xGnf4ma406ebQZI19916AOqrIWru.png,889076,S,518545,0,0,2030,,SBTN Saigon Broadcasting Television Network,,6,618,,,titantv
+10780,889076#S#10780#518546,2031,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518546,0,0,2031,,International Programming,,6,619,,,titantv
+10780,889076#S#10780#518787,2032,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518787,0,0,2032,,International Programming,,6,620,,,titantv
+10780,889076#S#10780#518788,2033,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518788,0,0,2033,,International Programming,,6,621,,,titantv
+10780,889076#S#10780#518547,2034,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518547,0,0,2034,,International Programming,,6,622,,,titantv
+10780,889076#S#10780#518548,2035,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518548,0,0,2035,,International Programming,,6,623,,,titantv
+10780,889076#S#10780#518543,2036,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518543,0,0,2036,,International Programming,,6,624,,,titantv
+10780,889076#S#10780#518544,2037,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518544,0,0,2037,,International Programming,,6,625,,,titantv
+10780,889076#S#10780#518549,2038,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518549,0,0,2038,,International Programming,,6,626,,,titantv
+10152,889076#S#10152#518789,2039,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,889076,S,518789,0,0,2039,,Radio,,6,627,,,titantv
+10780,889076#S#10780#518575,2041,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518575,0,0,2041,,International Programming,,6,628,,,titantv
+10780,889076#S#10780#518576,2042,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518576,0,0,2042,,International Programming,,6,629,,,titantv
+2005890,889076#S#2005890#518683,2049,NHKWORLDHD,NHK World HD,https://cdn2.titantv.com/vXQVsQyYmwMMi35pkAOL82cGCkeYZFnKIgSM1cU9QMA.png,889076,S,518683,0,0,2049,,NHK World HD,,6,630,,,titantv
+9397,889076#S#9397#518684,2049,NHK,NHK World,https://cdn2.titantv.com/w1Lb28Vo3221EUokxzKtPMnSIybv0kJH.png,889076,S,518684,0,0,2049,,NHK World,,6,631,,,titantv
+2022300,889076#S#2022300#518685,2050,PHNXTV,Phoenix TV,https://cdn2.titantv.com/xqfSNVwO9Rg0hMPRxMFXApyNZOqiIVA5kL4gl-5Oo2A.png,889076,S,518685,0,0,2050,,Phoenix TV,,6,632,,,titantv
+10822,889076#S#10822#518348,2051,PHNEWS,Phoenix Info News Programming,https://cdn2.titantv.com/IAh5p6rdd41ZNJqgOOAOaOGjuv-gB4KtvVxWr-xqFsA.png,889076,S,518348,0,0,2051,,Phoenix Info News Programming,,6,633,,,titantv
+9690,889076#S#9690#518304,2052,CCTV-4,China TV,https://cdn2.titantv.com/alz7ZcMv2ztmjUEajExVpzEq5JsaJNVl.png,889076,S,518304,0,0,2052,,China TV,,6,634,,,titantv
+9834,889076#S#9834#518305,2053,CGTN,China Global Television Network,https://cdn2.titantv.com/3jjaKOOEcrElYjUQ6hYQ7b2SmQddtaHm.png,889076,S,518305,0,0,2053,,China Global Television Network,,6,635,,,titantv
+10780,889076#S#10780#518349,2055,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518349,0,0,2055,,International Programming,,6,636,,,titantv
+10780,889076#S#10780#518497,2057,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518497,0,0,2057,,International Programming,,6,637,,,titantv
+2025937,889076#S#2025937#518686,2060,FILIPIHD,The Filipino Channel HD,https://cdn2.titantv.com/xqfSNVwO9RhVpIKllOxG9pH9edJS1ezZHsmlal0MoiM.png,889076,S,518686,0,0,2060,,The Filipino Channel HD,,6,638,,,titantv
+9454,889076#S#9454#518560,2060,FILIPI,The Filipino Channel,https://cdn2.titantv.com/IZi7jQZzizEf0U6M_dKlYigSZD0jJ7sP.png,889076,S,518560,0,0,2060,,The Filipino Channel,,6,639,,,titantv
+10241,889076#S#10241#518306,2061,GMA,GMA Pinoy TV,https://cdn2.titantv.com/Qmuz3w49Taft6ISszDvWWrOfcvNLAtwxF9fMnErw0w4.png,889076,S,518306,0,0,2061,,GMA Pinoy TV,,6,640,,,titantv
+10780,889076#S#10780#518440,2062,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518440,0,0,2062,,International Programming,,6,641,,,titantv
+10780,889076#S#10780#518307,2063,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518307,0,0,2063,,International Programming,,6,642,,,titantv
+10780,889076#S#10780#518308,2064,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518308,0,0,2064,,International Programming,,6,643,,,titantv
+10152,889076#S#10152#518790,2065,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,889076,S,518790,0,0,2065,,Radio,,6,644,,,titantv
+10152,889076#S#10152#518791,2066,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,889076,S,518791,0,0,2066,,Radio,,6,645,,,titantv
+10780,889076#S#10780#518309,2067,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518309,0,0,2067,,International Programming,,6,646,,,titantv
+10780,889076#S#10780#518587,2068,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518587,0,0,2068,,International Programming,,6,647,,,titantv
+2000912,889076#S#2000912#518350,2069,GMALIFE,GMA Life TV,https://cdn2.titantv.com/vXQVsQyYmwOPkIZZ7iR-zD5_27oN3zbnrs1tQIa6Bb8.png,889076,S,518350,0,0,2069,,GMA Life TV,,6,648,,,titantv
+10780,889076#S#10780#518687,2071,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518687,0,0,2071,,International Programming,,6,649,,,titantv
+11012,889076#S#11012#518357,2080,SBS,SBS International,https://cdn2.titantv.com/3Qf4k1zIocBzd99JyAQftwBxL33sN9z3PaHKs0Qkm5E.png,889076,S,518357,0,0,2080,,SBS International,,6,650,,,titantv
+2036826,889076#S#2036826#518818,2081,MBC,MBC (MBC),https://cdn2.titantv.com/4GLjWWYP_Xq6h0g23vSdjXBTzLQidPV8_jRsLh96_tc.png,889076,S,518818,0,0,2081,MBC,MBC (MBC),,6,651,,,titantv
+2036485,889076#S#2036485#518798,2082,KBSAMERI,KBSAMERI (KBSAMERI),https://cdn2.titantv.com/4GLjWWYP_Xo9fRRg1YYl3OO7jccb2wRtK-_6IfIbCDM.png,889076,S,518798,0,0,2082,KBSAMERI,KBSAMERI (KBSAMERI),,6,652,,,titantv
+10999,889076#S#10999#518474,2083,YTN,YTN Yonhap TV News,https://cdn2.titantv.com/HkN_AUQo8OqyQJswOl31UjjeXI_xTiZPK7NGPJKnEow.png,889076,S,518474,0,0,2083,,YTN Yonhap TV News,,6,653,,,titantv
+10780,889076#S#10780#518310,2084,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518310,0,0,2084,,International Programming,,6,654,,,titantv
+2036485,889076#S#2036485#518799,2085,KBSAMERI,KBSAMERI (KBSAMERI),https://cdn2.titantv.com/4GLjWWYP_Xo9fRRg1YYl3OO7jccb2wRtK-_6IfIbCDM.png,889076,S,518799,0,0,2085,KBSAMERI,KBSAMERI (KBSAMERI),,6,655,,,titantv
+10780,889076#S#10780#518688,2086,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518688,0,0,2086,,International Programming,,6,656,,,titantv
+10780,889076#S#10780#518311,2087,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518311,0,0,2087,,International Programming,,6,657,,,titantv
+10780,889076#S#10780#518351,2088,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518351,0,0,2088,,International Programming,,6,658,,,titantv
+10780,889076#S#10780#518352,2089,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518352,0,0,2089,,International Programming,,6,659,,,titantv
+10780,889076#S#10780#518792,2092,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518792,0,0,2092,,International Programming,,6,660,,,titantv
+10152,889076#S#10152#518793,2093,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,889076,S,518793,0,0,2093,,Radio,,6,661,,,titantv
+2020534,889076#S#2020534#518557,2095,ARIRANG,Arirang TV,https://cdn2.titantv.com/xqfSNVwO9RjgbPb5l4WDEgNclskGtGJAgS-vju74u70.png,889076,S,518557,0,0,2095,,Arirang TV,,6,662,,,titantv
+10780,889076#S#10780#518480,2102,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518480,0,0,2102,,International Programming,,6,663,,,titantv
+10780,889076#S#10780#518441,2103,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518441,0,0,2103,,International Programming,,6,664,,,titantv
+2022374,889076#S#2022374#518573,2104,PHHK,Phoenix Hong Kong Channel,https://cdn2.titantv.com/xqfSNVwO9RgEusj_rjU_v37O9RwE1QEpDhJGMENdBug.png,889076,S,518573,0,0,2104,,Phoenix Hong Kong Channel,,6,665,,,titantv
+10780,889076#S#10780#518442,2105,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518442,0,0,2105,,International Programming,,6,666,,,titantv
+10780,889076#S#10780#518517,2108,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518517,0,0,2108,,International Programming,,6,667,,,titantv
+10780,889076#S#10780#518518,2109,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518518,0,0,2109,,International Programming,,6,668,,,titantv
+9690,889076#S#9690#518443,2113,CCTV-4,China TV,https://cdn2.titantv.com/alz7ZcMv2ztmjUEajExVpzEq5JsaJNVl.png,889076,S,518443,0,0,2113,,China TV,,6,669,,,titantv
+2022300,889076#S#2022300#518689,2115,PHNXTV,Phoenix TV,https://cdn2.titantv.com/xqfSNVwO9Rg0hMPRxMFXApyNZOqiIVA5kL4gl-5Oo2A.png,889076,S,518689,0,0,2115,,Phoenix TV,,6,670,,,titantv
+10780,889076#S#10780#518444,2116,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,889076,S,518444,0,0,2116,,International Programming,,6,671,,,titantv
+9834,889076#S#9834#518445,2119,CGTN,China Global Television Network,https://cdn2.titantv.com/3jjaKOOEcrElYjUQ6hYQ7b2SmQddtaHm.png,889076,S,518445,0,0,2119,,China Global Television Network,,6,672,,,titantv
+9834,889076#S#9834#518690,2121,CGTN,China Global Television Network,https://cdn2.titantv.com/3jjaKOOEcrElYjUQ6hYQ7b2SmQddtaHm.png,889076,S,518690,0,0,2121,,China Global Television Network,,6,673,,,titantv
+2026169,889076#S#2026169#518691,2134,TVGLOBOHD,TV Globo HD,https://cdn2.titantv.com/xqfSNVwO9Rh91imoGqXKjDJ41Q6MQc_r7Xn5tV0AVew.png,889076,S,518691,0,0,2134,,TV Globo HD,,6,674,,,titantv
+11013,889076#S#11013#518312,2134,TVGLOBO,TV Globo,https://cdn2.titantv.com/3Qf4k1zIocASXXhjypOKWTzuzjB0pUB-4JoEbcIuN6s.png,889076,S,518312,0,0,2134,,TV Globo,,6,675,,,titantv
+10187,889076#S#10187#518794,2135,SPOPRO,Sports Programming,https://cdn2.titantv.com/BCVMVGGMFK6-vHT8Uw3LHW8DoER8yhIy6d-W17ZS63U.png,889076,S,518794,0,0,2135,,Sports Programming,,6,676,,,titantv
+10812,889076#S#10812#518574,2148,RTVINTER,RTV International (Canada),https://cdn2.titantv.com/IAh5p6rdd42_DodrFKKCFlEfyz6ZwxMPnMPX8OI5KI4.png,889076,S,518574,0,0,2148,,RTV International (Canada),,6,677,,,titantv
+10594,889076#S#10594#518692,9551,REDZONEHD,NFL Redzone HD,https://cdn2.titantv.com/RKFHyjGy9fzfhc2DhxThcafPP0otwY35SIvP8msQ3d0.png,889076,S,518692,0,0,9551,,NFL Redzone HD,,6,678,,,titantv
+10593,889076#S#10593#518693,9551,REDZONE,NFL Redzone,https://cdn2.titantv.com/RKFHyjGy9fy4HWS8Lmw4cvLKL9yUfnd_zeJ6k6agsDQ.png,889076,S,518693,0,0,9551,,NFL Redzone,,6,679,,,titantv

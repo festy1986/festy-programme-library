@@ -1,0 +1,38 @@
+{
+  "lineup_key": "fox-now--o-10006254",
+  "provider": {
+    "providerId": 10006254,
+    "deviceTypeCode": "O",
+    "providerName": "FOX NOW",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "collected_at": "2026-12-28T21:37:20.999839+00:00",
+  "channel_count": 299,
+  "historical_lineup_id": "09611f40-d550-4c6a-aa13-d096d59fc33a",
+  "historical_lineup_id_scope": "not reusable; recreate lineup using providerId and deviceTypeCode",
+  "site_id_format": "providerId#deviceTypeCode#channelId#channelIndex (local composite, not a URL)",
+  "raw_record_path": "channels/titantv/lineups/fox-now--o-10006254.json",
+  "endpoints": {
+    "base": "https://www.titantv.com",
+    "guest": "GET /api/user/guest",
+    "provider": "GET /api/provider/{zip}",
+    "create_lineup": "PUT /api/lineup/{guestId}",
+    "create_lineup_payload_fields": [
+      "providerId",
+      "deviceTypeCode",
+      "lineupName",
+      "utcOffset",
+      "observesDST"
+    ],
+    "channels": "GET /api/channel/{guestId}/{lineupId}",
+    "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+    "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+    "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+    "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+    "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+  }
+}

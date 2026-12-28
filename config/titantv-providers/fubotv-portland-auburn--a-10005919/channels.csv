@@ -1,0 +1,2 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+0,10005919#A#0#0,0,,,https://cdn2.titantv.com/mizA2yB0dQNG-fc2UUJG8JfCbkbskvRk.png,10005919,A,0,0,0,0,,,,0,1,,,titantv

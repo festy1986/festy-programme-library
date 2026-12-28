@@ -1,0 +1,38 @@
+{
+  "lineup_key": "sling-tv-national--o-10003640",
+  "provider": {
+    "providerId": 10003640,
+    "deviceTypeCode": "O",
+    "providerName": "Sling TV - National",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "collected_at": "2026-12-28T21:37:43.931016+00:00",
+  "channel_count": 151,
+  "historical_lineup_id": "be4d70a9-face-44e5-bae4-de20a5428608",
+  "historical_lineup_id_scope": "not reusable; recreate lineup using providerId and deviceTypeCode",
+  "site_id_format": "providerId#deviceTypeCode#channelId#channelIndex (local composite, not a URL)",
+  "raw_record_path": "channels/titantv/lineups/sling-tv-national--o-10003640.json",
+  "endpoints": {
+    "base": "https://www.titantv.com",
+    "guest": "GET /api/user/guest",
+    "provider": "GET /api/provider/{zip}",
+    "create_lineup": "PUT /api/lineup/{guestId}",
+    "create_lineup_payload_fields": [
+      "providerId",
+      "deviceTypeCode",
+      "lineupName",
+      "utcOffset",
+      "observesDST"
+    ],
+    "channels": "GET /api/channel/{guestId}/{lineupId}",
+    "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+    "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+    "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+    "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+    "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+  }
+}

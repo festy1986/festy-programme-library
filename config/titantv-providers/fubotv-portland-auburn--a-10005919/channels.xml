@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<provider name="FuboTV - Portland / Auburn" id="10005919" device_type="A" source="TitanTV" lineup_key="fubotv-portland-auburn--a-10005919" status="collected" channel_count="1">
+  <channel station_id="0" site_id="10005919#A#0#0" number="0" call_sign="" logo="https://cdn2.titantv.com/mizA2yB0dQNG-fc2UUJG8JfCbkbskvRk.png" provider_id="10005919" device_type="A" channel_index="0" major_channel="0" minor_channel="0" rf_channel="0" network="" description="" channel_uri="" provider_type_id="0" row_number="1" language="" feed="" route="titantv"></channel>
+</provider>

@@ -1,0 +1,362 @@
+{
+  "source": "TitanTV",
+  "zip": "04102",
+  "lineup_count": 39,
+  "channel_rows": 12719,
+  "rows_with_logo_url": 12719,
+  "lineups": [
+    {
+      "lineup_key": "broadcast-boston-ma--b-506",
+      "provider_name": "Broadcast - Boston MA",
+      "provider_id": "506",
+      "device_type": "B",
+      "channel_rows": 130,
+      "rows_with_logo_url": 130,
+      "channels_xml": "config/titantv-providers/broadcast-boston-ma--b-506/channels.xml"
+    },
+    {
+      "lineup_key": "broadcast-portland-auburn-me--b-500",
+      "provider_name": "Broadcast - Portland-Auburn ME",
+      "provider_id": "500",
+      "device_type": "B",
+      "channel_rows": 57,
+      "rows_with_logo_url": 57,
+      "channels_xml": "config/titantv-providers/broadcast-portland-auburn-me--b-500/channels.xml"
+    },
+    {
+      "lineup_key": "c-band-eastern-time-zone--s-61614",
+      "provider_name": "C-band - Eastern Time Zone",
+      "provider_id": "61614",
+      "device_type": "S",
+      "channel_rows": 220,
+      "rows_with_logo_url": 220,
+      "channels_xml": "config/titantv-providers/c-band-eastern-time-zone--s-61614/channels.xml"
+    },
+    {
+      "lineup_key": "ccitv-portland-auburn-area--a-10006646",
+      "provider_name": "CCiTV - Portland / Auburn Area",
+      "provider_id": "10006646",
+      "device_type": "A",
+      "channel_rows": 33,
+      "rows_with_logo_url": 33,
+      "channels_xml": "config/titantv-providers/ccitv-portland-auburn-area--a-10006646/channels.xml"
+    },
+    {
+      "lineup_key": "ccitv-portland-auburn-area--d-10006646",
+      "provider_name": "CCiTV - Portland / Auburn Area",
+      "provider_id": "10006646",
+      "device_type": "D",
+      "channel_rows": 216,
+      "rows_with_logo_url": 216,
+      "channels_xml": "config/titantv-providers/ccitv-portland-auburn-area--d-10006646/channels.xml"
+    },
+    {
+      "lineup_key": "directv-eastern-time-zone--s-63891",
+      "provider_name": "DirecTV - Eastern Time Zone",
+      "provider_id": "63891",
+      "device_type": "S",
+      "channel_rows": 674,
+      "rows_with_logo_url": 674,
+      "channels_xml": "config/titantv-providers/directv-eastern-time-zone--s-63891/channels.xml"
+    },
+    {
+      "lineup_key": "directv-national--s-10000486",
+      "provider_name": "DirecTV - National",
+      "provider_id": "10000486",
+      "device_type": "S",
+      "channel_rows": 674,
+      "rows_with_logo_url": 674,
+      "channels_xml": "config/titantv-providers/directv-national--s-10000486/channels.xml"
+    },
+    {
+      "lineup_key": "directv-portland-auburn--s-889076",
+      "provider_name": "DirecTV - Portland / Auburn",
+      "provider_id": "889076",
+      "device_type": "S",
+      "channel_rows": 679,
+      "rows_with_logo_url": 679,
+      "channels_xml": "config/titantv-providers/directv-portland-auburn--s-889076/channels.xml"
+    },
+    {
+      "lineup_key": "directv-stream-national--o-10006252",
+      "provider_name": "DirecTV Stream - National",
+      "provider_id": "10006252",
+      "device_type": "O",
+      "channel_rows": 363,
+      "rows_with_logo_url": 363,
+      "channels_xml": "config/titantv-providers/directv-stream-national--o-10006252/channels.xml"
+    },
+    {
+      "lineup_key": "directv-stream-portland-auburn--o-10006437",
+      "provider_name": "DirecTV Stream - Portland / Auburn",
+      "provider_id": "10006437",
+      "device_type": "O",
+      "channel_rows": 373,
+      "rows_with_logo_url": 373,
+      "channels_xml": "config/titantv-providers/directv-stream-portland-auburn--o-10006437/channels.xml"
+    },
+    {
+      "lineup_key": "dish-bangor--s-92415",
+      "provider_name": "Dish - Bangor",
+      "provider_id": "92415",
+      "device_type": "S",
+      "channel_rows": 1508,
+      "rows_with_logo_url": 1508,
+      "channels_xml": "config/titantv-providers/dish-bangor--s-92415/channels.xml"
+    },
+    {
+      "lineup_key": "dish-eastern-time-zone--s-63879",
+      "provider_name": "Dish - Eastern Time Zone",
+      "provider_id": "63879",
+      "device_type": "S",
+      "channel_rows": 1502,
+      "rows_with_logo_url": 1502,
+      "channels_xml": "config/titantv-providers/dish-eastern-time-zone--s-63879/channels.xml"
+    },
+    {
+      "lineup_key": "dish-national--s-10000494",
+      "provider_name": "Dish - National",
+      "provider_id": "10000494",
+      "device_type": "S",
+      "channel_rows": 1502,
+      "rows_with_logo_url": 1502,
+      "channels_xml": "config/titantv-providers/dish-national--s-10000494/channels.xml"
+    },
+    {
+      "lineup_key": "dish-portland-auburn--s-77305",
+      "provider_name": "Dish - Portland / Auburn",
+      "provider_id": "77305",
+      "device_type": "S",
+      "channel_rows": 1510,
+      "rows_with_logo_url": 1510,
+      "channels_xml": "config/titantv-providers/dish-portland-auburn--s-77305/channels.xml"
+    },
+    {
+      "lineup_key": "fox-now--o-10006254",
+      "provider_name": "FOX NOW",
+      "provider_id": "10006254",
+      "device_type": "O",
+      "channel_rows": 299,
+      "rows_with_logo_url": 299,
+      "channels_xml": "config/titantv-providers/fox-now--o-10006254/channels.xml"
+    },
+    {
+      "lineup_key": "frndly-tv-national--o-10006281",
+      "provider_name": "Frndly TV - National",
+      "provider_id": "10006281",
+      "device_type": "O",
+      "channel_rows": 43,
+      "rows_with_logo_url": 43,
+      "channels_xml": "config/titantv-providers/frndly-tv-national--o-10006281/channels.xml"
+    },
+    {
+      "lineup_key": "fubotv-national--o-10003645",
+      "provider_name": "FuboTV - National",
+      "provider_id": "10003645",
+      "device_type": "O",
+      "channel_rows": 179,
+      "rows_with_logo_url": 179,
+      "channels_xml": "config/titantv-providers/fubotv-national--o-10003645/channels.xml"
+    },
+    {
+      "lineup_key": "fubotv-portland-auburn--a-10005919",
+      "provider_name": "FuboTV - Portland / Auburn",
+      "provider_id": "10005919",
+      "device_type": "A",
+      "channel_rows": 1,
+      "rows_with_logo_url": 1,
+      "channels_xml": "config/titantv-providers/fubotv-portland-auburn--a-10005919/channels.xml"
+    },
+    {
+      "lineup_key": "fubotv-portland-auburn--o-10005919",
+      "provider_name": "FuboTV - Portland / Auburn",
+      "provider_id": "10005919",
+      "device_type": "O",
+      "channel_rows": 187,
+      "rows_with_logo_url": 187,
+      "channels_xml": "config/titantv-providers/fubotv-portland-auburn--o-10005919/channels.xml"
+    },
+    {
+      "lineup_key": "glorystar-national--s-10004395",
+      "provider_name": "Glorystar - National",
+      "provider_id": "10004395",
+      "device_type": "S",
+      "channel_rows": 79,
+      "rows_with_logo_url": 79,
+      "channels_xml": "config/titantv-providers/glorystar-national--s-10004395/channels.xml"
+    },
+    {
+      "lineup_key": "google-tv--o-10007856",
+      "provider_name": "Google TV",
+      "provider_id": "10007856",
+      "device_type": "O",
+      "channel_rows": 26,
+      "rows_with_logo_url": 26,
+      "channels_xml": "config/titantv-providers/google-tv--o-10007856/channels.xml"
+    },
+    {
+      "lineup_key": "hulu-live-tv-national--o-10003642",
+      "provider_name": "Hulu Live TV - National",
+      "provider_id": "10003642",
+      "device_type": "O",
+      "channel_rows": 127,
+      "rows_with_logo_url": 127,
+      "channels_xml": "config/titantv-providers/hulu-live-tv-national--o-10003642/channels.xml"
+    },
+    {
+      "lineup_key": "hulu-live-tv-portland-auburn--o-10003943",
+      "provider_name": "Hulu Live TV - Portland / Auburn",
+      "provider_id": "10003943",
+      "device_type": "O",
+      "channel_rows": 137,
+      "rows_with_logo_url": 137,
+      "channels_xml": "config/titantv-providers/hulu-live-tv-portland-auburn--o-10003943/channels.xml"
+    },
+    {
+      "lineup_key": "klowdtv--o-10007857",
+      "provider_name": "KlowdTV",
+      "provider_id": "10007857",
+      "device_type": "O",
+      "channel_rows": 67,
+      "rows_with_logo_url": 67,
+      "channels_xml": "config/titantv-providers/klowdtv--o-10007857/channels.xml"
+    },
+    {
+      "lineup_key": "lg-channels--o-10007858",
+      "provider_name": "LG Channels",
+      "provider_id": "10007858",
+      "device_type": "O",
+      "channel_rows": 38,
+      "rows_with_logo_url": 38,
+      "channels_xml": "config/titantv-providers/lg-channels--o-10007858/channels.xml"
+    },
+    {
+      "lineup_key": "philo--o-10004766",
+      "provider_name": "Philo",
+      "provider_id": "10004766",
+      "device_type": "O",
+      "channel_rows": 102,
+      "rows_with_logo_url": 102,
+      "channels_xml": "config/titantv-providers/philo--o-10004766/channels.xml"
+    },
+    {
+      "lineup_key": "plex-tv--o-10007859",
+      "provider_name": "Plex TV",
+      "provider_id": "10007859",
+      "device_type": "O",
+      "channel_rows": 48,
+      "rows_with_logo_url": 48,
+      "channels_xml": "config/titantv-providers/plex-tv--o-10007859/channels.xml"
+    },
+    {
+      "lineup_key": "pluto-tv--o-10004767",
+      "provider_name": "Pluto TV",
+      "provider_id": "10004767",
+      "device_type": "O",
+      "channel_rows": 50,
+      "rows_with_logo_url": 50,
+      "channels_xml": "config/titantv-providers/pluto-tv--o-10004767/channels.xml"
+    },
+    {
+      "lineup_key": "samsung-tv-plus-national--o-10006900",
+      "provider_name": "Samsung TV Plus - National",
+      "provider_id": "10006900",
+      "device_type": "O",
+      "channel_rows": 48,
+      "rows_with_logo_url": 48,
+      "channels_xml": "config/titantv-providers/samsung-tv-plus-national--o-10006900/channels.xml"
+    },
+    {
+      "lineup_key": "sling-tv-national--o-10003640",
+      "provider_name": "Sling TV - National",
+      "provider_id": "10003640",
+      "device_type": "O",
+      "channel_rows": 151,
+      "rows_with_logo_url": 151,
+      "channels_xml": "config/titantv-providers/sling-tv-national--o-10003640/channels.xml"
+    },
+    {
+      "lineup_key": "sling-tv-portland-auburn--o-10003789",
+      "provider_name": "Sling TV - Portland / Auburn",
+      "provider_id": "10003789",
+      "device_type": "O",
+      "channel_rows": 151,
+      "rows_with_logo_url": 151,
+      "channels_xml": "config/titantv-providers/sling-tv-portland-auburn--o-10003789/channels.xml"
+    },
+    {
+      "lineup_key": "spectrum-cumberland-county--a-61076",
+      "provider_name": "Spectrum - Cumberland County",
+      "provider_id": "61076",
+      "device_type": "A",
+      "channel_rows": 92,
+      "rows_with_logo_url": 92,
+      "channels_xml": "config/titantv-providers/spectrum-cumberland-county--a-61076/channels.xml"
+    },
+    {
+      "lineup_key": "spectrum-cumberland-county--d-61076",
+      "provider_name": "Spectrum - Cumberland County",
+      "provider_id": "61076",
+      "device_type": "D",
+      "channel_rows": 631,
+      "rows_with_logo_url": 631,
+      "channels_xml": "config/titantv-providers/spectrum-cumberland-county--d-61076/channels.xml"
+    },
+    {
+      "lineup_key": "tubi-national--o-10007860",
+      "provider_name": "Tubi - National",
+      "provider_id": "10007860",
+      "device_type": "O",
+      "channel_rows": 27,
+      "rows_with_logo_url": 27,
+      "channels_xml": "config/titantv-providers/tubi-national--o-10007860/channels.xml"
+    },
+    {
+      "lineup_key": "vidgo--o-10006525",
+      "provider_name": "Vidgo",
+      "provider_id": "10006525",
+      "device_type": "O",
+      "channel_rows": 97,
+      "rows_with_logo_url": 97,
+      "channels_xml": "config/titantv-providers/vidgo--o-10006525/channels.xml"
+    },
+    {
+      "lineup_key": "xumo--o-10006916",
+      "provider_name": "Xumo",
+      "provider_id": "10006916",
+      "device_type": "O",
+      "channel_rows": 19,
+      "rows_with_logo_url": 19,
+      "channels_xml": "config/titantv-providers/xumo--o-10006916/channels.xml"
+    },
+    {
+      "lineup_key": "xumo-play-national--o-10007456",
+      "provider_name": "Xumo Play - National",
+      "provider_id": "10007456",
+      "device_type": "O",
+      "channel_rows": 344,
+      "rows_with_logo_url": 344,
+      "channels_xml": "config/titantv-providers/xumo-play-national--o-10007456/channels.xml"
+    },
+    {
+      "lineup_key": "youtube-tv-national--o-10003644",
+      "provider_name": "YouTube TV - National",
+      "provider_id": "10003644",
+      "device_type": "O",
+      "channel_rows": 164,
+      "rows_with_logo_url": 164,
+      "channels_xml": "config/titantv-providers/youtube-tv-national--o-10003644/channels.xml"
+    },
+    {
+      "lineup_key": "youtube-tv-portland-auburn--o-10005231",
+      "provider_name": "YouTube TV - Portland / Auburn",
+      "provider_id": "10005231",
+      "device_type": "O",
+      "channel_rows": 171,
+      "rows_with_logo_url": 171,
+      "channels_xml": "config/titantv-providers/youtube-tv-portland-auburn--o-10005231/channels.xml"
+    }
+  ],
+  "failed_lineups": [],
+  "logo_downloads": 0
+}

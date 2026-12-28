@@ -1,0 +1,38 @@
+{
+  "lineup_key": "plex-tv--o-10007859",
+  "provider": {
+    "providerId": 10007859,
+    "deviceTypeCode": "O",
+    "providerName": "Plex TV",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "collected_at": "2026-12-28T21:37:38.273293+00:00",
+  "channel_count": 48,
+  "historical_lineup_id": "9d498535-be7f-4c3f-b944-82e709a7f7cc",
+  "historical_lineup_id_scope": "not reusable; recreate lineup using providerId and deviceTypeCode",
+  "site_id_format": "providerId#deviceTypeCode#channelId#channelIndex (local composite, not a URL)",
+  "raw_record_path": "channels/titantv/lineups/plex-tv--o-10007859.json",
+  "endpoints": {
+    "base": "https://www.titantv.com",
+    "guest": "GET /api/user/guest",
+    "provider": "GET /api/provider/{zip}",
+    "create_lineup": "PUT /api/lineup/{guestId}",
+    "create_lineup_payload_fields": [
+      "providerId",
+      "deviceTypeCode",
+      "lineupName",
+      "utcOffset",
+      "observesDST"
+    ],
+    "channels": "GET /api/channel/{guestId}/{lineupId}",
+    "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+    "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+    "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+    "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+    "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+  }
+}

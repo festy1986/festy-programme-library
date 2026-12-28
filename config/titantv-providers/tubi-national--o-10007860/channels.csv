@@ -1,0 +1,28 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+2015831,10007860#O#2015831#801725,1,BBCERTCHD,BBC Earth HD (Canada),https://cdn2.titantv.com/466RGBOxwykeFCVkmizX5q50LzMnIcz3247Z9MOjwuI.png,10007860,O,801725,0,0,1,,BBC Earth HD (Canada),,7,1,,,titantv
+2026725,10007860#O#2026725#801726,2,BEINXTRA,beIN SPORTS XTRA,https://cdn2.titantv.com/xqfSNVwO9Rgtr-22xae602Issk9Z31r3gbwsj54GFe0.png,10007860,O,801726,0,0,2,,beIN SPORTS XTRA,,7,2,,,titantv
+2036663,10007860#O#2036663#801727,3,,beIN SPORTS XTRA en Espanol,https://cdn2.titantv.com/4GLjWWYP_XrzTqW70t4QaDiy7RF6_SJZDsACFXV-6nk.png,10007860,O,801727,0,0,3,,beIN SPORTS XTRA en Espanol,,7,3,,,titantv
+2000970,10007860#O#2000970#801728,4,BLOOMBRGHD,Bloomberg Television HD,https://cdn2.titantv.com/vXQVsQyYmwNXopi0LJBLeVVg6J0JJV_EMkyLiigV9bU.png,10007860,O,801728,0,0,4,,Bloomberg Television HD,,7,4,,,titantv
+2012388,10007860#O#2012388#801729,5,BUZZR,BUZZR,https://cdn2.titantv.com/466RGBOxwykAHxW2H5KCNTLe9-Hd0zoSdIPobRPVhMU.png,10007860,O,801729,0,0,5,,BUZZR,,7,5,,,titantv
+2021480,10007860#O#2021480#801730,6,CBCNEWHD,CBC News Network HD (Canada),https://cdn2.titantv.com/xqfSNVwO9RhIXOPrMlI5YO9yocOtz1DVkRs2ALr1QgU.png,10007860,O,801730,0,0,6,,CBC News Network HD (Canada),,7,6,,,titantv
+2022890,10007860#O#2022890#801731,7,CHEDDAR,Cheddar News HD,https://cdn2.titantv.com/xqfSNVwO9RjCuTCNHhBtjH_x0PdnhPFeNURw8esgdz0.png,10007860,O,801731,0,0,7,,Cheddar News HD,,7,7,,,titantv
+2036757,10007860#O#2036757#801732,8,,Court TV HD,https://cdn2.titantv.com/4GLjWWYP_XqvndRWRRkYashXUIqfZaL3y0HFxmCLsm0.png,10007860,O,801732,0,0,8,,Court TV HD,,7,8,,,titantv
+2028978,10007860#O#2028978#801733,9,ESTRTV2,Estrella News,https://cdn2.titantv.com/xqfSNVwO9RguVIzZ-02UfbB6FZj9D46aYqKoJysZYz8.png,10007860,O,801733,0,0,9,,Estrella News,,7,9,,,titantv
+10976,10007860#O#10976#801734,10,ESTRTV,Estrella TV,https://cdn2.titantv.com/HkN_AUQo8OrsLW4NNLpgzc94I9TWQXKnOYdW9424mUQ.png,10007860,O,801734,0,0,10,,Estrella TV,,7,10,,,titantv
+9849,10007860#O#9849#801735,11,EURONEWS,EuroNews,https://cdn2.titantv.com/CQLdLnM3kkHnYST9-mypXm6C3Ozv_0jK.png,10007860,O,801735,0,0,11,,EuroNews,,7,11,,,titantv
+2000934,10007860#O#2000934#801736,12,FOXDEPORHD,Fox Deportes HD,https://cdn2.titantv.com/vXQVsQyYmwNu1i-WS8_Y7DxQ3WktBVhDTndinyaFRhg.png,10007860,O,801736,0,0,12,,Fox Deportes HD,,7,12,,,titantv
+2031516,10007860#O#2031516#801737,13,FOXWTHR,FOX Weather,https://cdn2.titantv.com/4GLjWWYP_Xod56g85w6YtVAVfvxAs7kWGlrKUbzBcA0.png,10007860,O,801737,0,0,13,,FOX Weather,,7,13,,,titantv
+2035830,10007860#O#2035830#801738,14,,Fubo Sports,https://cdn2.titantv.com/4GLjWWYP_XqmvLUgy00seUab0qGBvlzgza22qubBTvU.png,10007860,O,801738,0,0,14,,Fubo Sports,,7,14,,,titantv
+2036550,10007860#O#2036550#801739,15,,Game Show Central,https://cdn2.titantv.com/4GLjWWYP_XrxXBq_b9yFNBSeSZ6MZN_SHk2Iv-q7nCk.png,10007860,O,801739,0,0,15,,Game Show Central,,7,15,,,titantv
+2036580,10007860#O#2036580#801740,16,,The Grio HD (Cable),https://cdn2.titantv.com/4GLjWWYP_XrRDi1TUrImk3uCQPO0bU5noMGlQECKXZ8.png,10007860,O,801740,0,0,16,,The Grio HD (Cable),,7,16,,,titantv
+2036758,10007860#O#2036758#801741,17,,Grit HD,https://cdn2.titantv.com/4GLjWWYP_Xq_7PTk_igF05Ee8OVOKvhTL256NnL1Nqo.png,10007860,O,801741,0,0,17,,Grit HD,,7,17,,,titantv
+10941,10007860#O#10941#801742,18,IONHD,ION HD,https://cdn2.titantv.com/HkN_AUQo8OoThRsY3eJSrfMs58lg1vcsqtvcZURQHgw.png,10007860,O,801742,0,0,18,,ION HD,,7,18,,,titantv
+2036472,10007860#O#2036472#801743,19,,ION Mystery HD,https://cdn2.titantv.com/4GLjWWYP_XoBsGB7Z2n3NQqAKbhaeKpSvM0IpooWeTg.png,10007860,O,801743,0,0,19,,ION Mystery HD,,7,19,,,titantv
+11011,10007860#O#11011#801744,20,LOCALISH,Localish,https://cdn2.titantv.com/3Qf4k1zIocBaK3awNOoiA1iEARxUgGX6etmj4QJObww.png,10007860,O,801744,0,0,20,,Localish,,7,20,,,titantv
+2023273,10007860#O#2023273#801745,21,LVNATCHD,Love Nature HD (Canada),https://cdn2.titantv.com/xqfSNVwO9RgSXKBfwziDkRNaXab7EgnZ7Lq7jpNMJ4Q.png,10007860,O,801745,0,0,21,,Love Nature HD (Canada),,7,21,,,titantv
+10299,10007860#O#10299#801746,22,MLBHD,MLB Network HD,https://cdn2.titantv.com/Qmuz3w49TacTKs06JSa1YUa62DmDlG22UgO2LTd7d0w.png,10007860,O,801746,0,0,22,,MLB Network HD,,7,22,,,titantv
+10133,10007860#O#10133#801747,23,NBAHD,NBA TV HD,https://cdn2.titantv.com/BCVMVGGMFK6aiwg09VO1fxbQ06jpzz0gDUt8j9QVZNU.png,10007860,O,801747,0,0,23,,NBA TV HD,,7,23,,,titantv
+10128,10007860#O#10128#801748,24,NFLHD,NFL Network HD,https://cdn2.titantv.com/BCVMVGGMFK5Gwy-RPzmxZwj6Jiclu8gsoZZ1_ZdVSkU.png,10007860,O,801748,0,0,24,,NFL Network HD,,7,24,,,titantv
+10819,10007860#O#10819#801749,25,NHLTVHD,NHL Network HD,https://cdn2.titantv.com/IAh5p6rdd41Q4X_tyue3_2ZN5rxJ7I2rttWNZy658DE.png,10007860,O,801749,0,0,25,,NHL Network HD,,7,25,,,titantv
+2015036,10007860#O#2015036#801750,26,OUTSIDETV,Outside TV,https://cdn2.titantv.com/466RGBOxwynRuZPvOyX6kq-CKVROnq4SUIly1ep20QY.png,10007860,O,801750,0,0,26,,Outside TV,,7,26,,,titantv
+10988,10007860#O#10988#801751,27,H2HD,VICE HD,https://cdn2.titantv.com/HkN_AUQo8OoTDyPNzwEkK2L3pf3uv1HApD61lKIQtAc.png,10007860,O,801751,0,0,27,,VICE HD,,7,27,,,titantv

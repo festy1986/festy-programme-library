@@ -1,0 +1,20 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+9204,10006916#O#9204#793860,129,Bloombrg,Bloomberg Television,https://cdn2.titantv.com/W7othISwhEiPzchXu0poPEYZOZf0Hmtx.png,10006916,O,793860,0,0,129,,Bloomberg Television,,7,1,,,titantv
+2037279,10006916#O#2037279#793878,138,,Newsmax SD,https://cdn2.titantv.com/4GLjWWYP_XpzHdYzKEgarEW9toicVdV62LoMLVjRUJo.png,10006916,O,793878,0,0,138,,Newsmax SD,,7,2,,,titantv
+2022890,10006916#O#2022890#793861,146,CHEDDAR,Cheddar News HD,https://cdn2.titantv.com/xqfSNVwO9RjCuTCNHhBtjH_x0PdnhPFeNURw8esgdz0.png,10006916,O,793861,0,0,146,,Cheddar News HD,,7,3,,,titantv
+10454,10006916#O#10454#793862,345,REELZ,ReelzChannel,https://cdn2.titantv.com/Ey0fCiOfdHy62IpO3ccCfK1lLEW9XQcTzvSvV0feDKU.png,10006916,O,793862,0,0,345,,ReelzChannel,,7,4,,,titantv
+2015836,10006916#O#2015836#793863,369,LVNATC,Love Nature (Canada),https://cdn2.titantv.com/466RGBOxwym5dCajcjt0aOUPvVd5vogYHGFWMshVduo.png,10006916,O,793863,0,0,369,,Love Nature (Canada),,7,5,,,titantv
+2022260,10006916#O#2022260#793864,451,SRAYAMBIA,Stingray Naturescape,https://cdn2.titantv.com/xqfSNVwO9Ri3wjbit-AssaX0nz2MgXhwhfkDwlpkOA8.png,10006916,O,793864,0,0,451,,Stingray Naturescape,,7,6,,,titantv
+9237,10006916#O#9237#793865,455,QVC,QVC,https://cdn2.titantv.com/aeWpkrbz5M2jOq4THNiQfzWgg7bX95tr.png,10006916,O,793865,0,0,455,,QVC,,7,7,,,titantv
+9134,10006916#O#9134#793866,457,HSN,Home Shopping Network,https://cdn2.titantv.com/TxuI-mGc5Zu45csSb4uKwCy-wbIR4RCQ.png,10006916,O,793866,0,0,457,,Home Shopping Network,,7,8,,,titantv
+2000164,10006916#O#2000164#793867,461,JEWELRY,Jewelry Television,https://cdn2.titantv.com/vXQVsQyYmwO4v-Ij6Gxce59rkLE91iamE1jVllTTh7M.png,10006916,O,793867,0,0,461,,Jewelry Television,,7,9,,,titantv
+10976,10006916#O#10976#793868,531,ESTRTV,Estrella TV,https://cdn2.titantv.com/HkN_AUQo8OrsLW4NNLpgzc94I9TWQXKnOYdW9424mUQ.png,10006916,O,793868,0,0,531,,Estrella TV,,7,10,,,titantv
+9292,10006916#O#9292#793869,550,TRI,Trinity Broadcasting Network,https://cdn2.titantv.com/HgescfvBLZddALLRTQbo2dP-z9xvoyE9.png,10006916,O,793869,0,0,550,,Trinity Broadcasting Network,,7,11,,,titantv
+2022757,10006916#O#2022757#793870,721,OUTSIDESD,Outside TV SD,https://cdn2.titantv.com/xqfSNVwO9RiVB2C7oTI-BWI-hSljvTtn3q803Ou5-n4.png,10006916,O,793870,0,0,721,,Outside TV SD,,7,12,,,titantv
+9485,10006916#O#9485#793871,741,FOXAM,FOX Deportes,https://cdn2.titantv.com/pKy3BZqQhRnmWxaIhHupYINmoTxkE0HL.png,10006916,O,793871,0,0,741,,FOX Deportes,,7,13,,,titantv
+2007588,10006916#O#2007588#793872,810,GALUS01,Stingray Hit List,https://cdn2.titantv.com/vXQVsQyYmwPvdI_01sgEWw3JWQlnLnhanLhn-Dsk9zc.png,10006916,O,793872,0,0,810,,Stingray Hit List,,7,14,,,titantv
+2008790,10006916#O#2008790#793873,811,SRAYATT1,Stingray Greatest Hits,https://cdn2.titantv.com/vXQVsQyYmwPK5cjHI7kjColL8ZFhB_q-8NZqwd3lsHQ.png,10006916,O,793873,0,0,811,,Stingray Greatest Hits,,7,15,,,titantv
+2007608,10006916#O#2007608#793874,812,GALUS21,Stingray Hot Country,https://cdn2.titantv.com/vXQVsQyYmwOie0j-z8YBKrWcV5GJP9xHASmTMqvmYks.png,10006916,O,793874,0,0,812,,Stingray Hot Country,,7,16,,,titantv
+2007599,10006916#O#2007599#793875,813,GALUS12,Stingray Classic Rock,https://cdn2.titantv.com/vXQVsQyYmwMRu2OzuSKvzJfemSs-CBWdPLmHgv3ewRA.png,10006916,O,793875,0,0,813,,Stingray Classic Rock,,7,17,,,titantv
+2007614,10006916#O#2007614#793876,814,GALUS27,Stingray Soul Storm,https://cdn2.titantv.com/vXQVsQyYmwNSSM9FalPZP4GVGyZlIFmk6MlQoC8Sn-s.png,10006916,O,793876,0,0,814,,Stingray Soul Storm,,7,18,,,titantv
+2007593,10006916#O#2007593#793877,815,GALUS06,Stingray Everything 80s,https://cdn2.titantv.com/vXQVsQyYmwOk8BGfVwvMpg2nbpUUEe3Yj1k47yJ2A9M.png,10006916,O,793877,0,0,815,,Stingray Everything 80s,,7,19,,,titantv

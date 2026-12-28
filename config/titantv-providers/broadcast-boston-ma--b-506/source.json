@@ -1,0 +1,38 @@
+{
+  "lineup_key": "broadcast-boston-ma--b-506",
+  "provider": {
+    "providerId": 506,
+    "deviceTypeCode": "B",
+    "providerName": "Broadcast - Boston MA",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "collected_at": "2026-12-28T21:37:09.044397+00:00",
+  "channel_count": 130,
+  "historical_lineup_id": "810d62fe-5b6b-4ed0-af1d-52e8188c5780",
+  "historical_lineup_id_scope": "not reusable; recreate lineup using providerId and deviceTypeCode",
+  "site_id_format": "providerId#deviceTypeCode#channelId#channelIndex (local composite, not a URL)",
+  "raw_record_path": "channels/titantv/lineups/broadcast-boston-ma--b-506.json",
+  "endpoints": {
+    "base": "https://www.titantv.com",
+    "guest": "GET /api/user/guest",
+    "provider": "GET /api/provider/{zip}",
+    "create_lineup": "PUT /api/lineup/{guestId}",
+    "create_lineup_payload_fields": [
+      "providerId",
+      "deviceTypeCode",
+      "lineupName",
+      "utcOffset",
+      "observesDST"
+    ],
+    "channels": "GET /api/channel/{guestId}/{lineupId}",
+    "schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}",
+    "channel_schedule": "GET /api/schedule/{guestId}/{lineupId}/{localYYYYMMDDHHmm}/{durationMinutes}/7?channelIndex={channelIndex}&channelCount=1",
+    "details": "GET /api/detail/{guestId}/{lineupId}/{channelIndex}/{eventId}",
+    "release_lineup": "DELETE /api/lineup/{guestId}/{lineupId}",
+    "note": "Recreate a lineup with its saved providerId/deviceTypeCode and obtain current channelIndex values before fetching schedules. Never rely on a historical lineupId from this inventory. Guest UUIDs are not persisted."
+  }
+}

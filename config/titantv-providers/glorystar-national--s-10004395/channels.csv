@@ -1,0 +1,80 @@
+﻿station_id,site_id,number,call_sign,name,logo,provider_id,device_type,channel_index,major_channel,minor_channel,rf_channel,network,description,channel_uri,provider_type_id,row_number,language,feed,route
+9497,10004395#S#9497#805285,100,DSTAR,DayStar Television Network,https://cdn2.titantv.com/ubDZO5A9-kKkg2pNH8e231L6lbTCaDMo.png,10004395,S,805285,0,0,100,,DayStar Television Network,,6,1,,,titantv
+9292,10004395#S#9292#805286,101,TRI,Trinity Broadcasting Network,https://cdn2.titantv.com/HgescfvBLZddALLRTQbo2dP-z9xvoyE9.png,10004395,S,805286,0,0,101,,Trinity Broadcasting Network,,6,2,,,titantv
+2010281,10004395#S#2010281#805287,104,HOPE,Hope Channel,https://cdn2.titantv.com/466RGBOxwylho1ki74fG8KDLVjhvAjbu0UMtYSw9sTU.png,10004395,S,805287,0,0,104,,Hope Channel,,6,3,,,titantv
+9470,10004395#S#9470#805288,105,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805288,0,0,105,,Local Access Programming,,6,4,,,titantv
+9453,10004395#S#9453#805289,106,3ABN-E,Three Angels Broadcasting Network,https://cdn2.titantv.com/IZi7jQZzizFg-osa9ra6a_f4Gh_dHoZm.png,10004395,S,805289,0,0,106,,Three Angels Broadcasting Network,,6,5,,,titantv
+9496,10004395#S#9496#805290,107,TWN-E,The Word Network,https://cdn2.titantv.com/ubDZO5A9-kL5xgL6GFtQQfHVVLVieQCa.png,10004395,S,805290,0,0,107,,The Word Network,,6,6,,,titantv
+2020585,10004395#S#2020585#805291,108,GLC,God's Learning Channel,https://cdn2.titantv.com/xqfSNVwO9RhWh-8tjfJTcDvRhZ-BjhUzG-bPEIKwGjg.png,10004395,S,805291,0,0,108,,God's Learning Channel,,6,7,,,titantv
+9470,10004395#S#9470#805292,109,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805292,0,0,109,,Local Access Programming,,6,8,,,titantv
+9470,10004395#S#9470#805293,111,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805293,0,0,111,,Local Access Programming,,6,9,,,titantv
+9470,10004395#S#9470#805294,112,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805294,0,0,112,,Local Access Programming,,6,10,,,titantv
+2001580,10004395#S#2001580#805295,113,LEGACY,The Walk TV,https://cdn2.titantv.com/vXQVsQyYmwNMKOfz1fkykPCmn9tr53h5OiD37Jbw0c4.png,10004395,S,805295,0,0,113,,The Walk TV,,6,11,,,titantv
+9883,10004395#S#9883#805296,115,TCCD,TBN Inspire,https://cdn2.titantv.com/bNOtMLXuiksnhHw-Gf7VpnqkdMajx2tp.png,10004395,S,805296,0,0,115,,TBN Inspire,,6,12,,,titantv
+9470,10004395#S#9470#805297,116,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805297,0,0,116,,Local Access Programming,,6,13,,,titantv
+2037268,10004395#S#2037268#805363,117,CTN, CTN-Christian Television Network,https://cdn2.titantv.com/4GLjWWYP_XqwFo_lPcc31IP7FZ9mGeyFgFCWzJ5dm8A.png,10004395,S,805363,0,0,117,, CTN-Christian Television Network,,6,14,,,titantv
+9470,10004395#S#9470#805298,118,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805298,0,0,118,,Local Access Programming,,6,15,,,titantv
+9470,10004395#S#9470#805299,119,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805299,0,0,119,,Local Access Programming,,6,16,,,titantv
+9470,10004395#S#9470#805300,120,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805300,0,0,120,,Local Access Programming,,6,17,,,titantv
+9470,10004395#S#9470#805301,122,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805301,0,0,122,,Local Access Programming,,6,18,,,titantv
+9470,10004395#S#9470#805302,124,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805302,0,0,124,,Local Access Programming,,6,19,,,titantv
+2000851,10004395#S#2000851#805303,125,SONLIFE,SonLife Broadcasting Network,https://cdn2.titantv.com/vXQVsQyYmwMNjMrXVemT3qnGpS4YMzu6ji1U5cAkOfs.png,10004395,S,805303,0,0,125,,SonLife Broadcasting Network,,6,20,,,titantv
+9470,10004395#S#9470#805304,126,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805304,0,0,126,,Local Access Programming,,6,21,,,titantv
+9470,10004395#S#9470#805305,128,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805305,0,0,128,,Local Access Programming,,6,22,,,titantv
+9470,10004395#S#9470#805306,129,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805306,0,0,129,,Local Access Programming,,6,23,,,titantv
+9470,10004395#S#9470#805307,130,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805307,0,0,130,,Local Access Programming,,6,24,,,titantv
+9470,10004395#S#9470#805308,133,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805308,0,0,133,,Local Access Programming,,6,25,,,titantv
+9470,10004395#S#9470#805309,134,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805309,0,0,134,,Local Access Programming,,6,26,,,titantv
+9470,10004395#S#9470#805310,135,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805310,0,0,135,,Local Access Programming,,6,27,,,titantv
+10616,10004395#S#10616#805311,170,JCTV,Positiv,https://cdn2.titantv.com/JYB-zdp_wzXsXzZhEBs21JxAwnnB7PELD3y-JtVlRjc.png,10004395,S,805311,0,0,170,,Positiv,,6,28,,,titantv
+9470,10004395#S#9470#805312,200,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805312,0,0,200,,Local Access Programming,,6,29,,,titantv
+10617,10004395#S#10617#805313,201,TBNENL,Enlace (USA),https://cdn2.titantv.com/JYB-zdp_wzVx1uR6RqNapvEg_-bGCpK7qPe91RWLuj4.png,10004395,S,805313,0,0,201,,Enlace (USA),,6,30,,,titantv
+2010297,10004395#S#2010297#805314,202,THREANGLAT,Three Angels Broadcasting Network Latino,https://cdn2.titantv.com/466RGBOxwykgQGJPNb6sXyf9uUNp_f0_ofTP5O96Zmg.png,10004395,S,805314,0,0,202,,Three Angels Broadcasting Network Latino,,6,31,,,titantv
+9470,10004395#S#9470#805315,203,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805315,0,0,203,,Local Access Programming,,6,32,,,titantv
+9470,10004395#S#9470#805316,204,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805316,0,0,204,,Local Access Programming,,6,33,,,titantv
+9470,10004395#S#9470#805317,205,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805317,0,0,205,,Local Access Programming,,6,34,,,titantv
+9470,10004395#S#9470#805318,206,LOCAL,Local Access Programming,https://cdn2.titantv.com/GROPiSSyOD5ECLo8B3oQiNjsyiY6TQGk.png,10004395,S,805318,0,0,206,,Local Access Programming,,6,35,,,titantv
+2019406,10004395#S#2019406#805319,300,IMPACTNET,Impact Network,https://cdn2.titantv.com/466RGBOxwylpux9EcKfYxPGfjFJiWGYXyN4VtgeedSI.png,10004395,S,805319,0,0,300,,Impact Network,,6,36,,,titantv
+10780,10004395#S#10780#805320,302,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805320,0,0,302,,International Programming,,6,37,,,titantv
+10780,10004395#S#10780#805321,310,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805321,0,0,310,,International Programming,,6,38,,,titantv
+10780,10004395#S#10780#805322,313,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805322,0,0,313,,International Programming,,6,39,,,titantv
+10780,10004395#S#10780#805323,314,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805323,0,0,314,,International Programming,,6,40,,,titantv
+10780,10004395#S#10780#805324,315,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805324,0,0,315,,International Programming,,6,41,,,titantv
+10780,10004395#S#10780#805325,316,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805325,0,0,316,,International Programming,,6,42,,,titantv
+10780,10004395#S#10780#805326,350,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805326,0,0,350,,International Programming,,6,43,,,titantv
+10780,10004395#S#10780#805327,360,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805327,0,0,360,,International Programming,,6,44,,,titantv
+10780,10004395#S#10780#805328,400,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805328,0,0,400,,International Programming,,6,45,,,titantv
+10780,10004395#S#10780#805329,401,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805329,0,0,401,,International Programming,,6,46,,,titantv
+10780,10004395#S#10780#805330,402,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805330,0,0,402,,International Programming,,6,47,,,titantv
+10780,10004395#S#10780#805331,403,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805331,0,0,403,,International Programming,,6,48,,,titantv
+10780,10004395#S#10780#805332,404,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805332,0,0,404,,International Programming,,6,49,,,titantv
+10780,10004395#S#10780#805333,405,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805333,0,0,405,,International Programming,,6,50,,,titantv
+10780,10004395#S#10780#805334,406,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805334,0,0,406,,International Programming,,6,51,,,titantv
+10780,10004395#S#10780#805335,407,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805335,0,0,407,,International Programming,,6,52,,,titantv
+10780,10004395#S#10780#805336,408,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805336,0,0,408,,International Programming,,6,53,,,titantv
+10780,10004395#S#10780#805337,409,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805337,0,0,409,,International Programming,,6,54,,,titantv
+10780,10004395#S#10780#805338,411,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805338,0,0,411,,International Programming,,6,55,,,titantv
+10780,10004395#S#10780#805339,500,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805339,0,0,500,,International Programming,,6,56,,,titantv
+10780,10004395#S#10780#805340,502,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805340,0,0,502,,International Programming,,6,57,,,titantv
+10780,10004395#S#10780#805341,550,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805341,0,0,550,,International Programming,,6,58,,,titantv
+10780,10004395#S#10780#805342,901,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805342,0,0,901,,International Programming,,6,59,,,titantv
+10780,10004395#S#10780#805343,903,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805343,0,0,903,,International Programming,,6,60,,,titantv
+10780,10004395#S#10780#805344,905,INTLPROG,International Programming,https://cdn2.titantv.com/Pn3_ZxECk3qmJTdnt9ULwgUoZIkFfC6QKS70PWVXrv8.png,10004395,S,805344,0,0,905,,International Programming,,6,61,,,titantv
+10152,10004395#S#10152#805345,1001,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805345,0,0,1001,,Radio,,6,62,,,titantv
+10152,10004395#S#10152#805346,1002,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805346,0,0,1002,,Radio,,6,63,,,titantv
+10152,10004395#S#10152#805347,1003,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805347,0,0,1003,,Radio,,6,64,,,titantv
+10152,10004395#S#10152#805348,1004,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805348,0,0,1004,,Radio,,6,65,,,titantv
+10152,10004395#S#10152#805349,1005,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805349,0,0,1005,,Radio,,6,66,,,titantv
+10152,10004395#S#10152#805350,1007,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805350,0,0,1007,,Radio,,6,67,,,titantv
+10152,10004395#S#10152#805351,1008,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805351,0,0,1008,,Radio,,6,68,,,titantv
+10152,10004395#S#10152#805352,1010,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805352,0,0,1010,,Radio,,6,69,,,titantv
+10152,10004395#S#10152#805353,1012,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805353,0,0,1012,,Radio,,6,70,,,titantv
+10152,10004395#S#10152#805354,1013,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805354,0,0,1013,,Radio,,6,71,,,titantv
+10152,10004395#S#10152#805355,1052,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805355,0,0,1052,,Radio,,6,72,,,titantv
+10152,10004395#S#10152#805356,1100,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805356,0,0,1100,,Radio,,6,73,,,titantv
+10152,10004395#S#10152#805357,1101,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805357,0,0,1101,,Radio,,6,74,,,titantv
+10152,10004395#S#10152#805358,1103,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805358,0,0,1103,,Radio,,6,75,,,titantv
+10152,10004395#S#10152#805359,1104,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805359,0,0,1104,,Radio,,6,76,,,titantv
+10152,10004395#S#10152#805360,1110,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805360,0,0,1110,,Radio,,6,77,,,titantv
+10152,10004395#S#10152#805361,1115,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805361,0,0,1115,,Radio,,6,78,,,titantv
+10152,10004395#S#10152#805362,1550,RADIO,Radio,https://cdn2.titantv.com/BCVMVGGMFK45IBkU8MXXTMPCUn_nrJyRYtNH483k8es.png,10004395,S,805362,0,0,1550,,Radio,,6,79,,,titantv
