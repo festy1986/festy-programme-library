@@ -1,0 +1,107 @@
+name: TitanTV - Launch All 39 Provider Guides
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Future guide days (21 recommended)
+        type: string
+        default: '21'
+      detail_scope:
+        description: Detail scraping mode
+        type: choice
+        options:
+          - programme-variant
+          - every-airing
+        default: programme-variant
+      stagger_seconds:
+        description: Seconds between successful launches (0-120; does not cap concurrency)
+        type: string
+        default: '30'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: titantv-launch-all-39
+  cancel-in-progress: false
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Verify and dispatch the 39 provider workflows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DAYS: ${{ inputs.days }}
+          DETAIL_SCOPE: ${{ inputs.detail_scope }}
+          STAGGER_SECONDS: ${{ inputs.stagger_seconds }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/launch-titantv.py" <<'PYTHON'
+          import json, os, time, urllib.request as U, urllib.error as E, urllib.parse as Q
+          EXPECTED = ['.github/workflows/titantv-broadcast-boston-ma--b-506.yml', '.github/workflows/titantv-broadcast-portland-auburn-me--b-500.yml', '.github/workflows/titantv-c-band-eastern-time-zone--s-61614.yml', '.github/workflows/titantv-ccitv-portland-auburn-area--a-10006646.yml', '.github/workflows/titantv-ccitv-portland-auburn-area--d-10006646.yml', '.github/workflows/titantv-directv-eastern-time-zone--s-63891.yml', '.github/workflows/titantv-directv-national--s-10000486.yml', '.github/workflows/titantv-directv-portland-auburn--s-889076.yml', '.github/workflows/titantv-directv-stream-national--o-10006252.yml', '.github/workflows/titantv-directv-stream-portland-auburn--o-10006437.yml', '.github/workflows/titantv-dish-bangor--s-92415.yml', '.github/workflows/titantv-dish-eastern-time-zone--s-63879.yml', '.github/workflows/titantv-dish-national--s-10000494.yml', '.github/workflows/titantv-dish-portland-auburn--s-77305.yml', '.github/workflows/titantv-fox-now--o-10006254.yml', '.github/workflows/titantv-frndly-tv-national--o-10006281.yml', '.github/workflows/titantv-fubotv-national--o-10003645.yml', '.github/workflows/titantv-fubotv-portland-auburn--a-10005919.yml', '.github/workflows/titantv-fubotv-portland-auburn--o-10005919.yml', '.github/workflows/titantv-glorystar-national--s-10004395.yml', '.github/workflows/titantv-google-tv--o-10007856.yml', '.github/workflows/titantv-hulu-live-tv-national--o-10003642.yml', '.github/workflows/titantv-hulu-live-tv-portland-auburn--o-10003943.yml', '.github/workflows/titantv-klowdtv--o-10007857.yml', '.github/workflows/titantv-lg-channels--o-10007858.yml', '.github/workflows/titantv-philo--o-10004766.yml', '.github/workflows/titantv-plex-tv--o-10007859.yml', '.github/workflows/titantv-pluto-tv--o-10004767.yml', '.github/workflows/titantv-samsung-tv-plus-national--o-10006900.yml', '.github/workflows/titantv-sling-tv-national--o-10003640.yml', '.github/workflows/titantv-sling-tv-portland-auburn--o-10003789.yml', '.github/workflows/titantv-spectrum-cumberland-county--a-61076.yml', '.github/workflows/titantv-spectrum-cumberland-county--d-61076.yml', '.github/workflows/titantv-tubi-national--o-10007860.yml', '.github/workflows/titantv-vidgo--o-10006525.yml', '.github/workflows/titantv-xumo--o-10006916.yml', '.github/workflows/titantv-xumo-play-national--o-10007456.yml', '.github/workflows/titantv-youtube-tv-national--o-10003644.yml', '.github/workflows/titantv-youtube-tv-portland-auburn--o-10005231.yml']
+          ACTIVE = {'queued','in_progress','requested','waiting','pending'}
+          def api(method,path,body=None):
+              payload=json.dumps(body).encode() if body is not None else None
+              req=U.Request(os.environ.get('GITHUB_API_URL','https://api.github.com')+path,data=payload,method=method,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'})
+              # Do not retry a dispatch after an ambiguous failure; it could already have run.
+              attempts=3 if method=='GET' else 1
+              for a in range(attempts):
+                  try:
+                      with U.urlopen(req,timeout=30) as r:
+                          raw=r.read()
+                          return json.loads(raw) if raw else {}
+                  except E.HTTPError as e:
+                      if method=='GET' and e.code in (500,502,503,504) and a+1<attempts:
+                          time.sleep(2**a);continue
+                      raise RuntimeError(f'GitHub HTTP {e.code}') from None
+                  except (OSError,ValueError):
+                      if method=='GET' and a+1<attempts:
+                          time.sleep(2**a);continue
+                      raise RuntimeError('GitHub request outcome uncertain') from None
+              raise RuntimeError('GitHub request failed')
+          def launch():
+              repo=os.environ['GITHUB_REPOSITORY'];branch=os.environ['TARGET_BRANCH']
+              days=int(os.environ['DAYS']);delay=int(os.environ['STAGGER_SECONDS']);scope=os.environ['DETAIL_SCOPE']
+              if not 1<=days<=21 or not 0<=delay<=120 or scope not in ('programme-variant','every-airing'):
+                  raise ValueError('Invalid launch inputs')
+              base='/repos/'+repo+'/actions/workflows'
+              registered={}
+              page=1
+              while True:
+                  rows=api('GET',base+'?per_page=100&page='+str(page))['workflows']
+                  for w in rows:registered[w['path']]=w
+                  if len(rows)<100:break
+                  page+=1
+              missing=[p for p in EXPECTED if p not in registered or registered[p].get('state')!='active']
+              if missing:
+                  for p in missing:print('::error::Missing or disabled workflow: '+p,flush=True)
+                  raise SystemExit('Preflight failed. Install/enable all 39 on the default branch before launching.')
+              print('[PREFLIGHT] 39 active provider workflows',flush=True)
+              launched=[];skipped=[];failed=[]
+              for i,p in enumerate(EXPECTED,1):
+                  wid=registered[p]['id'];path=base+'/'+str(wid)
+                  try:
+                      # Check all active statuses, not just the last run, to avoid redundant dispatches.
+                      already=False
+                      for state in sorted(ACTIVE):
+                          runs=api('GET',path+'/runs?'+Q.urlencode({'status':state,'per_page':1}))
+                          if runs.get('total_count',0)>0:already=True;break
+                      if already:
+                          skipped.append(p);print(f'[{i}/39] ALREADY ACTIVE {p}',flush=True)
+                          continue
+                      api('POST',path+'/dispatches',{'ref':branch,'inputs':{'days':str(days),'detail_scope':scope}})
+                      launched.append(p);print(f'[{i}/39] DISPATCHED {p}',flush=True)
+                      if i<len(EXPECTED) and delay:time.sleep(delay)
+                  except Exception as e:
+                      failed.append({'path':p,'error':str(e)});print(f'::error::[{i}/39] dispatch/check failed: {p}: {e}',flush=True)
+              summary=f'## TitanTV launch result\n\n- Dispatched: {len(launched)}\n- Already active (not duplicated): {len(skipped)}\n- Failed or uncertain: {len(failed)}\n'
+              if failed:summary+='\nFailed/uncertain:\n'+''.join('- '+x['path']+': '+x['error']+'\n' for x in failed)
+              if os.environ.get('GITHUB_STEP_SUMMARY'):
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write(summary)
+              print(summary,flush=True)
+              if failed:raise SystemExit('Some launches failed or are uncertain; check Actions before retrying.')
+          if __name__=='__main__':launch()
+          PYTHON
+          python -u "$RUNNER_TEMP/launch-titantv.py"
