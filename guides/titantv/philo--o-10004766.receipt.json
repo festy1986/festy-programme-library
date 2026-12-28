@@ -232,7 +232,8 @@
     "new_records": 26877,
     "new_synopses": 26258,
     "grid_events": 58643,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 55263
   },
   "plain_xml_file": "guides/titantv/philo--o-10004766.xml"
 }
