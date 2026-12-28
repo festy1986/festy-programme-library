@@ -161,7 +161,14 @@
     }
   },
   "channel_rows": 12719,
-  "phase": "channels",
+  "phase": "finished",
   "complete": false,
-  "cleanup_errors": []
+  "cleanup_errors": [],
+  "completed_at": "2026-12-28T21:41:45.816700+00:00",
+  "unique_logo_urls": 1576,
+  "logo_results": {
+    "saved": 1574,
+    "unavailable": 2
+  },
+  "failed_lineups": []
 }
