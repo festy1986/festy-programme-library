@@ -1,0 +1,478 @@
+name: Programme Library - Xumo TEST
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: UTC schedule days (1-7)
+        type: string
+        default: '7'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-xumo
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Restore compact donor evidence cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/xumo-evidence-v2
+          key: xumo-evidence-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            xumo-evidence-v2-
+      - name: Collect Xumo catalogue and guide
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DAYS: ${{ inputs.days }}
+          JOB_SECONDS: '19500'
+          XUMO_EVIDENCE_CACHE: ${{ runner.temp }}/xumo-evidence-v2
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE${PYTHONPATH:+:$PYTHONPATH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/collect-xumo.py" <<'PYTHON'
+          import os, json, time, datetime as dt, pathlib as P, re, unicodedata, hashlib, sqlite3, threading, tarfile, uuid, collections, concurrent.futures as cf, urllib.request as ur, urllib.parse as up, urllib.error as ue, xml.etree.ElementTree as ET, subprocess, gzip, math
+          from library_storage import LibraryStorage
+          ROOT='config/programme-library/'
+          SOURCE='Xumo'; ASSETS=ROOT+'xumo-assets/'
+          BASE='https://valencia-app-mds.xumo.com'; DAY=86400
+          FIELDS=['title','episodeTitle','descriptions','season','episode','contentType','year','releaseYear','originalAirDate']
+          TIERS=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
+          PROVIDERS=('tvmaze','tmdb','tvdb','trakt','apple','ontvtonight','pluto','tvguideuk')
+          DONORS={'TVMaze','TMDB','TheTVDB','Trakt','Apple','OnTVTonight','PlutoTV','TVGuideUK'}
+          STATS=collections.Counter()
+
+          def log(*args):print(*args,flush=True)
+          def norm(s):
+              s=unicodedata.normalize('NFKD',str(s or '')).casefold().replace('&',' and ')
+              s=''.join(c for c in s if not unicodedata.combining(c))
+              s=re.sub(r'\b(st|mt)\.?\s+',lambda m:{'st':'saint ','mt':'mount '}[m[1]],s)
+              return ''.join(c for c in s if c.isalnum())
+          def title_parts(s):
+              s=str(s or '').strip()
+              m=re.fullmatch(r'(.+?)\s*\((18\d{2}|19\d{2}|20\d{2})\)',s)
+              return (m[1],int(m[2])) if m else (s,None)
+          def names(s):
+              s=title_parts(s)[0]; moved=re.sub(r'^(.*?),\s*(The|A|An)$',r'\2 \1',s,flags=re.I)
+              return {norm(s),norm(moved)}-{''}
+          def intnum(x):
+              if isinstance(x,bool):return None
+              return int(x) if re.fullmatch(r'\d+',str(x)) else None
+          def yearval(x):
+              m=re.fullmatch(r'(18\d{2}|19\d{2}|20\d{2})(?:-\d{2}-\d{2})?',str(x or ''))
+              return int(m[1]) if m else None
+          def dateval(x):
+              for f,n in (('%Y-%m-%d',10),('%Y%m%d',8),('%m/%d/%Y',10)):
+                  try:
+                      d=dt.datetime.strptime(str(x)[:n],f).date()
+                      if 1900<=d.year<=2100:return d.isoformat()
+                  except (ValueError,TypeError):pass
+              return None
+          def parse_time(x):
+              if isinstance(x,bool) or x is None:raise ValueError('missing timestamp')
+              if isinstance(x,(int,float)) or re.fullmatch(r'-?\d+(?:\.\d+)?',str(x)):
+                  n=float(x)
+                  if not math.isfinite(n):raise ValueError('invalid timestamp')
+                  if abs(n)>=1e11:n/=1000
+                  d=dt.datetime.fromtimestamp(n,dt.timezone.utc)
+              else:
+                  d=dt.datetime.fromisoformat(str(x).strip().replace('Z','+00:00'))
+                  if d.tzinfo is None:d=d.replace(tzinfo=dt.timezone.utc)
+                  d=d.astimezone(dt.timezone.utc)
+              if not 1900<=d.year<=2200:raise ValueError('timestamp out of bounds')
+              return int(d.timestamp())
+          def stamp(seconds):return dt.datetime.fromtimestamp(seconds,dt.timezone.utc).strftime('%Y%m%d%H%M%S +0000')
+          def kind(b):return str(b.get('contentType') or '').upper().replace('_','-')
+          def distinct_ep(s,title=''):
+              n=norm(s)
+              return bool(n and n!=norm(title) and not re.fullmatch(r'(?:episode|part|chapter|season)\d*|tba|tobeannounced|untitled|special|pilot|premiere|finale',n))
+          def excluded(b):
+              n=norm(b.get('title'))
+              return kind(b) in {'SPORTS','SPORT','NEWS','PAID-PROGRAMMING','INFOMERCIAL','MUSIC','SHORT-FORM','COMPOSITE'} or n in {'paidprogramming','infomercial','tba','tobeannounced','noprogramming','signoff'} or bool(re.search(r'\b(?:local news|national news|live sports|paid programming|infomercial)\b',str(b.get('title','')),re.I))
+          def movie_year(b):
+              vals={v for v in (yearval(b.get('year')),yearval(b.get('releaseYear')),title_parts(b.get('title'))[1]) if v is not None}
+              return next(iter(vals)) if len(vals)==1 else None
+          def descriptions(a):
+              vals=a.get('descriptions')
+              if isinstance(vals,dict):vals=list(vals.values())
+              elif isinstance(vals,str):vals=[vals]
+              elif not isinstance(vals,list):vals=[]
+              return {v for v in vals if isinstance(v,str) and v.strip()}
+          def eligible(s):
+              if not isinstance(s,str) or not s.strip():return False
+              s=s.strip()
+              return not re.search(r'(?:\.{2,}|…)$|\[\s*(?:truncated|more)\s*\]|\b(?:read more|continue reading)\s*$',s,re.I) and not re.match(r'^(?:no (?:description|synopsis)|not available|tba)\s*[.!]?$',s,re.I) and not re.search(r'\b(?:and|or|but|with|the|a|an|to|of|in|on|at|for|from|by|as|when|while|who|which|that|is|are|was|were)\s*$',s,re.I)
+          def d_hash(s):return hashlib.sha256(' '.join(str(s).casefold().split()).encode()).hexdigest()
+          def asset_path(a):return ASSETS+hashlib.sha256(a.encode()).hexdigest()+'/Xumo/metadata.json'
+          def merge(a,b,source='bulk'):
+              # Maintain old raw candidates even when detail and bulk responses differ. Keep observation provenance.
+              fields={k:v for k,v in b.items() if k in FIELDS and k!='descriptions' and v not in (None,'')}
+              old_title=norm(a.get('title')); new_title=norm(fields.get('title'))
+              old_ep=norm(a.get('episodeTitle')); new_ep=norm(fields.get('episodeTitle'))
+              old_kind=kind(a); new_kind=kind(fields)
+              conflict=(old_title and new_title and old_title!=new_title and not names(a.get('title'))&names(fields.get('title'))) or (old_ep and new_ep and old_ep!=new_ep) or (old_kind and new_kind and (old_kind=='MOVIE')!=(new_kind=='MOVIE'))
+              if conflict:a['identityConflict']=True
+              for k,v in b.items():
+                  if k in ('id','descriptions') or v in (None,''):continue
+                  if k in ('season','episode') and intnum(v) is None:continue
+                  if conflict and k in FIELDS:continue
+                  # A cached validated detail cannot be overwritten by a less complete grid response.
+                  if source=='bulk' and a.get('detailChecked') and a.get(k) not in (None,''):continue
+                  a[k]=v
+              a['synopses']=sorted(set(a.get('synopses',[]))|descriptions(b))
+              if fields:
+                  observations=a.setdefault('identityVariants',[])
+                  variant={'source':source,**fields}
+                  if variant not in observations:observations.append(variant)
+
+          def needs_detail(b,now):
+              if b.get('detailChecked') and 0<=now-b['detailChecked']<90*DAY:return False
+              if b.get('detailMissingAt') and 0<=now-b['detailMissingAt']<7*DAY:return False
+              if excluded(b):return False
+              if not b.get('title') or not any(eligible(x) for x in b.get('synopses',[])) or not kind(b):return True
+              if kind(b)=='MOVIE':return movie_year(b) is None
+              if kind(b) in ('EPISODIC','EPISODE','TVEPISODE','SERIES','TVSHOW'):
+                  return not distinct_ep(b.get('episodeTitle'),b.get('title')) or intnum(b.get('season')) is None or intnum(b.get('episode')) is None
+              return False
+
+          class Storage(LibraryStorage):
+              def __init__(self):
+                  self.provider='xumo';self.source=SOURCE;self.prefix=ROOT;self.lock=threading.RLock()
+                  self.db=sqlite3.connect(os.path.join(os.environ.get('RUNNER_TEMP','/tmp'),uuid.uuid4().hex+'.sqlite'),check_same_thread=False)
+                  self.db.execute('CREATE TABLE records(path TEXT PRIMARY KEY,data BLOB NOT NULL,dirty INTEGER DEFAULT 0)')
+                  self.db.execute('CREATE TABLE foreign_evidence(path TEXT PRIMARY KEY,data BLOB NOT NULL)')
+                  receipt=json.loads(P.Path('migration-v2/receipt.json').read_text());assert receipt['format']=='tar-gzip-v2'
+                  assert sum(p['count'] for p in receipt['partitions'])==receipt['file_count']
+                  for i,p in enumerate(receipt['partitions'],1):
+                      a=P.Path('library-shards-v2')/p['file']
+                      with a.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==p['sha256']
+                      self.ingest(a,p['count'])
+                      if i%50==0:log('[INDEX]',i,'/',len(receipt['partitions']))
+                  for provider in ('discovery','xumo'):
+                      for a in sorted(P.Path('library-updates').glob(provider+'/*.tar.gz')):self.ingest(a)
+              def accepts(self,name):
+                  return name.startswith(ROOT) and (name.endswith('/Xumo/metadata.json') or name.endswith('/identity.json') or name==ROOT+'index.json' or name.startswith(ROOT+'inventory/'))
+              def save(self,path,value):
+                  if not str(path).endswith('/Xumo/metadata.json'):raise ValueError('Xumo cannot write foreign metadata')
+                  super().save(path,value)
+              def ingest(self,archive,count=None,foreign_only=False,relevant=None):
+                  evidence=[];n=0
+                  with tarfile.open(archive,'r|gz') as t:
+                      for m in t:
+                          n+=1
+                          if not m.isfile() or not m.name.startswith(ROOT) or '..' in P.PurePosixPath(m.name).parts:raise RuntimeError('Invalid archive member '+m.name)
+                          if not foreign_only and self.accepts(m.name):
+                              self.db.execute('INSERT OR REPLACE INTO records VALUES (?,?,0)',(m.name,t.extractfile(m).read()));continue
+                          if not m.name.endswith('/metadata.json'):continue
+                          base,source,_=m.name.rsplit('/',2)
+                          if source not in DONORS:continue
+                          root=base.split('/Season-',1)[0]
+                          if relevant is not None and root not in relevant:continue
+                          obj=json.loads(t.extractfile(m).read());item=obj.get('data',{}).get('item',{})
+                          vals=[item]+(item.get('metadataVariants') or [])
+                          slim=[{'name':v.get('name'),'date':dateval(v.get('originalAirDate')),'type':v.get('type')} for v in vals if isinstance(v,dict) and v.get('name') and v.get('type')=='episode']
+                          movie=[]
+                          if '/Season-' not in base and item.get('type')=='movie':
+                              movie=[d_hash(x) for x in [item.get('description'),*[c.get('description') for c in item.get('synopsisCandidates',[]) if isinstance(c,dict) and c.get('eligible',True)]] if eligible(x)]
+                          if slim or movie:evidence.append((m.name,json.dumps({'episodes':slim,'movie':movie},separators=(',',':'))))
+                  if count is not None and n!=count:raise RuntimeError('Archive count mismatch '+str(archive))
+                  self.db.executemany('INSERT OR REPLACE INTO foreign_evidence VALUES (?,?)',evidence);self.db.commit()
+                  return evidence
+              def load_donors(self,relevant):
+                  archives=[a for provider in PROVIDERS for a in sorted(P.Path('library-updates').glob(provider+'/*.tar.gz'))]
+                  # Cache evidence per archive AND relevant folder set: immutable archives, never cache descriptions themselves.
+                  cache=P.Path(os.environ.get('XUMO_EVIDENCE_CACHE',P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'xumo-evidence'));cache.mkdir(parents=True,exist_ok=True)
+                  keyset=hashlib.sha256('\n'.join(sorted(relevant)).encode()).hexdigest()
+                  for i,a in enumerate(archives,1):
+                      # The cache is keyed by immutable archive and exact relevant-folder set.
+                      key=hashlib.sha256(('v3:'+str(a)+':'+str(a.stat().st_size)+':'+keyset).encode()).hexdigest();p=cache/(key+'.json.gz')
+                      hit=False
+                      try:
+                          if time.time()-p.stat().st_mtime<90*DAY:
+                              with gzip.open(p,'rt') as f:rows=json.load(f)
+                              self.db.executemany('INSERT OR REPLACE INTO foreign_evidence VALUES (?,?)',rows);self.db.commit();hit=True
+                      except (OSError,ValueError):pass
+                      if not hit:
+                          # Avoid serializing an entire SQLite table per archive: collect only this archive's records.
+                          rows=self.ingest(a,foreign_only=True,relevant=relevant)
+                          tmp=p.with_suffix('.tmp')
+                          with gzip.open(tmp,'wt',encoding='utf-8') as f:json.dump(rows,f,separators=(',',':'))
+                          tmp.replace(p)
+                      if i%100==0 or i==len(archives):log('[DONOR INDEX]',i,'/',len(archives))
+                  log('[DONOR EVIDENCE]',self.db.execute('SELECT count(*) FROM foreign_evidence').fetchone()[0])
+              def raw_history(self):
+                  for path,data in self.db.execute('SELECT path,data FROM records WHERE path LIKE ?', (ASSETS+'%',)):
+                      a=json.loads(data)
+                      if a.get('id') and path==asset_path(str(a['id'])):yield str(a['id']),a
+
+          class HTTP:
+              def __init__(self):
+                  self.lock=threading.Lock();self.rate=4.;self.ceiling=10.;self.next=0.;self.success=0;self.stop=threading.Event();self.fatal=None
+                  self.deadline=time.monotonic()+int(os.environ.get('JOB_SECONDS','19500'))
+              def get(self,path,params):
+                  url=BASE+path+'?'+up.urlencode(params)
+                  for attempt in range(3):
+                      while True:
+                          if self.stop.is_set() or time.monotonic()>=self.deadline:raise RuntimeError('provider paused or job budget reached')
+                          with self.lock:
+                              now=time.monotonic();wait=max(0,self.next-now)
+                              if wait==0:self.next=now+1/self.rate;break
+                          self.stop.wait(min(wait,.5))
+                      try:
+                          with ur.urlopen(ur.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json','Origin':'https://play.xumo.com'}),timeout=30) as r:
+                              if up.urlsplit(r.url).hostname!=up.urlsplit(BASE).hostname:raise RuntimeError('unexpected API redirect')
+                              obj=json.load(r)
+                          with self.lock:
+                              self.success+=1
+                              if self.success>=120 and self.rate<self.ceiling:self.rate=min(self.ceiling,self.rate+1);self.success=0;log('[RATE]',self.rate,'requests/s')
+                          return obj
+                      except ue.HTTPError as e:
+                          if e.code in (401,403,429):self.fatal=f'HTTP {e.code} provider limit/access denial';self.stop.set();raise
+                          if e.code<500:raise
+                      except (OSError,ValueError):pass
+                      with self.lock:self.rate=max(2.,self.rate/2);self.success=0
+                      self.stop.wait(2**attempt)
+                  raise RuntimeError('request failed after retries')
+              def page(self,day,block,offset):return self.get(f'/v2/epg/10006/{day}/{block}.json',[('f','asset.'+f) for f in FIELDS]+[('limit',50),('offset',offset)])
+              def detail(self,a):return self.get('/v2/assets/asset/'+up.quote(a,safe='')+'.json',[('f',f) for f in FIELDS])
+
+          def inventory_index(records):
+              idx=collections.defaultdict(set)
+              for k,r in records.items():
+                  for s in [r.get('name'),*(r.get('alternateTitles') or [])]:
+                      if not isinstance(s,str):continue
+                      for n in names(s):idx[n].add(k)
+              return idx
+          def lookup(b,idx):return set().union(*(idx.get(n,set()) for n in names(b.get('title')))) if names(b.get('title')) else set()
+
+          def build_evidence(store,records):
+              folders={ROOT+r['folder']:k for k,r in records.items()};ep=collections.defaultdict(lambda:collections.defaultdict(set));dates=collections.defaultdict(set);movies=collections.defaultdict(set)
+              def add(base,vals):
+                  root=base.split('/Season-',1)[0]; k=folders.get(root)
+                  if k is None or '/Season-' not in base:return
+                  for v in vals:
+                      if not isinstance(v,dict) or not distinct_ep(v.get('name'),records[k]['name']):continue
+                      n=norm(v['name']);ep[k][n].add(base)
+                      if (d:=dateval(v.get('date') or v.get('originalAirDate'))):dates[base].add(d)
+              for path,blob in store.db.execute("SELECT path,data FROM records WHERE path LIKE '%/identity.json'"):
+                  base=path.removesuffix('/identity.json');obj=json.loads(blob);item=obj.get('data',{}).get('item',{})
+                  add(base,(obj.get('observations') or [])+[item]+(item.get('metadataVariants') or []))
+              primary={k:{n:set(paths) for n,paths in titles.items()} for k,titles in ep.items()}
+              occupied={k:set().union(*titles.values()) for k,titles in primary.items()}
+              for path,blob in store.db.execute('SELECT path,data FROM foreign_evidence'):
+                  base=path.rsplit('/',2)[0];root=base.split('/Season-',1)[0];k=folders.get(root)
+                  if k is None:continue
+                  vals=json.loads(blob)
+                  if base==root:movies[k].update(vals.get('movie',[]));continue
+                  acceptable=[]
+                  for v in vals.get('episodes',[]):
+                      old=primary.get(k,{}).get(norm(v.get('name')),set())
+                      if old and base not in old:continue
+                      if base in occupied.get(k,set()) and base not in old:continue
+                      acceptable.append(v)
+                  add(base,acceptable)
+              log('[EPISODE EVIDENCE]',len(ep),'series',sum(len(v) for v in ep.values()),'titles; movie fingerprint groups',len(movies))
+              return ep,dates,movies
+
+          def match_asset(b,idx,records,ev):
+              if b.get('identityConflict'):return None,'asset_identity_conflict'
+              if excluded(b):return None,'excluded'
+              ks=lookup(b,idx)
+              if not ks:return None,'title_not_in_inventory'
+              ep,dates,movies=ev
+              if kind(b)=='MOVIE':
+                  ks={k for k in ks if records[k]['type']=='movies'}
+                  ys={v for v in (yearval(b.get('year')),yearval(b.get('releaseYear')),title_parts(b.get('title'))[1]) if v is not None}
+                  if len(ys)>1:return None,'movie_year_conflict_or_ambiguous'
+                  y=movie_year(b)
+                  if y is not None:
+                      hits=[k for k in ks if yearval(records[k].get('year') or records[k].get('releaseYear'))==y]
+                      if len(hits)==1:return (hits[0],ROOT+records[hits[0]]['folder'],'movie'),'movie_year'
+                      return None,'movie_year_conflict_or_ambiguous'
+                  sig={d_hash(s) for s in b.get('synopses',[]) if eligible(s) and len(s.strip())>=40}
+                  hits=[k for k in ks if sig&movies.get(k,set())]
+                  if len(hits)==1:return (hits[0],ROOT+records[hits[0]]['folder'],'movie'),'movie_exact_synopsis_evidence'
+                  return None,'movie_year_or_synopsis_unverified'
+              if kind(b) not in {'EPISODIC','EPISODE','TVEPISODE','TVSHOW','SERIES'}:return None,'unsupported_content_type'
+              # No series overview attached to an episode. Titles first; numbers are corroboration only.
+              name=b.get('episodeTitle');s,e=intnum(b.get('season')),intnum(b.get('episode'));d=dateval(b.get('originalAirDate'))
+              if not distinct_ep(name,b.get('title')):return None,'episode_title_missing_or_generic'
+              ks={k for k in ks if records[k]['type']=='shows'}
+              hits=[]
+              for k in ks:
+                  paths=ep.get(k,{}).get(norm(name),set());expected=ROOT+records[k]['folder']+f'/Season-{s:02d}/Episode-{e:02d}' if s is not None and e is not None else None
+                  if len(paths)>1:
+                      if d:
+                          by_date={p for p in paths if d in dates.get(p,set())}
+                          if len(by_date)==1:paths=by_date
+                      if len(paths)>1 and expected in paths:paths={expected}
+                  if len(paths)==1:
+                      p=next(iter(paths))
+                      if d and dates.get(p) and d not in dates[p]:continue
+                      hits.append((k,p,p==expected,bool(d and d in dates.get(p,set()))))
+              if len(hits)>1:
+                  strong=[h for h in hits if h[2] or h[3]]
+                  if len(strong)==1:hits=strong
+              if len(hits)!=1:return None,'episode_identity_unverified_or_ambiguous'
+              k,p,num_ok,date_ok=hits[0]
+              if len(ks)>1 and not(num_ok or date_ok):return None,'series_remake_unverified'
+              return (k,p,'episode'),'episode_title_number_verified' if num_ok else 'episode_title_verified_alternate_or_missing_number'
+
+          def attach(store,a,b,result,records):
+              k,base,typ=result;r=records[k];name=b.get('episodeTitle') if typ=='episode' else r['name']
+              v={'type':typ,'name':name,'season':intnum(b.get('season')) if typ=='episode' else None,'episode':intnum(b.get('episode')) if typ=='episode' else None,'releaseYear':yearval(r.get('year') or r.get('releaseYear')),'originalAirDate':dateval(b.get('originalAirDate')),'providerIds':{'xumo':a},'sourcePath':SOURCE}
+              if typ=='episode':v['entertainmentProduct']={'type':'episode','name':name}
+              path=base+'/Xumo/metadata.json';obj=store.read(path,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}});item=obj['data']['item']
+              variants=item.setdefault('metadataVariants',[])
+              if v not in variants:variants.append(v)
+              entries=item.setdefault('synopsisCandidates',[]);by_desc={x.get('description'):x for x in entries if isinstance(x,dict)}
+              for desc in b.get('synopses',[]):
+                  if not eligible(desc):STATS['ineligible_raw_retained']+=1;continue
+                  entry=by_desc.get(desc)
+                  if entry is None:
+                      entry={'description':desc,'characterCount':len(desc),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);by_desc[desc]=entry
+                      STATS['new_synopses']+=1;STATS['tier_'+str(next(i for i,(lo,hi) in enumerate(TIERS,1) if lo<=len(desc)<=hi))]+=1
+                  else:STATS['existing_synopses']+=1
+                  if v not in entry.setdefault('metadataVariants',[]):entry['metadataVariants'].append(v)
+              store.save(path,obj)
+
+          def guide_rank(s):
+              n=len(s)
+              for i,(lo,hi) in enumerate([(200,250),(251,300),(175,199),(301,350),(351,400),(401,500)]):
+                  if lo<=n<=hi:return (i,0)
+              return (6,-n) if n<175 else (7,n)
+          def write_guide(events,channels,assets,out):
+              tv=ET.Element('tv',{'generator-info-name':'Xumo TEST'})
+              for cid,name in sorted(channels.items()):ET.SubElement(ET.SubElement(tv,'channel',id=cid+'.xumo'),'display-name').text=str(name)
+              count=0
+              for cid,start,end,a in sorted(events):
+                  b=assets[a]
+                  if not b.get('title'):STATS['guide_missing_title']+=1;continue
+                  p=ET.SubElement(tv,'programme',channel=cid+'.xumo',start=stamp(start),stop=stamp(end));ET.SubElement(p,'title').text=str(b['title']);count+=1
+                  if b.get('episodeTitle'):ET.SubElement(p,'sub-title').text=str(b['episodeTitle'])
+                  ds=[s for s in b.get('synopses',[]) if eligible(s)]
+                  if ds:ET.SubElement(p,'desc').text=min(ds,key=guide_rank)
+                  ET.SubElement(p,'episode-num',system='xumo').text=a
+                  s,e=intnum(b.get('season')),intnum(b.get('episode'))
+                  if s is not None and e is not None and s>=1 and e>=1:ET.SubElement(p,'episode-num',system='xmltv_ns').text=f'{s-1}.{e-1}.'
+                  if kind(b)=='MOVIE' and (y:=movie_year(b)):ET.SubElement(p,'date').text=str(y)
+              if not count:raise RuntimeError('Empty XMLTV; prior guide retained')
+              out.parent.mkdir(parents=True,exist_ok=True);tmp=out.with_suffix('.xml.tmp');ET.ElementTree(tv).write(tmp,encoding='utf-8',xml_declaration=True)
+              ET.parse(tmp);tmp.replace(out);return count
+
+          def publish_guide(out):
+              subprocess.run(['git','add','--',str(out)],check=True)
+              if not subprocess.run(['git','diff','--cached','--quiet']).returncode:return
+              subprocess.run(['git','commit','-m','Update Xumo test guide [skip ci]'],check=True)
+              branch=os.environ['TARGET_BRANCH']
+              for i in range(8):
+                  if subprocess.run(['git','push','origin','HEAD:'+branch]).returncode==0:return
+                  subprocess.run(['git','pull','--rebase','origin',branch],check=True);time.sleep(i+2)
+              raise RuntimeError('Guide push failed')
+
+          def main():
+              http=HTTP();store=Storage();records={k:r for k,r in store.inventory().items() if r.get('type') in ('movies','shows') and r.get('folder') and r.get('name')};idx=inventory_index(records)
+              assets=dict(store.raw_history());old_ids=set(assets);current=set();events=set();channels={};failures=[];coverage=collections.Counter();last=time.monotonic();detail_failed=0
+              log('[CACHE]',len(assets),'existing Xumo assets; inventory',len(records))
+              def persist(a):store.save(asset_path(a),assets[a])
+              def checkpoint(force=False):
+                  nonlocal last
+                  if force or time.monotonic()-last>=300:store.checkpoint();last=time.monotonic()
+              def consume(p,day):
+                  if not isinstance(p.get('assets'),dict) or not isinstance(p.get('channels'),list):raise ValueError('unexpected EPG payload')
+                  for a,b in p['assets'].items():
+                      if not isinstance(b,dict):continue
+                      a=str(a);current.add(a);assets.setdefault(a,{'id':a,'synopses':[]})
+                      if b.get('id') not in (None,a):assets[a]['identityConflict']=True;STATS['bulk_asset_id_conflict']+=1
+                      merge(assets[a],b);persist(a)
+                  day_start=parse_time(dt.datetime.strptime(day,'%Y%m%d').replace(tzinfo=dt.timezone.utc).isoformat())
+                  for c in p['channels']:
+                      cid=str(c.get('channelId') or c.get('id') or '')
+                      if not cid:continue
+                      channels[cid]=c.get('name') or c.get('title') or c.get('channelName') or str(c.get('channelNumber') or c.get('number') or cid)
+                      for row in c.get('schedule',[]):
+                          a=row.get('assetId')
+                          if not a:STATS['missing_asset_id']+=1;continue
+                          a=str(a)
+                          try:start,end=parse_time(row.get('start')),parse_time(row.get('end'))
+                          except (ValueError,TypeError,OverflowError,OSError):STATS['bad_timestamp']+=1;continue
+                          if end<=start:STATS['bad_timestamp']+=1;continue
+                          if end<=day_start or start>=day_start+DAY:STATS['outside_requested_day']+=1;continue
+                          key=(cid,start,end,a)
+                          if key not in events:coverage[day]+=1
+                          events.add(key);current.add(a)
+                          if a not in assets:assets[a]={'id':a,'synopses':[]};persist(a)
+              today=dt.datetime.now(dt.timezone.utc).date();days=max(1,min(7,int(os.environ.get('DAYS','7'))))
+              try:
+                  with cf.ThreadPoolExecutor(max_workers=12) as pool:
+                      for d in range(days):
+                          day=(today+dt.timedelta(days=d)).strftime('%Y%m%d')
+                          for block in range(4):
+                              try:
+                                  if http.stop.is_set():raise RuntimeError('provider stopped')
+                                  p=http.page(day,block,0);total=int(p['totalChannels']);assert total>0;consume(p,day)
+                                  jobs={pool.submit(http.page,day,block,o):o for o in range(50,total,50)}
+                                  for f in cf.as_completed(jobs):
+                                      try:consume(f.result(),day)
+                                      except Exception as e:failures.append(f'{day}/{block}/{jobs[f]}: {e}')
+                              except Exception as e:failures.append(f'{day}/{block}: {e}')
+                              checkpoint();log('[BULK]',day,block,'current assets',len(current),'events',len(events))
+                              if http.stop.is_set():break
+                          if http.stop.is_set():break
+                      checkpoint(True)
+                      pending=[a for a in sorted(current) if needs_detail(assets[a],time.time())]
+                      log('[DETAIL QUEUE]',len(pending),'incomplete/stale assets; cached or complete',len(current)-len(pending),'historical assets',len(old_ids-current))
+                      for i in range(0,len(pending),100):
+                          if http.stop.is_set() or time.monotonic()>=http.deadline:break
+                          jobs={pool.submit(http.detail,a):a for a in pending[i:i+100]}
+                          for f in cf.as_completed(jobs):
+                              a=jobs[f]
+                              try:
+                                  b=f.result();assert isinstance(b,dict) and b.get('id')==a;merge(assets[a],b,'detail');assets[a]['detailChecked']=int(time.time());assets[a].pop('detailMissingAt',None);persist(a);STATS['detail_success']+=1
+                              except ue.HTTPError as exc:
+                                  detail_failed+=1
+                                  if exc.code==404:assets[a]['detailMissingAt']=int(time.time());persist(a);STATS['detail_404']+=1
+                                  else:STATS['detail_deferred']+=1
+                              except Exception as exc:detail_failed+=1;STATS['detail_deferred']+=1;log('[DETAIL DEFERRED]',a,str(exc)[:150])
+                          checkpoint();log('[DETAIL]',min(i+100,len(pending)),'/',len(pending),'rate',http.rate,dict(STATS))
+                  checkpoint(True)
+                  # Publish a complete schedule even if some optional asset details were unavailable.
+                  complete=not failures and len(coverage)==days and bool(events) and not STATS['bad_timestamp']
+                  if complete:
+                      out=P.Path('guides/xumo-test.xml');log('[GUIDE]',write_guide(events,channels,assets,out),'programmes');publish_guide(out)
+                  else:log('[GUIDE DEFERRED] incomplete schedule; existing guide preserved',failures[:10],'bad timestamps',STATS['bad_timestamp'])
+                  # Recover all prior raw archive assets, including ones no longer in today's guide, without API calls.
+                  relevant_keys=set()
+                  for b in assets.values():
+                      if not excluded(b):relevant_keys.update(lookup(b,idx))
+                  relevant={k:records[k] for k in relevant_keys};log('[MATCH INVENTORY]',len(relevant),'candidate titles')
+                  store.load_donors({ROOT+r['folder'] for r in relevant.values()});evidence=build_evidence(store,relevant)
+                  for i,(a,b) in enumerate(assets.items(),1):
+                      match,reason=match_asset(b,idx,records,evidence);STATS[reason]+=1
+                      if match:
+                          attach(store,a,b,match,records);STATS['matched']+=1;STATS['matched_'+match[2]]+=1
+                      if i%1000==0:checkpoint();log('[MATCH]',i,'/',len(assets),'matched',STATS['matched'])
+                  checkpoint(True)
+                  log('[FINAL RECEIPT]',json.dumps({'assets_total':len(assets),'current_assets':len(current),'cached_prior':len(old_ids),'channels':len(channels),'events':len(events),'coverage':coverage,'schedule_failures':failures,'guide_published':complete,'detail_failures':detail_failed,'stats':dict(STATS)},ensure_ascii=False))
+                  if STATS.get('matched',0)==0 and relevant:log('[WARNING] zero verified canonical matches; see rejection counters; raw catalogue remains intact')
+                  if not complete:raise RuntimeError('Incomplete schedule; all verified collection progress retained')
+                  if http.fatal:raise RuntimeError(http.fatal+'; collected schedule and metadata checkpointed')
+              finally:checkpoint(True)
+
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/collect-xumo.py"
+      - name: Save compact donor evidence cache
+        if: always() && !cancelled()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/xumo-evidence-v2
+          key: xumo-evidence-v2-${{ github.run_id }}-${{ github.run_attempt }}
