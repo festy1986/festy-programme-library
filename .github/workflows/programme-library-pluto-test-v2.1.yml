@@ -1,0 +1,670 @@
+# Install in festy1986/festy-programme-library/.github/workflows/.
+# Standalone synopsis collector. No guide generation, no edits to shared storage.
+name: Programme Library - Pluto TV TEST
+on:
+  workflow_dispatch:
+    inputs:
+      diagnostic_only:
+        description: Verify catalogue pagination, live feeds and series schema without writing
+        type: boolean
+        default: false
+      max_series:
+        description: Maximum VOD series to process (0 = all; movies remain enabled)
+        type: string
+        default: '0'
+      live_regions:
+        description: Public XMLTV regions (us,ca,gb; blank disables live feed)
+        type: string
+        default: 'us,ca,gb'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-pluto
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - name: Install language detection
+        run: python -m pip install langdetect==1.0.9
+      - name: Restore metadata-only Pluto cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/pluto-metadata-cache-v1
+          key: pluto-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            pluto-metadata-v1-
+      - name: Collect Pluto catalogue and live synopsis candidates
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          DIAGNOSTIC_ONLY: ${{ inputs.diagnostic_only }}
+          MAX_SERIES: ${{ inputs.max_series }}
+          PLUTO_REGIONS: ${{ inputs.live_regions }}
+          JOB_SECONDS: '19500'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE${PYTHONPATH:+:$PYTHONPATH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > "$RUNNER_TEMP/collect-pluto.py" <<'PYTHON'
+          import concurrent.futures as cf, collections, datetime, functools, gzip, hashlib, html, json, os, pathlib, re, sqlite3, tarfile, threading, time, unicodedata, urllib.parse as up, urllib.request as ur, urllib.error as ue, xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+          ROOT=pathlib.Path('config/programme-library')
+          P='pluto'; SOURCE='Pluto'; DAY=86400; VERSION=2
+          API='https://api.pluto.tv/v3/vod'
+          FEED='https://i.mjh.nz/PlutoTV'
+          RAW_FEED='https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV'
+          FEED_URLS={base+'/'+r+'.xml.gz' for base in (FEED,RAW_FEED) for r in ('us','ca','gb')}
+          def allowed(url):
+              p=up.urlsplit(url)
+              return p.scheme=='https' and (p.hostname=='api.pluto.tv' or url in FEED_URLS)
+          class SafeRedirect(ur.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  if not allowed(newurl):raise ValueError('Unapproved redirect: '+str(up.urlsplit(newurl).hostname))
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          TIERS=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
+          def log(*a):print(*a,flush=True)
+          def norm(s):
+              s=unicodedata.normalize('NFKC',str(s or '')).casefold().replace('&',' and ')
+              s=re.sub(r'\b(st|mt)\.?\s+',lambda m:{'st':'saint ','mt':'mount '}[m[1]],s)
+              return ''.join(c for c in s if c.isalnum())
+          def title_year(s):
+              s=' '.join(str(s or '').split());m=re.search(r'\s*\((\d{4})\)$',s)
+              return (s[:m.start()].strip(),int(m[1])) if m else (s,None)
+          def year(r):
+              try:return int(r.get('year'))
+              except (ValueError,TypeError):return None
+          def slug_year(slug):
+              m=re.search(r'-(\d{4})-\d+-\d+(?:-ptv\d+)?$',str(slug or ''))
+              return int(m[1]) if m and 1888<=int(m[1])<=2100 else None
+          def datefmt(s):
+              for f,v in (('%Y%m%d',str(s or '')[:8]),('%Y-%m-%d',str(s or '')[:10])):
+                  try:return datetime.datetime.strptime(v,f).date().isoformat()
+                  except ValueError:continue
+              return None
+          def names(r):
+              v=[r.get('name','')]+[x for x in (r.get('alternateTitles') or []) if isinstance(x,str)]
+              return {norm(title_year(x)[0]) for x in v if x}
+          def valid_id(x):return isinstance(x,str) and bool(re.fullmatch(r'[0-9a-f]{24}',x))
+          def name_ok(s):return bool(norm(s)) and not bool(re.fullmatch(r'episode|untitled|tba|special|(?:episode|part|chapter|season)\d+',norm(s)))
+          def clean(text):
+              s=' '.join(html.unescape(str(text or '')).split())
+              s=re.sub(r'<[^>]+>',' ',s)
+              if re.search(r'\.{2,}|…|\[\s*(?:truncated|more)\s*\]|\bread more\b|\bcontinue reading\b',s,re.I):return None
+              s=re.sub(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$','',s).strip()
+              s=re.sub(r'(?<=\w)\s*\((?:[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\s+){1,3}[A-Z][a-z]+(?:[-’\'][A-Z]?[a-z]+)?\)', '',s)
+              s=re.sub(r'\s*\((?:played by|portrayed by|voiced by|voice of|voices of|narrated by|directed by)\s+[^)]+\)','',s,flags=re.I)
+              credits=r'Cast|Starring|Directed by|Director|Produced by|Producer|Featuring|Voices of|Voiced by|Voice of|Narrated by|Written by|Based on (?:the )?(?:novel|book|play|story|comic|screenplay)(?: by)?|Adapted from|Adapted by'
+              s=re.split(r'(?<=[.!?])\s+(?:'+credits+r')\b',s,maxsplit=1,flags=re.I)[0]
+              s=re.split(r'\s+(?:'+credits+r')\s*:\s*',s,maxsplit=1,flags=re.I)[0]
+              s=re.sub(r'\s+(?:'+credits+r')\s+[^.!?]+[.!?]?\s*$','',s,flags=re.I)
+              s=' '.join(s.split()).strip()
+              return s if re.search(r'[.!?]["”’\')\]]*$',s) and not re.search(r'^(?:No (?:description|synopsis)|Not available|TBA)\b',s,re.I) else None
+          @functools.lru_cache(maxsize=100000)
+          def english(s):
+              from langdetect import detect_langs,LangDetectException
+              # Reject confident non-English or uncertain text rather than mixing language catalogues.
+              try:return any(x.lang=='en' and x.prob>=.70 for x in detect_langs(s))
+              except LangDetectException:return False
+          stats=collections.Counter(); statlock=threading.Lock()
+          def bump(k,n=1):
+              with statlock:stats[k]+=n
+          class HTTP:
+              def __init__(self):
+                  self.lock=threading.Lock(); self.rate=6.;self.ceiling=12.;self.opener=ur.build_opener(SafeRedirect());self.next=0.;self.cooldown=0.;self.success=0;self.stop=threading.Event();self.fatal=None
+                  self.deadline=time.monotonic()+int(os.environ.get('JOB_SECONDS','19500'))
+              def get(self,url):
+                  if not allowed(url):raise ValueError('Unapproved endpoint')
+                  for attempt in range(3):
+                      while True:
+                          if self.stop.is_set() or time.monotonic()>=self.deadline:raise RuntimeError('deferred')
+                          with self.lock:
+                              now=time.monotonic(); wait=max(0,self.next-now,self.cooldown-now)
+                              if not wait:self.next=now+1/self.rate;break
+                          self.stop.wait(min(1,wait))
+                      bump('requests')
+                      try:
+                          with self.opener.open(ur.Request(url,headers={'User-Agent':'ProgrammeCatalogue/1.0','Accept':'application/json, application/xml, */*'}),timeout=35) as res:
+                              if not allowed(res.url):raise ValueError('Unapproved redirect')
+                              raw=res.read(64*1024*1024+1)
+                              if len(raw)>64*1024*1024:raise ValueError('Response exceeded 64 MiB')
+                              bump('responses')
+                              with self.lock:
+                                  self.success+=1
+                                  if self.success>=80:self.rate=min(self.ceiling,self.rate+1);self.success=0
+                              return raw
+                      except ue.HTTPError as e:
+                          bump('http_'+str(e.code))
+                          if e.code in (401,403):
+                              # A blocked endpoint stays blocked. No proxy, geo spoofing or access workarounds.
+                              if up.urlsplit(url).hostname=='api.pluto.tv':self.fatal=f'Pluto API HTTP {e.code}';self.stop.set()
+                              raise
+                          if e.code==429:
+                              try:delay=max(30,float(e.headers.get('Retry-After',60)))
+                              except (ValueError,TypeError):
+                                  try:delay=max(30,parsedate_to_datetime(e.headers['Retry-After']).timestamp()-time.time())
+                                  except Exception:delay=60
+                              with self.lock:self.rate=max(.25,self.rate/2);self.cooldown=max(self.cooldown,time.monotonic()+delay);self.success=0
+                              log('[PLUTO RATE LIMIT]',round(delay),'seconds; rate',self.rate)
+                              if attempt==2:self.fatal='Repeated Pluto HTTP 429';self.stop.set()
+                          elif e.code<500:raise
+                      except (OSError,TimeoutError):bump('network_errors')
+                      self.stop.wait(2**attempt)
+                  raise RuntimeError('Request failed, remains eligible for retry')
+          # Retain metadata-only caches, never playback links, session credentials or streams.
+          CACHE=pathlib.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'pluto-metadata-cache-v1'
+          def compact(x):
+              return {k:x.get(k) for k in ('_id','seriesID','slug','name','summary','description','type','seasonsNumbers','number','season','genre','rating') if k in x}
+          def read_cached(k,ttl):
+              p=CACHE/(k+'.json.gz')
+              try:
+                  if time.time()-p.stat().st_mtime<ttl:
+                      with gzip.open(p,'rt',encoding='utf-8') as f:v=json.load(f)
+                      bump('cache_hits');return v
+              except (OSError,ValueError):pass
+              return None
+          def cache(k,v):
+              CACHE.mkdir(parents=True,exist_ok=True);p=CACHE/(k+'.json.gz');tmp=p.with_suffix('.tmp')
+              with gzip.open(tmp,'wt',encoding='utf-8') as f:json.dump(v,f,ensure_ascii=False,separators=(',',':'))
+              os.replace(tmp,p)
+          def fetch_catalogue(http):
+              out={};page=1;seen=set();total=None;capped=0;extra=[];fingerprints=collections.defaultdict(set);category_ids=collections.defaultdict(set);totals={}
+              def add(items):
+                  for item in items:
+                      i=item.get('_id')
+                      if valid_id(i) and item.get('type') in ('movie','series'):
+                          variants=out.setdefault(i,[])
+                          if item not in variants:variants.append(item)
+              while total is None or page<=total:
+                  key=f'catalogue-{page}';v=read_cached(key,6*3600)
+                  if v is None:
+                      d=json.loads(http.get(API+'/categories?'+up.urlencode({'includeItems':'true','deviceType':'web','offset':100,'page':page})))
+                      if int(d.get('page',-1))!=page or not isinstance(d.get('categories'),list):raise RuntimeError('Invalid or repeated catalogue response')
+                      v={'page':d['page'],'totalPages':d['totalPages'],'totalCategories':d['totalCategories'],'categories':[{'_id':c['_id'],'totalItemsCount':c.get('totalItemsCount',0),'items':[compact(i) for i in c.get('items',[]) if isinstance(i,dict)]} for c in d['categories']]};cache(key,v)
+                  total=int(v['totalPages'])
+                  if not 1<=total<=100 or v['page']!=page:raise RuntimeError('Unexpected catalogue pagination')
+                  for c in v['categories']:
+                      if c['_id'] in seen:raise RuntimeError('Duplicate category page; abort rather than report complete')
+                      seen.add(c['_id']);capped+=int(c['totalItemsCount']>len(c['items']))
+                      add(c['items'])
+                      ids=tuple(x.get('_id') for x in c['items']);fingerprints[c['_id']].add(ids);category_ids[c['_id']].update(ids);totals[c['_id']]=int(c['totalItemsCount'])
+                      if c['totalItemsCount']>len(c['items']):
+                          extra.append((c['_id'],len(c['items']),int(c['totalItemsCount'])))
+                  log('[CATALOGUE]',page,'/',total,'categories',len(seen),'productions',len(out),'categories with additional unreturned items',capped)
+                  page+=1
+              if len(seen)!=int(v['totalCategories']):raise RuntimeError('Catalogue pagination incomplete')
+              # The category listing returns only the first 100 items per category.
+              # This independently verified endpoint paginates the remaining items.
+              jobs=[(cid,n,expected) for cid,first,expected in extra for n in range(2,(expected+99)//100+1)]
+              def get_extra(job):
+                  cid,n,expected=job
+                  if not valid_id(cid):raise ValueError('Invalid category ID')
+                  key=f'category-items-{cid}-{n}';v=read_cached(key,6*3600)
+                  if v is None:
+                      d=json.loads(http.get(API+'/categories/'+cid+'/items?'+up.urlencode({'deviceType':'web','offset':100,'page':n})))
+                      if d.get('_id')!=cid or d.get('page')!=n or d.get('offset')!=100 or not isinstance(d.get('items'),list):raise RuntimeError('Unexpected category item page')
+                      v={'id':cid,'page':n,'total':d['totalItemsCount'],'items':[compact(i) for i in d['items'] if isinstance(i,dict)]};cache(key,v)
+                  if v['id']!=cid or v['page']!=n:raise RuntimeError('Wrong cached category page')
+                  if v['total']!=expected:bump('category_total_changed')
+                  if not v['items'] and n<=(v['total']+99)//100:raise RuntimeError('Empty expected category page')
+                  return v
+              done=0;failed=0;last=time.monotonic();start=last
+              # Category results are parsed and merged once, on the controlling thread.
+              with cf.ThreadPoolExecutor(max_workers=16) as pool:
+                  pending={pool.submit(get_extra,j):j for j in jobs}
+                  for f in cf.as_completed(pending):
+                      job=pending[f];done+=1
+                      try:
+                          v=f.result();ids=tuple(x.get('_id') for x in v['items'])
+                          if ids and ids in fingerprints[job[0]]:raise RuntimeError('Repeated item-page IDs')
+                          fingerprints[job[0]].add(ids);category_ids[job[0]].update(ids);totals[job[0]]=max(totals[job[0]],v['total']);add(v['items']);bump('category_pages_completed')
+                      except Exception as e:failed+=1;bump('category_pages_deferred');log('[CATEGORY PAGE DEFERRED]',job,str(e)[:120])
+                      if done==len(jobs) or time.monotonic()-last>=15:
+                          elapsed=max(.01,time.monotonic()-start)
+                          log('[CATEGORY ITEMS]',done,'/',len(jobs),'unique productions',len(out),'deferred',failed,'ETA',round((len(jobs)-done)*elapsed/max(1,done)),'s');last=time.monotonic()
+              short=sum(len(category_ids[c])<totals[c] for c in totals)
+              if short:bump('categories_still_incomplete',short)
+              log('[CATEGORY COVERAGE]',len(jobs)-failed,'/',len(jobs),'additional pages; deferred',failed,'categories still incomplete',short)
+              return out
+          def fetch_series(http,sid):
+              if not valid_id(sid):raise ValueError('invalid Pluto ID')
+              key='series-'+sid;v=read_cached(key,7*DAY)
+              if v is not None:return v
+              d=json.loads(http.get(API+'/series/'+sid+'/seasons?includeItems=true&deviceType=web'))
+              if d.get('_id')!=sid or d.get('type')!='series' or not isinstance(d.get('seasons'),list):raise RuntimeError('Unverified series response')
+              v={**compact(d),'seasons':[]}
+              for season in d['seasons']:
+                  if not isinstance(season.get('number'),int) or not isinstance(season.get('episodes'),list):raise RuntimeError('Unexpected season schema')
+                  v['seasons'].append({'number':season['number'],'episodes':[compact(e) for e in season['episodes'] if isinstance(e,dict)]})
+              if not v['seasons']:raise RuntimeError('No catalogue seasons available')
+              cache(key,v);return v
+          def feed_rows(raw,region):
+              root=ET.fromstring(gzip.decompress(raw));out=[]
+              for p in root.findall('programme'):
+                  cat={str(c.text or '').casefold() for c in p.findall('category')}
+                  if cat.intersection({'news','news & information','sports','sport'}):continue
+                  if not cat.intersection({'movie','series'}):continue
+                  t,y=title_year(p.findtext('title',''));sid=p.findtext('series-id[@system="pluto"]');pid=p.findtext('episode-num[@system="pluto"]')
+                  if not valid_id(sid) or not t:continue
+                  subtitle=p.findtext('sub-title','')
+                  if subtitle and ': ' in t and norm(t.rsplit(': ',1)[1])==norm(subtitle):t=t.rsplit(': ',1)[0]
+                  date=datefmt(p.findtext('episode-num[@system="original-air-date"]') or p.findtext('date'))
+                  if date=='1970-01-01':date=None
+                  s=p.findtext('episode-num[@system="onscreen"]','');m=re.fullmatch(r'S(\d+)E(\d+)',s,re.I)
+                  movie='movie' in cat and 'series' not in cat
+                  if not movie and (not m or not valid_id(pid) or not name_ok(p.findtext('sub-title'))):continue
+                  out.append({'series':t,'seriesId':sid,'pid':pid if valid_id(pid) else sid,'type':'movie' if movie else 'episode','name':t if movie else p.findtext('sub-title'),'season':int(m[1]) if m and not movie else None,'episode':int(m[2]) if m and not movie else None,'date':date,'year':y or (int(date[:4]) if date and movie else None),'description':p.findtext('desc',''),'region':region})
+              return len(root.findall('channel')),len(root.findall('programme')),out
+          def read_feeds(http,regions):
+              out={}
+              for region in regions:
+                  if region not in ('us','ca','gb'):raise ValueError('Unsupported region '+region)
+                  try:
+                      key='feed-'+region;v=read_cached(key,1800)
+                      if v is None:
+                          channels,airings,rows=feed_rows(http.get(RAW_FEED+'/'+region+'.xml.gz'),region);v={'channels':channels,'airings':airings,'rows':rows};cache(key,v)
+                      for r in v['rows']:
+                          ident=(r['type'],r['seriesId'],r['pid'],norm(r['name']),r['description'],r['date'])
+                          out.setdefault(ident,r)
+                      log('[LIVE FEED]',region,'channels',v['channels'],'airings',v['airings'],'eligible rows',len(v['rows']))
+                  except Exception as e:log('[LIVE FEED DEFERRED]',region,str(e)[:160]);bump('feed_failures')
+              return list(out.values())
+          def storage_class():
+              from library_storage import LibraryStorage
+              class Storage(LibraryStorage):
+                  def __init__(self):
+                      self.provider=P; self.source=SOURCE; self.prefix=str(ROOT)+'/'
+                      self.lock=threading.RLock()
+                      self.db=sqlite3.connect(os.path.join(os.environ.get('RUNNER_TEMP','/tmp'),f'pluto-{os.getpid()}.sqlite'),check_same_thread=False)
+                      self.db.execute('CREATE TABLE records(path TEXT PRIMARY KEY,data BLOB NOT NULL,dirty INTEGER DEFAULT 0)')
+                      self.db.execute('CREATE TABLE foreign_evidence(path TEXT PRIMARY KEY,data BLOB NOT NULL)')
+                      receipt=json.loads(pathlib.Path('migration-v2/receipt.json').read_text())
+                      assert receipt['format']=='tar-gzip-v2'
+                      assert sum(p['count'] for p in receipt['partitions'])==receipt['file_count']
+                      for i,p in enumerate(receipt['partitions']):
+                          archive=pathlib.Path('library-shards-v2')/p['file']
+                          with archive.open('rb') as f:
+                              if hashlib.file_digest(f,'sha256').hexdigest()!=p['sha256']:raise RuntimeError(f'Checksum mismatch: {archive}')
+                          self.ingest(archive,p['count'])
+                          if (i+1)%50==0 or i+1==len(receipt['partitions']):log('[INDEX]',i+1,'/',len(receipt['partitions']))
+                      for provider in ('discovery',P):
+                          for archive in sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz')):self.ingest(archive)
+                      # Read-only episode identity evidence from the four active library donors.
+                      archives=[a for provider in ('tvmaze','tmdb','tvdb','trakt') for a in sorted(pathlib.Path('library-updates',provider).glob('*.tar.gz'))]
+                      for i,archive in enumerate(archives,1):
+                          self.ingest(archive,foreign_only=True)
+                          if i%100==0 or i==len(archives):log('[DONOR IDENTITY INDEX]',i,'/',len(archives))
+                      log('[DONOR IDENTITIES]',self.db.execute('SELECT count(*) FROM foreign_evidence').fetchone()[0])
+                  def ingest(self,archive,count=None,foreign_only=False):
+                      n=0
+                      # Existing archive files are immutable; cache only compact donor identities, not descriptions.
+                      key='donor-identities-v2-'+hashlib.sha256((str(archive)+':'+str(archive.stat().st_size)).encode()).hexdigest()
+                      cached=read_cached(key,90*DAY) if foreign_only else None
+                      if cached is not None:
+                          self.db.executemany('INSERT OR REPLACE INTO foreign_evidence VALUES (?,?)',[(p,json.dumps(v)) for p,v in cached]);self.db.commit();return
+                      evidence=[]
+                      with tarfile.open(archive,'r|gz') as t:
+                          for m in t:
+                              n+=1
+                              if not m.isfile() or not m.name.startswith(self.prefix) or '..' in pathlib.PurePosixPath(m.name).parts:raise RuntimeError('Invalid archive member '+m.name)
+                              if not foreign_only and self.accepts(m.name):
+                                  self.db.execute('INSERT OR REPLACE INTO records VALUES (?,?,0)',(m.name,t.extractfile(m).read()))
+                                  continue
+                              match=re.fullmatch(r'(.+/Season-[^/]+/(?:Episode-[^/]+|Unnumbered-[^/]+))/(TVMaze|TMDB|TheTVDB|Trakt)/metadata.json',m.name)
+                              if not match:continue
+                              # Keep canonical folder ownership even for historical aliases.
+                              obj=json.loads(t.extractfile(m).read());item=obj.get('data',{}).get('item',{})
+                              vv=[item]+(item.get('metadataVariants') or [])
+                              slim=[{'name':v.get('name'),'originalAirDate':v.get('originalAirDate'),'type':v.get('type')} for v in vv if isinstance(v,dict) and v.get('type')=='episode' and name_ok(v.get('name'))]
+                              if slim:evidence.append((m.name,slim))
+                          if count is not None and n!=count:raise RuntimeError('Archive count mismatch '+str(archive))
+                      self.db.executemany('INSERT OR REPLACE INTO foreign_evidence VALUES (?,?)',[(p,json.dumps(v)) for p,v in evidence]);self.db.commit()
+                      if foreign_only:cache(key,evidence)
+                  def owned(self,n):
+                      return n.endswith('/'+SOURCE+'/metadata.json') or n.endswith('/progress/pluto-strict-v3.json')
+                  def accepts(self,n):
+                      if not n.startswith(self.prefix):return False
+                      rel=n[len(self.prefix):]
+                      return rel=='index.json' or rel.startswith('inventory/') or n.endswith('/identity.json') or self.owned(n)
+                  def save(self,path,value):
+                      if not self.owned(str(path)):raise ValueError('Cannot write another provider or inventory')
+                      return super().save(path,value)
+              return Storage
+          def known_index(store,records):
+              out=collections.defaultdict(lambda:collections.defaultdict(set))
+              dates=collections.defaultdict(lambda:collections.defaultdict(set))
+              folders={str(ROOT/r['folder']):k for k,r in records.items()}
+              def add(base,values):
+                  m=re.search(r'/Season-([^/]+)/Episode-([^/]+)$',base)
+                  if not m:return
+                  k=folders.get(base[:m.start()])
+                  if k is None:return
+                  for v in values:
+                      if not isinstance(v,dict) or not name_ok(v.get('name')):continue
+                      n=norm(v['name']);out[k][n].add(base)
+                      if (date:=datefmt(v.get('originalAirDate'))) and date!='1970-01-01':dates[k][n].add((base,date))
+              for path,blob in store.db.execute("SELECT path,data FROM records WHERE path LIKE '%/identity.json' OR path LIKE '%/Pluto/metadata.json'"):
+                  base=path.removesuffix('/identity.json').removesuffix('/Pluto/metadata.json')
+                  x=json.loads(blob);item=x.get('data',{}).get('item',{})
+                  add(base,(x.get('observations') or [])+([item]+(item.get('metadataVariants') or []) if item else []))
+              primary_paths={k:{p for paths in v.values() for p in paths} for k,v in out.items()}
+              primary_titles={k:{n:set(paths) for n,paths in v.items()} for k,v in out.items()}
+              for path,blob in store.db.execute('SELECT path,data FROM foreign_evidence'):
+                  base=path.rsplit('/',2)[0]
+                  k=folders.get(base.rsplit('/',2)[0])
+                  if k is None:continue
+                  values=[]
+                  for v in json.loads(blob):
+                      n=norm(v.get('name'));old=primary_titles.get(k,{}).get(n,set())
+                      if old and base not in old:continue
+                      if base in primary_paths.get(k,set()) and base not in old:continue
+                      values.append(v)
+                  add(base,values)
+              log('[EPISODE EVIDENCE] series with known episodes',len(out),'distinct title entries',sum(len(v) for v in out.values()))
+              return out,dates
+          def ep_path(r,index,row,allow_new,occupied=None):
+              n=norm(row['name']);s,e=row['season'],row['episode']
+              if not name_ok(row['name']) or n==norm(r['name']) or not isinstance(s,int) or not isinstance(e,int) or s<0 or e<0:return None
+              base=str(ROOT/r['folder']/f'Season-{s:02d}'/f'Episode-{e:02d}')
+              prior=index.get(n,set())
+              if len(prior)==1:
+                  target=next(iter(prior))
+                  # A different known name at the provider's code is allowed only with a unique title identity.
+                  return target
+              if prior:return base if base in prior else None
+              if not allow_new or (base in occupied if occupied is not None else any(base in paths for paths in index.values())):return None
+              return base
+          def episode_rows(d):
+              rows=[]
+              for season in d['seasons']:
+                  for e in season['episodes']:
+                      n=e.get('number');s=e.get('season',season['number'])
+                      if not isinstance(n,int) or s!=season['number'] or not valid_id(e.get('_id')) or not name_ok(e.get('name')):continue
+                      rows.append({'series':d['name'],'seriesId':d['_id'],'pid':e['_id'],'name':e['name'],'season':s,'episode':n,'date':None,'year':slug_year(e.get('slug')),'description':e.get('description') or '', 'summary':e.get('summary') or '', 'region':'vod'})
+              return rows
+          def movie_matches(keys,records,y):
+              return [k for k in keys if records[k]['type']=='movies' and y is not None and year(records[k])==y]
+          def resolve_series(keys,records,index,rows,series_year=None,dates=None,trusted=None,audit=None):
+              scored=[];date_index=dates or {};all_conflicts=0
+              for k in keys:
+                  r=records[k]
+                  if r['type']!='shows':continue
+                  idx=index.get(k,{})
+                  titles={norm(x['name']) for x in rows if name_ok(x['name']) and len(idx.get(norm(x['name']),set()))==1 and norm(x['name'])!=norm(r['name'])}
+                  sameyear=series_year is not None and year(r)==series_year
+                  if series_year is not None and year(r) is not None and year(r)!=series_year:
+                      all_conflicts+=1;continue
+                  exact_dates=set()
+                  for x in rows:
+                      n=norm(x['name']);d=x.get('date')
+                      if n in titles and d and d!='1970-01-01':
+                          base=next(iter(idx[n]))
+                          if (base,d) in date_index.get(k,{}).get(n,set()):exact_dates.add(n)
+                  if sameyear or len(titles)>=2 or exact_dates or k==trusted:
+                      scored.append((int(k==trusted),int(sameyear),len(exact_dates),len(titles),k))
+              if not scored:
+                  reason='series_year_conflict' if all_conflicts==len(keys) and keys else 'series_insufficient_identity_evidence'
+                  bump(reason)
+                  if audit is not None:audit['reason']=reason
+                  return None
+              scored.sort(reverse=True)
+              if len(scored)>1 and scored[0][:-1]==scored[1][:-1]:
+                  bump('series_identity_tie')
+                  if audit is not None:audit['reason']='series_identity_tie';audit['matchingKeys']=[x[-1] for x in scored if x[:-1]==scored[0][:-1]]
+                  return None
+              a,b,c,d,k=scored[0]
+              reason='series_match_verified_id' if a else 'series_match_year' if b else 'series_match_episode_date' if c else 'series_match_episode_titles'
+              bump(reason)
+              if audit is not None:audit.update(reason=reason,episodeTitleMatches=d,episodeDateMatches=c)
+              return k
+          def emit(store,base,r,typ,row,source):
+              texts=[row.get('description'),row.get('summary')]
+              clean_texts=[]
+              for desc in texts:
+                  if not desc:continue
+                  d=clean(desc)
+                  if not d:bump('rejected_incomplete');continue
+                  if not english(d):bump('rejected_language');continue
+                  if d not in clean_texts:clean_texts.append(d)
+              if not clean_texts:return False
+              nm=row['name'];s=row.get('season');e=row.get('episode');pid=row.get('pid');sid=row.get('seriesId')
+              ids={'pluto':pid,'pluto:seriesId':sid} if typ=='episode' else {'pluto':pid,'pluto:movieId':pid}
+              v={'type':typ,'name':nm,'season':s,'episode':e,'originalAirDate':row.get('date'),'releaseYear':year(r),'providerIds':ids,'sourcePath':SOURCE,'collectionMethod':source,'region':row.get('region')}
+              if typ=='episode':v['entertainmentProduct']={'type':'episode','name':nm,'id':pid}
+              p=pathlib.Path(base)/SOURCE/'metadata.json'
+              with store.lock:
+                  obj=store.read(p,{'data':{'item':{**v,'description':None,'synopsisCandidates':[],'metadataVariants':[]}}})
+                  item=obj['data']['item'];variants=item.setdefault('metadataVariants',[])
+                  if v not in variants:variants.append(v)
+                  entries=item.setdefault('synopsisCandidates',[])
+                  for desc in clean_texts:
+                      entry=next((x for x in entries if x.get('description')==desc),None)
+                      if entry is None:
+                          entry={'description':desc,'characterCount':len(desc),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry)
+                          bump('new_synopses');bump('new_'+typ);bump('new_'+source);bump('tier_'+str(next(i for i,(lo,hi) in enumerate(TIERS,1) if lo<=len(desc)<=hi)))
+                      else:bump('existing_synopses')
+                      if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
+                  store.save(p,obj)
+              return True
+          def progress(sid):return ROOT/'_pluto-vod'/sid/'progress/pluto-strict-v3.json'
+          def main():
+              from langdetect import DetectorFactory
+              DetectorFactory.seed=0
+              english('This is an English language programme description.') # initialize language profiles before workers
+              http=HTTP(); diagnostic=os.environ.get('DIAGNOSTIC_ONLY','false').lower()=='true'
+              # The probe is a real catalogue item, not a guessed season URL.
+              catalog_failure=None
+              try:catalog=fetch_catalogue(http)
+              except Exception as e:
+                  if diagnostic:raise
+                  catalog_failure=str(e);log('[CATALOGUE UNAVAILABLE]',catalog_failure,'; using separate public live feeds only')
+                  catalog={};http=HTTP()
+              log('[CATALOGUE TOTAL]',len(catalog),'movies',sum(v[0]['type']=='movie' for v in catalog.values()),'series',sum(v[0]['type']=='series' for v in catalog.values()))
+              probe=next((sid for sid,v in catalog.items() if v[0]['name']=='Charmed' and v[0]['type']=='series'),None)
+              if diagnostic:
+                  if probe:
+                      d=fetch_series(http,probe);rows=episode_rows(d);log('[DIAGNOSTIC]',d['name'],'seasons',len(d['seasons']),'episodes',len(rows),'complete English',sum(bool(clean(x['description']) and english(clean(x['description']))) for x in rows))
+                  else:log('[DIAGNOSTIC] catalogue works; Charmed not currently offered')
+                  read_feeds(http,[x.strip().lower() for x in os.environ.get('PLUTO_REGIONS','us,ca,gb').split(',') if x.strip()])
+                  return
+              store=storage_class()()
+              rate_path=ROOT/'_adaptive-rate'/'progress/pluto-strict-v3.json'
+              saved=store.read(rate_path,{}) or {}
+              if saved.get('rate') and time.time()-saved.get('time',0)<90*DAY:http.rate=max(.25,min(http.ceiling,float(saved['rate'])))
+              def checkpoint():
+                  with http.lock:rate=http.rate
+                  store.save(rate_path,{'rate':rate,'time':time.time()});store.checkpoint()
+              records={k:r for k,r in store.inventory().items() if r.get('type') in ('shows','movies') and r.get('folder') and r.get('name') and not re.search(r'\b(?:paid programming|infomercial|local news|national news|live sports)\b',r['name'],re.I)}
+              title_index=collections.defaultdict(set)
+              for k,r in records.items():
+                  for n in names(r):title_index[n].add(k)
+              log('[INVENTORY]',len(records),'catalogue titles',len(title_index))
+              def keys_for(t):return title_index.get(norm(title_year(t)[0]),set())
+              # Gather live metadata once before matching; actual writes are performed after VOD collection.
+              live=read_feeds(HTTP(),[x.strip().lower() for x in os.environ.get('PLUTO_REGIONS','us,ca,gb').split(',') if x.strip()])
+              live_series=collections.defaultdict(list);live_movies=collections.defaultdict(list)
+              for r in live:
+                  if r['type']=='episode':live_series[r['seriesId']].append(r)
+                  else:live_movies[r['seriesId']].append(r)
+              relevant=set()
+              for variants in catalog.values():
+                  if variants[0]['type']=='series':relevant.update(keys_for(variants[0].get('name')))
+              for rows in live_series.values():
+                  for row in rows:relevant.update(keys_for(row['series']))
+              index,identity_dates=known_index(store,{k:records[k] for k in relevant if records[k]['type']=='shows'})
+              occupied=collections.defaultdict(set,{k:{p for paths in v.values() for p in paths} for k,v in index.items()})
+              jobs=[];miss=0;cached=0;now=time.time()
+              for sid,variants in catalog.items():
+                  item=variants[0];keys=keys_for(item.get('name'))
+                  if not keys:miss+=1;continue
+                  if item['type']=='movie':
+                      # Only a verified release year may select movie/remake identity.
+                      yset={y for v in variants for y in (slug_year(v.get('slug')),title_year(v.get('name'))[1]) if y is not None}
+                      live_years={v['year'] for v in live_movies.get(sid,[]) if v.get('year') and norm(v['series'])==norm(title_year(item.get('name'))[0])}
+                      if not yset and len(live_years)==1:yset=live_years;bump('movie_year_recovered_live')
+                      elif yset and live_years and len(yset|live_years)>1:bump('movie_year_conflict_live');continue
+                      if len(yset)!=1:bump('movie_year_unverified');continue
+                      matches=movie_matches(keys,records,next(iter(yset)))
+                      if len(matches)!=1:bump('movie_ambiguous_or_unmatched');continue
+                      jobs.append(('movie',sid,variants,matches))
+                  elif item['type']=='series':
+                      keys={k for k in keys if records[k]['type']=='shows'}
+                      if not keys:continue
+                      prev=store.read(progress(sid),{}) or {}
+                      signature=sorted(set(n for v in variants for n in (v.get('seasonsNumbers') or []) if isinstance(n,int)))
+                      if prev.get('version') in (1,VERSION) and prev.get('key') in keys and prev.get('status')=='collected' and prev.get('seasons')==signature and now-prev.get('time',0)<7*DAY:
+                          cached+=1;continue
+                      if prev.get('version')==VERSION and prev.get('status')=='unmatched' and now-prev.get('time',0)<DAY:
+                          cached+=1;continue
+                      jobs.append(('series',sid,variants,keys))
+              movie_jobs=collections.defaultdict(list)
+              for j in jobs:
+                  if j[0]=='movie':movie_jobs[j[3][0]].append(j)
+              remove=set()
+              for k,group in movie_jobs.items():
+                  if len(group)<2:continue
+                  linked={v.get('seriesID') for j in group for v in j[2]}
+                  if len(linked)==1 and None not in linked:continue
+                  old=store.read(ROOT/records[k]['folder']/SOURCE/'metadata.json',{}) or {}
+                  item=old.get('data',{}).get('item',{});verified={str(v.get('providerIds',{}).get('pluto')) for v in [item]+item.get('metadataVariants',[])}
+                  for j in group:
+                      if j[1] not in verified:remove.add(j[1]);bump('movie_duplicate_identity_deferred')
+              jobs=[j for j in jobs if j[1] not in remove]
+              # Movies need no extra calls. Series are ordered by never-processed or oldest durable status.
+              jobs.sort(key=lambda x:(x[0]!='movie', (store.read(progress(x[1]),{}) or {}).get('time',0), x[1]))
+              max_series=int(os.environ.get('MAX_SERIES','0'))
+              if max_series>0:
+                  movies=[j for j in jobs if j[0]=='movie'];series=[j for j in jobs if j[0]=='series'];jobs=movies+series[:max_series]
+                  log('[LIMIT] test series cap',max_series,'deferred by cap',max(0,len(series)-max_series))
+              log('[VOD QUEUE]',len(jobs),'cached',cached,'not in inventory',miss)
+              # Serialize writes per canonical production, not network calls.
+              record_locks=collections.defaultdict(threading.RLock); index_lock=threading.Lock()
+              def work(job):
+                  typ,sid,variants,keys=job
+                  try:
+                      if typ=='movie':
+                          k=keys[0];r=records[k];count=0
+                          for v in variants:
+                              row={'name':r['name'],'pid':sid,'seriesId':v.get('seriesID'),'description':v.get('description'),'summary':v.get('summary'),'region':'vod'}
+                              count+=emit(store,ROOT/r['folder'],r,'movie',row,'vod')
+                          return 'movie_collected' if count else 'movie_no_complete'
+                      d=fetch_series(http,sid)
+                      if norm(title_year(d.get('name'))[0]) not in {norm(title_year(v['name'])[0]) for v in variants}:raise RuntimeError('Provider series title changed')
+                      rows=episode_rows(d);pilot={x['year'] for x in rows if x['season']==1 and x['episode']==1 and x.get('year')}
+                      sy=next(iter(pilot)) if len(pilot)==1 else None
+                      # A live pilot date is independent corroboration; conflicting years are not guessed.
+                      live_rows=live_series.get(sid,[])
+                      confirmed_live=[x for x in live_rows if norm(title_year(x['series'])[0]) in {norm(title_year(v['name'])[0]) for v in variants}]
+                      live_pilot={int(x['date'][:4]) for x in confirmed_live if x.get('date') and x['date']!='1970-01-01' and x['season']==1 and x['episode']==1}
+                      possible=set(pilot)|live_pilot
+                      if len(possible)>1:bump('series_pilot_year_disagreement');sy=None
+                      elif possible:sy=next(iter(possible))
+                      prev=store.read(progress(sid),{}) or {}
+                      trusted=prev.get('key') if prev.get('status') in ('collected','partial') and prev.get('key') in keys else None
+                      # Only matching provider IDs and exact series title from the live feed may corroborate VOD.
+                      audit={'pilotYear':sy,'candidateKeys':sorted(keys),'vodEpisodes':len(rows),'liveEpisodes':len(confirmed_live)}
+                      with index_lock:k=resolve_series(keys,records,index,rows+confirmed_live,sy,identity_dates,trusted,audit)
+                      signature=sorted(set(n for v in variants for n in (v.get('seasonsNumbers') or []) if isinstance(n,int)))
+                      state={'version':VERSION,'time':time.time(),'status':'unmatched','seasons':signature,'matchAudit':audit}
+                      if k is None:
+                          store.save(progress(sid),state);bump('vod_series_unresolved')
+                          if stats['vod_series_unresolved']<=20:log('[SERIES MATCH DEFERRED]',d['name'],sid,audit)
+                          return 'series_unmatched_or_ambiguous'
+                      r=records[k];count=0;conflicts=0
+                      with record_locks[k],index_lock:idx=index.setdefault(k,collections.defaultdict(set))
+                      # One canonical title can have multiple Pluto IDs; serialize all its episode writes.
+                      with record_locks[k]:
+                          for row in rows:
+                              with index_lock:base=ep_path(r,idx,row,True,occupied[k])
+                              if not base:conflicts+=1;bump('episode_conflict');continue
+                              if emit(store,base,r,'episode',row,'vod'):
+                                  count+=1
+                                  with index_lock:idx[norm(row['name'])].add(base);occupied[k].add(base)
+                      observed={s['number'] for s in d['seasons']}
+                      state.update(key=k,status='collected' if count and set(signature)<=observed else 'partial',episodeCount=len(rows),accepted=count,conflicts=conflicts)
+                      store.save(progress(sid),state);return 'series_'+state['status']
+                  except Exception as e:
+                      log('[VOD DEFERRED]',sid,str(e)[:160]);return 'deferred'
+              def run_stage(label,jobs,fn,local_only=False):
+                  started=last=time.monotonic();last_report=0;counts=collections.Counter();total=len(jobs)
+                  def report(active):
+                      n=sum(counts.values());elapsed=max(1,time.monotonic()-started);ratio=n/max(1,total)
+                      with statlock:snapshot=dict(stats)
+                      log(f'[{label}] [{"#"*int(ratio*20):<20}] {100*ratio:.1f}% | {n}/{total} | {n/elapsed:.2f}/s | ETA={round((total-n)*elapsed/n) if n else "pending"}s | active={active} | rate={http.rate:.2f}/s | {dict(counts)} | {snapshot}')
+                  with cf.ThreadPoolExecutor(max_workers=20) as pool:
+                      pending=set();it=iter(jobs)
+                      def fill():
+                          while len(pending)<20 and (local_only or not http.stop.is_set()) and time.monotonic()<http.deadline:
+                              job=next(it,None)
+                              if job is None:break
+                              pending.add(pool.submit(fn,job))
+                      fill();report(len(pending))
+                      while pending:
+                          done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
+                          for f in done:counts[f.result()]+=1
+                          now=time.monotonic()
+                          if now-last_report>=30:report(len(pending));last_report=now
+                          if now-last>=300:checkpoint();last=now
+                          fill()
+                  checkpoint();report(0);log('[STAGE RECEIPT]',label,dict(counts),'not attempted',total-sum(counts.values()))
+              run_stage('PLUTO VOD',jobs,work)
+              # Live feeds are used only to add extra verified candidate text. Same text is deduplicated.
+              # A live-only series must match two distinct known episode titles, or its pilot year.
+              live_jobs=[]
+              for sid,rows in live_series.items():
+                  keys=set().union(*(keys_for(x['series']) for x in rows));prev=store.read(progress(sid),{}) or {}
+                  if not keys:bump('live_series_not_in_inventory');continue
+                  trusted=prev.get('key') if prev.get('key') in keys and prev.get('status') in ('collected','partial') else None
+                  pilot={int(r['date'][:4]) for r in rows if r.get('date') and r['date']!='1970-01-01' and r['season']==1 and r['episode']==1}
+                  k=resolve_series(keys,records,index,rows,next(iter(pilot)) if len(pilot)==1 else None,identity_dates,trusted)
+                  if k is None:bump('live_series_unmatched');continue
+                  verified_rows=[x for x in rows if norm(title_year(x['series'])[0]) in names(records[k])]
+                  if verified_rows:live_jobs.append((k,verified_rows))
+              for row in live:
+                  if row['type']!='movie':continue
+                  keys=movie_matches(keys_for(row['series']),records,row['year'])
+                  if len(keys)==1:live_jobs.append((keys[0],[row]))
+                  else:bump('live_movie_unmatched')
+              def live_work(job):
+                  k,rows=job;r=records[k];count=0
+                  with record_locks[k]:
+                      for row in rows:
+                          if row['type']=='movie':base=ROOT/r['folder'];row={**row,'name':r['name']}
+                          else:
+                              with index_lock:idx=index.setdefault(k,collections.defaultdict(set));base=ep_path(r,idx,row,True,occupied[k])
+                              if not base:bump('episode_conflict');continue
+                          if emit(store,base,r,row['type'],row,'live'):
+                              count+=1
+                              if row['type']=='episode':
+                                  with index_lock:idx[norm(row['name'])].add(base);occupied[k].add(base)
+                  return 'filled_or_reused' if count else 'no_complete'
+              # Metadata acquired in advance can still be written after a provider rate limit, without making requests.
+              # Do not clear an API stop to issue new HTTP calls. The next invocation resumes any deferred jobs.
+              run_stage('PLUTO LIVE',live_jobs,live_work,local_only=True)
+              log('[FINAL RECEIPT]',dict(stats))
+              if stats['feed_failures']:log('[WARNING]',stats['feed_failures'],'live feed(s) unavailable; retry next run')
+              if stats['category_pages_deferred']:log('[WARNING]',stats['category_pages_deferred'],'category page(s) deferred; retry next run')
+              if stats['categories_still_incomplete']:log('[WARNING]',stats['categories_still_incomplete'],'categories still incomplete; refresh catalogue next run')
+              for f in CACHE.glob('*.json.gz'):
+                  if time.time()-f.stat().st_mtime>90*DAY:f.unlink()
+              if http.fatal:raise SystemExit(http.fatal)
+              if catalog_failure:raise SystemExit('VOD catalogue unavailable; any verified live data was checkpointed: '+catalog_failure)
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/collect-pluto.py"
+      - name: Prune cached metadata older than 90 days
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pluto-metadata-cache-v1"
+          find "$RUNNER_TEMP/pluto-metadata-cache-v1" -type f -name '*.json.gz' -mtime +90 -delete
+      - name: Save reusable Pluto cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/pluto-metadata-cache-v1
+          key: pluto-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
