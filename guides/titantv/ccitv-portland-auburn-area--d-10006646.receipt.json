@@ -227,13 +227,22 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 37375,
-    "new_synopses": 36290,
+    "new_synopses": 37279,
     "grid_events": 104372,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 106259
+    "channel-seven-day_events": 106259,
+    "detail_success": 1592
   },
-  "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--d-10006646.xml"
+  "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--d-10006646.xml",
+  "completed_at": "2026-12-28T22:40:17.374218+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "programme_records": 37375,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
