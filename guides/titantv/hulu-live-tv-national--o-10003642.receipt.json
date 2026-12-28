@@ -232,7 +232,8 @@
     "new_records": 29412,
     "new_synopses": 28676,
     "grid_events": 73931,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 87480
   },
   "plain_xml_file": "guides/titantv/hulu-live-tv-national--o-10003642.xml"
 }
