@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 1725,
-    "new_synopses": 1285,
+    "new_synopses": 2012,
     "grid_events": 8816,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 8270
+    "channel-seven-day_events": 8270,
+    "detail_success": 1737
   },
-  "plain_xml_file": "guides/titantv/xumo--o-10006916.xml"
+  "plain_xml_file": "guides/titantv/xumo--o-10006916.xml",
+  "detail_queue": 1737,
+  "detail_completed": 1737,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-28T23:10:23.880882+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 1725,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
