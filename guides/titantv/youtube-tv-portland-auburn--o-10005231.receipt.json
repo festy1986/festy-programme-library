@@ -227,12 +227,21 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 31648,
     "new_synopses": 30240,
     "grid_events": 89151,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 89390
   },
-  "plain_xml_file": "guides/titantv/youtube-tv-portland-auburn--o-10005231.xml"
+  "plain_xml_file": "guides/titantv/youtube-tv-portland-auburn--o-10005231.xml",
+  "completed_at": "2026-12-28T22:48:58.888069+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": "Git push failed after ten attempts",
+  "programme_records": 31648,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
