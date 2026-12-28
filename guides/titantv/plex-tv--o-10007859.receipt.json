@@ -232,7 +232,8 @@
     "new_records": 5138,
     "new_synopses": 4329,
     "grid_events": 24163,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 22723
   },
   "plain_xml_file": "guides/titantv/plex-tv--o-10007859.xml"
 }
