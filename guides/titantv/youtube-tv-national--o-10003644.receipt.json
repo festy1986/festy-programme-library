@@ -232,7 +232,8 @@
     "new_records": 30159,
     "new_synopses": 28839,
     "grid_events": 84515,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 80680
   },
   "plain_xml_file": "guides/titantv/youtube-tv-national--o-10003644.xml"
 }
