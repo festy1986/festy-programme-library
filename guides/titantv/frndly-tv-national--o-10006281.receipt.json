@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 13225,
-    "new_synopses": 12917,
+    "new_synopses": 23842,
     "grid_events": 26555,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 25034
+    "channel-seven-day_events": 25034,
+    "detail_success": 13768
   },
-  "plain_xml_file": "guides/titantv/frndly-tv-national--o-10006281.xml"
+  "plain_xml_file": "guides/titantv/frndly-tv-national--o-10006281.xml",
+  "detail_queue": 13768,
+  "detail_completed": 13768,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-28T23:50:14.699317+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 13225,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
