@@ -227,13 +227,128 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 8294,
-    "new_synopses": 7813,
+    "new_synopses": 14232,
     "grid_events": 18422,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 25355
+    "channel-seven-day_events": 25355,
+    "detail_success": 8669
   },
-  "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--a-10006646.xml"
+  "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--a-10006646.xml",
+  "detail_queue": 8760,
+  "detail_completed": 8669,
+  "detail_failed": 91,
+  "detail_deferred": 0,
+  "detail_failure_examples": [
+    {
+      "fingerprint": "e16644d4d401a180435fb483ee74db96e61c9d56c04ffc6776ba498b63a7e9b5",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "f9a64686dc91f1d18da97eb2714f390b7a78a43d704a2abeac7bd05f4443cd3e",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "8124a415c27b55d98ef69ff44633c70ae31b3f9e8df2b0ca47948305bcf1cfdc",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "61d0b4bb444a19b045c3629b06bd0b62088f51145d477e9990b66d409abd7a50",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "d98d905e4b49caad0b878bce625ce1a34b26dd451a3fe0928ddae2b2ba7e2cb5",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "4b449b7c3b8e8aa0fd56655c2613d1943b1c9fe0c7a38ed84d6634a8db1f7bc7",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "74f577eec15b940ade4f19e1c36fe0a820174f20a406d6446810a9da48d07c2c",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "b79d4c063b1083cbc1fc250da75dfbfb7556adc9a33d7fde1db31ade346a4a42",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "1eab2117bc04e5240c1c6680e1a675de90b82a66c08ad7d6bbdb48f7bb340f9b",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "7979d58c7211434f577ed480484e85c9c4aacb8216eaee36d61d80181b817ee8",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "296694c5dd4ea6e916586619b22c2b4afd98cd1426c2eb88632938530c4adbf7",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "0886b9f922b41e44e4fe73b3deebaf78984c8ed7e66ef254ee36382ab4f9968b",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "9a1df4cb08fbca9bafbf38b93d9a67d630c7522b0ff6f998beccc90f0b8d158e",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "3b499f2b7318659ea51e76a6f30845c8852d91be69015c18a6eda9c810ddb229",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "7751619ad0d580f146ab81cf1e004259ac92a2ccea41e9467966f3029ba0bba2",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "7bc21ce1209e4c150fcd9114d724e75558e16a19d8301dc9aa6edd1284c89194",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "faf96eede63edbcc661d506412f3057cddbb5a08654f99547c2ee08b2a2f7cca",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "05ba069530cecf095a82244e7f4236bf295bc89ef25e0467fc42bdfa44d293bf",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "6662b5c781ae24eb8ee08dba6f6ea567e5aa85f673ddf8cd4fffcfb43644edc0",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "52b604859174d3434e8fc8c4ac667bca965e8b04c9dc2e9a045016766bc59850",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "d4fd4afb95351ad061026ffe1135fc253a40c544ff28dfa9fcf6490239cbf22a",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "ac80cdb0f155c67ea1f60ede4d81ca86d274ccac2821e05f5742300958fc73ba",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "92517f9f207a00ae6bcf4e6bdd18ca6a7032acd014a36678823075297acf245b",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "0dd8726954be3d3abec5f35bdd53912856ae118d05699b6ddfa7647378ad5e3b",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "09edd50cf3b301cbf5a87ea65b802491d0b6d34563a8b259f881c60002aff7d2",
+      "error": "TitanTV API error -1"
+    }
+  ],
+  "completed_at": "2026-12-28T23:16:02.638814+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 8294,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
