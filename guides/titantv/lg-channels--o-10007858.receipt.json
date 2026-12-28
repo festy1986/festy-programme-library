@@ -232,7 +232,8 @@
     "new_records": 4597,
     "new_synopses": 3973,
     "grid_events": 18402,
-    "bad_timestamps": 0
+    "bad_timestamps": 0,
+    "channel-seven-day_events": 17309
   },
   "plain_xml_file": "guides/titantv/lg-channels--o-10007858.xml"
 }
