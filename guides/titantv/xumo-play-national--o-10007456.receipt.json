@@ -1,0 +1,243 @@
+{
+  "source": "TitanTV",
+  "provider": {
+    "providerId": 10007456,
+    "deviceTypeCode": "O",
+    "providerName": "Xumo Play - National",
+    "utcOffset": -300,
+    "observesDst": true,
+    "isPrimary": false,
+    "errorCode": 0,
+    "errorMessage": ""
+  },
+  "lineup_key": "xumo-play-national--o-10007456",
+  "requested_days": 21,
+  "history_hours": 48,
+  "schedule_timezone": "America/New_York",
+  "generated_at": "2026-12-28T22:57:10.970348+00:00",
+  "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
+  "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
+  "endpoints": [
+    "GET /api/user/guest",
+    "GET /api/user/{guest}",
+    "GET /api/provider/04102",
+    "PUT /api/lineup/{guest}",
+    "GET /api/lineup/{guest}",
+    "GET /api/channel/{guest}/{lineup}",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440",
+    "GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10",
+    "GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}"
+  ],
+  "logos": "original URLs only",
+  "guide_file": "guides/titantv/xumo-play-national--o-10007456.xml.gz",
+  "guide_programmes": 168317,
+  "history_from_previous": 0,
+  "channels": 344,
+  "channel_indexes": 344,
+  "coverage": [
+    {
+      "date": "2026-12-28",
+      "airings": 7740,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2026-12-29",
+      "airings": 8100,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2026-12-30",
+      "airings": 8106,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2026-12-31",
+      "airings": 8082,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-01",
+      "airings": 30,
+      "channels_with_airings": 17,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 19.35,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-02",
+      "airings": 7994,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-03",
+      "airings": 8067,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-04",
+      "airings": 7750,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-05",
+      "airings": 8086,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-06",
+      "airings": 8103,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-07",
+      "airings": 8094,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-08",
+      "airings": 8096,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-09",
+      "airings": 8035,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 344,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8256.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-10",
+      "airings": 8041,
+      "channels_with_airings": 344,
+      "channels_with_full_day_coverage": 343,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8255.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-11",
+      "airings": 7727,
+      "channels_with_airings": 343,
+      "channels_with_full_day_coverage": 343,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8232.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-12",
+      "airings": 8069,
+      "channels_with_airings": 343,
+      "channels_with_full_day_coverage": 343,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8232.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-13",
+      "airings": 8085,
+      "channels_with_airings": 343,
+      "channels_with_full_day_coverage": 343,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8232.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-14",
+      "airings": 8059,
+      "channels_with_airings": 343,
+      "channels_with_full_day_coverage": 343,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 8232.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-15",
+      "airings": 7814,
+      "channels_with_airings": 343,
+      "channels_with_full_day_coverage": 303,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 7993.98,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-16",
+      "airings": 7055,
+      "channels_with_airings": 303,
+      "channels_with_full_day_coverage": 303,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 7272.0,
+      "possible_channel_hours": 8256.0
+    },
+    {
+      "date": "2027-01-17",
+      "airings": 7089,
+      "channels_with_airings": 303,
+      "channels_with_full_day_coverage": 303,
+      "total_schedule_indexes": 344,
+      "covered_channel_hours": 7272.0,
+      "possible_channel_hours": 8256.0
+    }
+  ],
+  "grid_failures": [
+    {
+      "date": "2027-01-01",
+      "error": "API network or JSON failure"
+    }
+  ],
+  "weekly_failures": [],
+  "phase": "schedule",
+  "stats": {
+    "new_records": 4498,
+    "new_synopses": 3712,
+    "grid_events": 168636,
+    "bad_timestamps": 0
+  },
+  "plain_xml_file": "guides/titantv/xumo-play-national--o-10007456.xml"
+}
