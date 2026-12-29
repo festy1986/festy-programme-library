@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 43492,
-    "new_synopses": 41568,
+    "new_synopses": 74453,
     "grid_events": 191587,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 240365
+    "channel-seven-day_events": 240365,
+    "detail_success": 51184
   },
-  "plain_xml_file": "guides/titantv/directv-stream-portland-auburn--o-10006437.xml"
+  "plain_xml_file": "guides/titantv/directv-stream-portland-auburn--o-10006437.xml",
+  "detail_queue": 51184,
+  "detail_completed": 51184,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T03:31:39.237460+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 43492,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
