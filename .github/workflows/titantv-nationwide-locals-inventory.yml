@@ -1,0 +1,544 @@
+name: TitanTV - Nationwide Locals Inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/titantv-nationwide-locals-inventory.yml'
+  workflow_dispatch:
+    inputs:
+      zip_limit:
+        description: 'ZIPs to attempt this run (0 = full nationwide inventory)'
+        required: false
+        default: '0'
+        type: string
+      auto_continue:
+        description: 'Resume automatically in another Actions run when needed'
+        required: false
+        default: true
+        type: boolean
+      refresh_zip_sources:
+        description: 'Refresh public postal seed and read optional additional-zips.csv'
+        required: false
+        default: false
+        type: boolean
+      retry_failed:
+        description: 'Retry previously exhausted ZIP or lineup failures'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: titantv-nationwide-locals-inventory-v1
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+      ZIP_LIMIT: ${{ inputs.zip_limit || '0' }}
+      AUTO_CONTINUE: ${{ github.event_name == 'push' || inputs.auto_continue }}
+      REFRESH_ZIPS: ${{ inputs.refresh_zip_sources || false }}
+      RETRY_FAILED: ${{ inputs.retry_failed || false }}
+      PYTHONUNBUFFERED: '1'
+      JOB_SECONDS: '15700'
+    steps:
+      - name: Checkout only the nationwide inventory
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+          sparse-checkout: |
+            /channels/titantv-nationwide-locals/
+          sparse-checkout-cone-mode: false
+      - name: Configure Git
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Discover every postal ZIP and inventory every distinct TitanTV lineup
+        id: inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/titantv-nationwide-inventory.py" <<'PYTHON'
+          import collections as C, csv, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, shutil, subprocess, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, zipfile
+          from zoneinfo import ZoneInfo
+          
+          BASE='https://www.titantv.com'
+          MIRROR='https://raw.githubusercontent.com/pseudosavant/usps-zip-codes/main/dist/ZIPCodes.json'
+          GEO='https://download.geonames.org/export/zip/US.zip'
+          ROOT_PATH=P.Path('channels/titantv-nationwide-locals')
+          STATES=set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI UM'.split())
+          IDENTITY=('providerId','deviceTypeCode','providerName','utcOffset','observesDst')
+          FIELDS=['station_key','classification','reason','lineup_key','provider_id','device_type','provider_name','provider_family','channel_id','channel_index','major','minor','rf','call_sign','network','display_name','description','logo_url','site_id','source_row']
+          def log(*args):print(*args,flush=True)
+          def now():return dt.datetime.now(dt.timezone.utc).isoformat()
+          def compact(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True)
+          def hashed(x):return hashlib.sha256(compact(x).encode()).hexdigest()[:32]
+          def code(x):return str(x or '').strip()
+          def valid_zip(x):return bool(re.fullmatch(r'[0-9]{5}',str(x)))
+          def slug(x):return (re.sub(r'[^a-z0-9]+','-',str(x).lower()).strip('-')[:60] or 'unknown')+'-'+hashed(str(x))[:10]
+          def valid_id(x):return x is not None and str(x).strip() not in ('','0')
+          def call(c):return re.sub(r'\s+','',code(c.get('callSign')).upper())
+          def family(p):return str(p['providerName']).split(' - ',1)[0].strip()
+          def rows(x,k):
+              v=x.get(k)
+              if not isinstance(v,list) or any(not isinstance(i,dict) for i in v):raise ValueError('Invalid '+k+' array')
+              return v
+          def pkey(p):
+              if any(k not in p for k in IDENTITY) or not valid_id(p['providerId']) or not code(p['deviceTypeCode']) or not code(p['providerName']) or p['utcOffset'] is None or not isinstance(p['observesDst'],bool):
+                  raise ValueError('Provider identity incomplete')
+              return hashed({k:p[k] for k in IDENTITY})
+          def is_broadcast(p):return code(p.get('deviceTypeCode')).upper()=='B'
+          def put_json(path, obj):
+              path.parent.mkdir(parents=True,exist_ok=True)
+              t=path.with_name(path.name+'.tmp')
+              data=(compact(obj)+'\n').encode()
+              if path.suffix=='.gz':t.write_bytes(gzip.compress(data,compresslevel=6,mtime=0))
+              else:t.write_bytes(data)
+              t.replace(path)
+          def get_json(path, default=None):
+              if not path.exists():return default
+              return json.loads(gzip.decompress(path.read_bytes()) if path.suffix=='.gz' else path.read_bytes())
+          def csv_gz(path,fields,records):
+              path.parent.mkdir(parents=True,exist_ok=True);t=path.with_name(path.name+'.tmp')
+              with t.open('wb') as raw,gzip.GzipFile(filename='',fileobj=raw,mode='wb',compresslevel=6,mtime=0) as gz,io.TextIOWrapper(gz,encoding='utf-8',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(records)
+              t.replace(path)
+          def out_value(k,v):
+              if os.getenv('GITHUB_OUTPUT'):
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'{k}={v}\n')
+          
+          class Stop(RuntimeError):pass
+          class SafeRedirect(UR.HTTPRedirectHandler):
+              def __init__(self,hosts):self.hosts=hosts
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  u=UP.urlsplit(newurl)
+                  if u.scheme!='https' or u.hostname not in self.hosts or u.port not in (None,443) or u.username or u.password:raise RuntimeError('Unsafe redirect')
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          def download(url,maxbytes=40*1024*1024):
+              host=UP.urlsplit(url).hostname
+              with UR.build_opener(SafeRedirect({host})).open(UR.Request(url,headers={'User-Agent':'TitanTV-nationwide-inventory/1.0'}),timeout=60) as r:
+                  b=r.read(maxbytes+1)
+              if len(b)>maxbytes:raise RuntimeError('Postal source too large')
+              return b
+          class API:
+              def __init__(self,deadline,rate=2.0):
+                  self.deadline=deadline;self.rate=rate;self.next=0.;self.stop_reason=None;self.calls=0
+              def request(self,path,method='GET',payload=None,cleanup=False):
+                  attempts=3 if method=='GET' and path!='/api/user/guest' else 1
+                  headers={'User-Agent':'TitanTV-nationwide-inventory/1.0','Accept':'application/json','Referer':BASE+'/'}
+                  data=None
+                  if payload is not None:data=json.dumps(payload).encode();headers['Content-Type']='application/json'
+                  for attempt in range(attempts):
+                      if self.stop_reason:raise Stop(self.stop_reason)
+                      if time.monotonic()>=self.deadline and not cleanup:raise Stop('time budget reached')
+                      time.sleep(max(0,self.next-time.monotonic()));self.next=time.monotonic()+1/self.rate;self.calls+=1
+                      try:
+                          req=UR.Request(BASE+path,headers=headers,data=data,method=method)
+                          with UR.build_opener(SafeRedirect({'www.titantv.com'})).open(req,timeout=40) as r:
+                              raw=r.read(64*1024*1024+1)
+                          if len(raw)>64*1024*1024:raise ValueError('API response too large')
+                          if method=='DELETE':return {}
+                          obj=json.loads(raw)
+                          if not isinstance(obj,dict):raise ValueError('Unexpected API response')
+                          if obj.get('errorCode') not in (None,0,'0'):
+                              if str(obj.get('errorCode'))=='-1' and attempt+1<attempts:time.sleep(2**attempt);continue
+                              raise RuntimeError('TitanTV error '+str(obj.get('errorCode')))
+                          return obj
+                      except UE.HTTPError as e:
+                          if e.code in (401,403):self.stop_reason='HTTP '+str(e.code)+' access denied';raise Stop(self.stop_reason) from None
+                          if e.code==429:
+                              try:delay=int(e.headers.get('Retry-After','30'))
+                              except ValueError:delay=30
+                              if attempt+1>=attempts or delay>120:
+                                  self.stop_reason='HTTP 429 rate limit; manual resume after cooldown';raise Stop(self.stop_reason) from None
+                              self.rate=max(.5,self.rate/2);self.next=max(self.next,time.monotonic()+max(10,delay));continue
+                          if e.code not in (408,500,502,503,504) or attempt+1==attempts:raise RuntimeError('HTTP '+str(e.code)) from None
+                      except (OSError,ValueError,TimeoutError):
+                          if attempt+1==attempts:raise RuntimeError('Network or JSON failure') from None
+                      time.sleep(2**attempt)
+                  raise RuntimeError('Request failure')
+              def guest(self):
+                  uid=str(uuid.UUID(str(self.request('/api/user/guest')['userId'])))
+                  if os.getenv('GITHUB_ACTIONS')=='true':log('::add-mask::'+uid)
+                  u=self.request('/api/user/'+uid);u=u.get('user',u)
+                  if u.get('isAnonymous') is not True:raise RuntimeError('Guest not verified')
+                  if rows(self.request('/api/lineup/'+uid),'lineups'):raise RuntimeError('New guest has preexisting lineups; refusing to delete them')
+                  return uid
+              def lineup(self,uid,p):
+                  # ZIP is not part of the verified PUT payload. Exactly identical
+                  # payloads across ZIP codes are deliberately queried just once.
+                  payload={'providerId':p['providerId'],'deviceTypeCode':p['deviceTypeCode'],'lineupName':p['providerName'],'utcOffset':p['utcOffset'],'observesDST':p['observesDst']}
+                  if rows(self.request('/api/lineup/'+uid),'lineups'):raise Stop('Temporary guest lineup still present; stop before adding another')
+                  try:self.request('/api/lineup/'+uid,'PUT',payload)
+                  except Stop:raise
+                  except Exception as e:log('[LINEUP WRITE UNCERTAIN]',str(e)[:100])
+                  candidates=[x for x in rows(self.request('/api/lineup/'+uid),'lineups') if str(x.get('providerId'))==str(p['providerId']) and code(x.get('deviceTypeCode') or x.get('deviceType')).upper()==code(p['deviceTypeCode']).upper() and x.get('lineupName')==p['providerName']]
+                  if len(candidates)!=1:raise RuntimeError('Created lineup not positively verified')
+                  return str(uuid.UUID(str(candidates[0]['lineupId'])))
+              def release(self,uid,lid):
+                  self.request('/api/lineup/'+uid+'/'+lid,'DELETE',cleanup=True)
+                  if any(str(x.get('lineupId'))==lid for x in rows(self.request('/api/lineup/'+uid,cleanup=True),'lineups')):raise Stop('Temporary lineup deletion could not be verified')
+          
+          class Store:
+              def __init__(self,root,work,branch,publish=True):
+                  self.root=root;self.work=work;self.branch=branch;self.publish=publish;self.dirty=set()
+                  work.mkdir(parents=True,exist_ok=True)
+                  if root.exists():shutil.copytree(root,work,dirs_exist_ok=True)
+                  self.last=time.monotonic()
+              def get(self,rel,default=None):return get_json(self.work/rel,default)
+              def _write(self,rel,writer,*args):
+                  rel=str(rel);path=self.work/rel;old=None
+                  if path.exists():
+                      with path.open('rb') as f:old=hashlib.file_digest(f,'sha256').digest()
+                  writer(path,*args)
+                  with path.open('rb') as f:new=hashlib.file_digest(f,'sha256').digest()
+                  if old!=new:self.dirty.add(rel)
+              def save(self,rel,obj):self._write(rel,put_json,obj)
+              def csv(self,rel,fields,records):self._write(rel,csv_gz,fields,records)
+              def push(self,label,force=False):
+                  if not self.dirty or not force and time.monotonic()-self.last<300:return
+                  changed=sorted(self.dirty)
+                  if not self.publish:self.dirty.clear();self.last=time.monotonic();return
+                  # Work files live outside the checkout. Rebuild an ordinary fast-forward
+                  # commit on the latest main after each unrelated provider push.
+                  def git(*a,check=True):return subprocess.run(['git',*a],check=check)
+                  for attempt in range(15):
+                      try:
+                          git('fetch','--depth=1','--filter=blob:none','origin',self.branch)
+                          git('reset','--hard','FETCH_HEAD')
+                          paths=[]
+                          for rel in changed:
+                              path=self.root/rel;path.parent.mkdir(parents=True,exist_ok=True)
+                              shutil.copyfile(self.work/rel,path)
+                              if path.stat().st_size>=95*1024*1024:raise RuntimeError('File exceeds publication safety limit: '+rel)
+                              paths.append(str(path))
+                          for i in range(0,len(paths),100):git('add','--sparse','--',*paths[i:i+100])
+                          if git('diff','--cached','--quiet',check=False).returncode!=0:
+                              git('commit','-m','TitanTV nationwide local inventory: '+label+' [skip ci]')
+                              git('push','origin','HEAD:refs/heads/'+self.branch)
+                          self.dirty.difference_update(changed);self.last=time.monotonic();log('[CHECKPOINT PUBLISHED]',label,len(paths));return
+                      except subprocess.CalledProcessError:
+                          if attempt==14:raise RuntimeError('History checkpoint could not be published; recovery artifact retained')
+                          time.sleep(min(35,3+attempt*2))
+              def receipt(self,report):self.save('receipt.json',report)
+          
+          def source_zips(st,refresh=False):
+              old=st.get('zip-seed.json.gz')
+              if old and not refresh:return old
+              entries={};sources=[]
+              def add(z,state,city,source):
+                  z=str(z).zfill(5);state=code(state).upper()
+                  if not valid_zip(z) or state not in STATES:return
+                  rec=entries.setdefault(z,{'zip':z,'state':state,'city':code(city),'locations':[]})
+                  v={'state':state,'city':code(city),'source':source}
+                  if v not in rec['locations']:rec['locations'].append(v)
+              # Fail on an inaccessible source rather than silently call a partial list complete.
+              b=download(MIRROR);obj=json.loads(b)
+              if not isinstance(obj,dict) or len(obj)<30000:raise RuntimeError('USPS-derived postal snapshot incomplete')
+              for z,v in obj.items():
+                  if isinstance(v,dict):add(z,v.get('state'),v.get('city'),'usps-derived')
+              sources.append({'url':MIRROR,'sha256':hashlib.sha256(b).hexdigest(),'rows':len(obj),'attribution':'pseudosavant/usps-zip-codes (MIT; USPS-derived)'})
+              b=download(GEO);n=0
+              with zipfile.ZipFile(io.BytesIO(b)) as zf:
+                  with zf.open('US.txt') as f:
+                      for line in f:
+                          p=line.decode('utf-8').rstrip('\r\n').split('\t')
+                          if len(p)>=5 and p[0]=='US':add(p[1],p[4],p[2],'geonames');n+=1
+              if n<30000:raise RuntimeError('GeoNames US postal snapshot incomplete')
+              sources.append({'url':GEO,'sha256':hashlib.sha256(b).hexdigest(),'rows':n,'attribution':'GeoNames www.geonames.org, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/'})
+              extra=st.work/'additional-zips.csv'
+              if extra.exists():
+                  with extra.open(newline='',encoding='utf-8-sig') as f:
+                      for v in csv.DictReader(f):add(v['zip'],v['state'],v.get('city',''),'user-supplied')
+              # Retain prior observed ZIPs on a source refresh for traceability; don't erase.
+              if old:
+                  for z,r in old['zips'].items():entries.setdefault(z,r)
+              if len(entries)<35000 or not {'AK','HI','ME','CA','NY','TX','DC'}.issubset({x['state'] for x in entries.values()}):raise RuntimeError('Postal seed failed coverage sanity check')
+              obj={'created_at':now(),'sources':sources,'zips':entries,'scope':'US 50 states, DC and available US postal territories; exclude foreign military APO/FPO addresses. Public ZIP sources are not proof of exhaustive TitanTV acceptance.'}
+              st.save('zip-seed.json.gz',obj);return obj
+          
+          def discover_zip(api,z,registry):
+              raw=api.request('/api/provider/'+z)
+              pp=rows(raw,'providers');refs=[];bad=[]
+              for p in pp:
+                  try:k=pkey(p)
+                  except ValueError:bad.append(p);continue
+                  canonical={q:p[q] for q in IDENTITY}
+                  if k in registry and registry[k]!=canonical:raise RuntimeError('Provider hash collision')
+                  registry[k]=canonical
+                  refs.append({'key':k,'extra':{q:v for q,v in p.items() if q not in IDENTITY}})
+              return {'status':'collected' if refs else 'no_providers' if not bad else 'invalid_provider_rows','provider_refs':refs,'invalid_provider_rows':bad,'raw_metadata':{k:v for k,v in raw.items() if k!='providers'},'observed_at':now()}
+          def collect_lineup(api,uid,key,p):
+              lid=None
+              try:
+                  lid=api.lineup(uid,p);raw=api.request(f'/api/channel/{uid}/{lid}')
+                  ch=rows(raw,'channels')
+                  real=[x for x in ch if valid_id(x.get('channelId')) and x.get('channelIndex') is not None]
+                  return {'lineup_key':key,'provider':p,'status':'collected' if real else 'no_real_channels','collected_at':now(),'channel_count':len(ch),'real_channel_count':len(real),'response':raw}
+              finally:
+                  if lid:
+                      try:api.release(uid,lid)
+                      except Exception as e:
+                          # Do not abandon collected data due to cleanup. The caller
+                          # stops the next lineup and records a deferred cleanup.
+                          api.stop_reason=api.stop_reason or 'Temporary lineup cleanup unverified: '+str(e)[:100]
+                          log('[CLEANUP DEFERRED]',api.stop_reason)
+          
+          def anchor_key(c):
+              # Preserve distinct callsigns/digital services even if a source ID is reused.
+              ident=[str(c.get('channelId')),call(c)]
+              if not ident[1]:ident.extend([str(c.get('majorChannel')),str(c.get('minorChannel'))])
+              return 'local-'+hashed(ident)
+          def display(c):
+              return next((str(c[k]) for k in ('channelName','name','title','description','callSign','network') if code(c.get(k))),str(c.get('channelId','')))
+          def classify(p,c,ids,calls):
+              if not valid_id(c.get('channelId')) or c.get('channelIndex') is None:return '', 'placeholder', 'zero/missing channel identity'
+              n=str(c['channelId']);q=call(c)
+              if is_broadcast(p):return anchor_key(c),'confirmed','native broadcast lineup'
+              byid=ids.get(n,set());bycall=calls.get(q,set()) if q else set()
+              intersection=byid&bycall
+              if len(intersection)==1:return next(iter(intersection)),'confirmed','same broadcast ID and callsign'
+              if len(byid)==1 and not bycall:return next(iter(byid)),'confirmed','same TitanTV broadcast channel ID'
+              if len(bycall)==1 and not byid:return next(iter(bycall)),'confirmed','exact unique broadcast callsign'
+              if byid or bycall:return 'candidate-'+hashed([n,q]),'candidate','ambiguous broadcast ID/callsign; preserved separately for review'
+              # Provider-only station candidates must not be silently discarded. No
+              # claim that all callsign-like strings are licensed broadcast stations.
+              if re.fullmatch(r'[KW][A-Z0-9]{2,6}(?:[-.][A-Z0-9]{1,6})*',q):
+                  return 'candidate-'+hashed([n,q]),'candidate','US broadcast-like callsign, not yet matched to OTA'
+              return '', 'unclassified', 'not matched to a broadcast anchor; raw row retained'
+          
+          def iter_zip_records(st):
+              for f in sorted((st.work/'discovery').glob('*.json.gz')):
+                  for z,r in get_json(f,{}).items():yield z,r
+          def iter_lineups(st):
+              for f in sorted((st.work/'lineups').glob('*.json.gz')):
+                  r=get_json(f)
+                  if r and r.get('status') in ('collected','no_real_channels'):yield r
+          
+          def export_indexes(st,seed,registry,ls):
+              # The join keys avoid expanding millions of ZIP × provider × channel
+              # rows. Every exact ZIP→lineup and lineup→channel relation remains available.
+              ids=C.defaultdict(set);calls=C.defaultdict(set)
+              for r in iter_lineups(st):
+                  if not is_broadcast(r['provider']):continue
+                  for c in rows(r['response'],'channels'):
+                      if not valid_id(c.get('channelId')) or c.get('channelIndex') is None:continue
+                      k=anchor_key(c);ids[str(c['channelId'])].add(k)
+                      if call(c):calls[call(c)].add(k)
+              station={};provider_sets={};provider_counts={};provider_zips=C.Counter();provider_states=C.defaultdict(set);native_states=C.defaultdict(set)
+              for r in iter_lineups(st):
+                  p=r['provider'];key=r['lineup_key'];sets=set();counts=C.Counter()
+                  def generate():
+                      for i,c in enumerate(rows(r['response'],'channels'),1):
+                          sid,kind,reason=classify(p,c,ids,calls);counts[kind]+=1
+                          site=f"{p['providerId']}#{p['deviceTypeCode']}#{c.get('channelId','')}#{c.get('channelIndex','')}"
+                          row={'station_key':sid,'classification':kind,'reason':reason,'lineup_key':key,'provider_id':p['providerId'],'device_type':p['deviceTypeCode'],'provider_name':p['providerName'],'provider_family':family(p),'channel_id':c.get('channelId'),'channel_index':c.get('channelIndex'),'major':c.get('majorChannel'),'minor':c.get('minorChannel'),'rf':c.get('rfChannel'),'call_sign':c.get('callSign'),'network':c.get('network'),'display_name':display(c),'description':c.get('description'),'logo_url':c.get('logo') or c.get('logoUrl') or c.get('logoURL'),'site_id':site,'source_row':i}
+                          if sid:
+                              sets.add(sid)
+                              s=station.setdefault(sid,{'kind':kind,'names':set(),'calls':set(),'networks':set(),'ids':set(),'logos':set(),'providers':set(),'markets':set()})
+                              for f,value in [('names',row['display_name']),('calls',row['call_sign']),('networks',row['network']),('ids',str(row['channel_id'])),('logos',row['logo_url'])]:
+                                  if code(value):s[f].add(str(value))
+                              s['providers'].add(key)
+                              if is_broadcast(p):s['markets'].add(p['providerName'])
+                          yield row
+                  st.csv('by-provider/'+key+'.csv.gz',FIELDS,generate());provider_sets[key]=sets;provider_counts[key]=counts
+              states=C.defaultdict(set);state_providers=C.defaultdict(set);state_zips=C.Counter();networks=C.defaultdict(set);markets=C.defaultdict(set);families=C.defaultdict(set);family_providers=C.defaultdict(set)
+              # Read one ZIP-prefix shard at a time and materialize a compact per-ZIP
+              # index with actual local-station IDs, not a giant cross product.
+              zfields=['zip','state','city','discovery_status','provider_count','inventoried_provider_count','confirmed_station_count','candidate_station_count','provider_keys','station_keys','zip_scope_note']
+              zpfields=['zip','state','city','lineup_key','provider_id','device_type','provider_name','provider_family','status','is_primary','provider_row_extras_json']
+              zips_by_prefix=C.defaultdict(list)
+              for z in seed['zips']:zips_by_prefix[z[:3]].append(z)
+              for prefix,zz in sorted(zips_by_prefix.items()):
+                  d=st.get('discovery/'+prefix+'.json.gz',{});flat=[];links=[]
+                  for z in sorted(zz):
+                      s=seed['zips'][z];rec=d.get(z,{});refs=rec.get('provider_refs',[])
+                      ks={v['key'] for v in refs};ss=set()
+                      for k in ks:
+                          provider_zips[k]+=1
+                          provider_states[k].update(v['state'] for v in s['locations'])
+                          if is_broadcast(registry[k]):
+                              for state in {s['state']}|{v['state'] for v in s['locations']}:native_states[state].update(provider_sets.get(k,set()))
+                          ss.update(provider_sets.get(k,set()))
+                      for state in {s['state']}|{v['state'] for v in s['locations']}:
+                          state_zips[state]+=1;states[state].update(ss);state_providers[state].update(ks)
+                      flat.append({'zip':z,'state':s['state'],'city':s['city'],'discovery_status':rec.get('status','pending'),'provider_count':len(ks),'inventoried_provider_count':sum(k in provider_sets for k in ks),'confirmed_station_count':sum(station[x]['kind']=='confirmed' for x in ss),'candidate_station_count':sum(station[x]['kind']=='candidate' for x in ss),'provider_keys':'|'.join(sorted(ks)),'station_keys':'|'.join(sorted(ss)),'zip_scope_note':'Associated lineup membership, not verified reception or subscriber entitlement'})
+                      for ref in refs:
+                          k=ref['key'];p=registry.get(k,{})
+                          if not p:raise RuntimeError('ZIP refers to missing provider '+k)
+                          links.append({'zip':z,'state':s['state'],'city':s['city'],'lineup_key':k,'provider_id':p['providerId'],'device_type':p['deviceTypeCode'],'provider_name':p['providerName'],'provider_family':family(p),'status':ls.get(k,{}).get('status','pending'),'is_primary':ref.get('extra',{}).get('isPrimary'),'provider_row_extras_json':compact(ref.get('extra',{}))})
+                  st.csv('by-zip/'+prefix+'.csv.gz',zfields,flat)
+                  st.csv('zip-provider-links/'+prefix+'.csv.gz',zpfields,links)
+              def stationrow(k):
+                  s=station[k]
+                  return {'station_key':k,'classification':s['kind'],'call_signs':'|'.join(sorted(s['calls'])),'network_labels':'|'.join(sorted(s['networks'])),'display_names':'|'.join(sorted(s['names'])),'titantv_channel_ids':'|'.join(sorted(s['ids'])),'original_logo_urls':'|'.join(sorted(s['logos'])),'lineup_count':len(s['providers']),'lineup_keys':'|'.join(sorted(s['providers'])),'broadcast_market_labels':'|'.join(sorted(s['markets']))}
+              sf=['station_key','classification','call_signs','network_labels','display_names','titantv_channel_ids','original_logo_urls','lineup_count','lineup_keys','broadcast_market_labels']
+              st.csv('all-local-stations.csv.gz',sf,(stationrow(k) for k in sorted(station)))
+              for k,s in station.items():
+                  for n in s['networks'] or {'UNSPECIFIED'}:networks[n].add(k)
+                  for m in s['markets']:markets[m].add(k)
+              for name,keys in sorted(networks.items()):st.csv('by-network/'+slug(name)+'.csv.gz',sf,(stationrow(k) for k in sorted(keys)))
+              for name,keys in sorted(markets.items()):st.csv('by-market/'+slug(name)+'.csv.gz',sf,(stationrow(k) for k in sorted(keys)))
+              for state in sorted(state_zips):
+                  st.csv('by-state/'+state+'.csv.gz',sf,(stationrow(k) for k in sorted(states[state])))
+                  st.csv('by-broadcast-state/'+state+'.csv.gz',sf,(stationrow(k) for k in sorted(native_states[state])))
+              pfields=['lineup_key','provider_id','device_type','provider_name','provider_family','source_market_label','utc_offset','observes_dst','zip_count','associated_zip_states','status','raw_channels','confirmed_station_count','candidate_station_count','unclassified_rows','placeholders']
+              psummary=[]
+              for key,p in sorted(registry.items()):
+                  ss=provider_sets.get(key,set());cnt=provider_counts.get(key,{})
+                  f=family(p);families[f].update(ss);family_providers[f].add(key)
+                  psummary.append({'lineup_key':key,'provider_id':p['providerId'],'device_type':p['deviceTypeCode'],'provider_name':p['providerName'],'provider_family':f,'source_market_label':p['providerName'].split(' - ',1)[1] if ' - ' in p['providerName'] else '', 'utc_offset':p['utcOffset'],'observes_dst':p['observesDst'],'zip_count':provider_zips[key],'associated_zip_states':'|'.join(sorted(provider_states[key])),'status':ls.get(key,{}).get('status','pending'),'raw_channels':sum(cnt.values()),'confirmed_station_count':sum(station[x]['kind']=='confirmed' for x in ss),'candidate_station_count':sum(station[x]['kind']=='candidate' for x in ss),'unclassified_rows':cnt.get('unclassified',0),'placeholders':cnt.get('placeholder',0)})
+              st.csv('provider-lineups.csv.gz',pfields,psummary)
+              for f,keys in sorted(families.items()):st.csv('by-provider-family/'+slug(f)+'.csv.gz',sf,(stationrow(k) for k in sorted(keys)))
+              ff=['provider_family','lineup_count','inventoried_lineup_count','confirmed_stations','candidate_stations','lineup_keys','file']
+              st.csv('provider-families.csv.gz',ff,({'provider_family':f,'lineup_count':len(family_providers[f]),'inventoried_lineup_count':sum(k in provider_sets for k in family_providers[f]),'confirmed_stations':sum(station[k]['kind']=='confirmed' for k in keys),'candidate_stations':sum(station[k]['kind']=='candidate' for k in keys),'lineup_keys':'|'.join(sorted(family_providers[f])),'file':'by-provider-family/'+slug(f)+'.csv.gz'} for f,keys in sorted(families.items())))
+              st.csv('network-summary.csv.gz',['network','station_count','confirmed_stations','candidate_stations','file'],({'network':n,'station_count':len(keys),'confirmed_stations':sum(station[k]['kind']=='confirmed' for k in keys),'candidate_stations':sum(station[k]['kind']=='candidate' for k in keys),'file':'by-network/'+slug(n)+'.csv.gz'} for n,keys in sorted(networks.items())))
+              st.csv('state-summary.csv.gz',['state','zip_count','associated_lineups','confirmed_stations','candidate_stations','native_broadcast_stations','scope'],({'state':s,'zip_count':state_zips[s],'associated_lineups':len(state_providers[s]),'confirmed_stations':sum(station[k]['kind']=='confirmed' for k in states[s]),'candidate_stations':sum(station[k]['kind']=='candidate' for k in states[s]),'native_broadcast_stations':len(native_states[s]),'scope':'Availability via associated TitanTV lineup, not station license state or entitlement'} for s in sorted(state_zips)))
+              st.csv('market-summary.csv.gz',['broadcast_market_label','station_count','file'],({'broadcast_market_label':m,'station_count':len(keys),'file':'by-market/'+slug(m)+'.csv.gz'} for m,keys in sorted(markets.items())))
+              # Greedy coverage plan. Not an assertion of programme availability: no
+              # schedules are requested by this inventory workflow.
+              remaining={k for k,v in station.items() if v['kind']=='confirmed'};selected=[]
+              candidates={k:v&remaining for k,v in provider_sets.items() if v}
+              while remaining:
+                  best=max(candidates,key=lambda k:(len(candidates[k]&remaining),is_broadcast(registry[k]),k),default=None)
+                  if not best:break
+                  gain=candidates[best]&remaining
+                  if not gain:break
+                  selected.append({'lineup_key':best,'provider':registry[best],'new_confirmed_stations':len(gain),'station_keys':sorted(gain)})
+                  remaining-=gain;del candidates[best]
+              covered_candidates=set()
+              for x in selected:covered_candidates.update(provider_sets[x['lineup_key']])
+              candidate_remaining={k for k,v in station.items() if v['kind']=='candidate'}-covered_candidates
+              additional=[]
+              while candidate_remaining:
+                  best=max(provider_sets,key=lambda k:(len(provider_sets[k]&candidate_remaining),k),default=None)
+                  if not best:break
+                  gain=provider_sets[best]&candidate_remaining
+                  if not gain:break
+                  additional.append({'lineup_key':best,'provider':registry[best],'new_candidate_stations':len(gain),'station_keys':sorted(gain)})
+                  candidate_remaining-=gain
+              st.save('recommended-scrape-plan.json.gz',{'status':'inventory-based provisional coverage plan; validate schedule availability and ambiguous channels before scraping','confirmed_lineups':selected,'candidate_only_additional_lineups':additional,'uncovered_confirmed':sorted(remaining),'uncovered_candidates':sorted(candidate_remaining)})
+              return {'confirmed_station_keys':sum(v['kind']=='confirmed' for v in station.values()),'candidate_station_keys':sum(v['kind']=='candidate' for v in station.values()),'network_labels':len(networks),'broadcast_market_labels':len(markets),'inventoried_lineups':len(provider_sets),'recommended_confirmed_lineups':len(selected),'candidate_additional_lineups':len(additional),'unclassified_channel_rows':sum(c.get('unclassified',0) for c in provider_counts.values())}
+          
+          def run():
+              branch=os.environ.get('TARGET_BRANCH','main');work=P.Path(os.environ['RUNNER_TEMP'])/'titantv-nationwide-work'
+              st=Store(ROOT_PATH,work,branch,os.getenv('PUBLISH','true')=='true')
+              limit=int(os.getenv('ZIP_LIMIT','0'));retry=os.getenv('RETRY_FAILED','false')=='true';refresh=os.getenv('REFRESH_ZIPS','false')=='true'
+              if limit<0:raise ValueError('ZIP_LIMIT must be nonnegative')
+              seed=source_zips(st,refresh);registry=st.get('providers.json.gz',{});ls=st.get('lineup-status.json.gz',{})
+              deadline=time.monotonic()+int(os.getenv('JOB_SECONDS','15700'))
+              api=API(deadline);stop=None;attempted=0;lineups_attempted=0
+              pending_count=0;successful_zip=0;failed_zip=0;empty_zip=0
+              allprefix=C.defaultdict(list)
+              for z in seed['zips']:allprefix[z[:3]].append(z)
+              # Retry exhausted failures only on explicit manual request; do not erase
+              # previously collected results or claim that failed queries were empty.
+              if retry:
+                  for prefix in allprefix:
+                      d=st.get('discovery/'+prefix+'.json.gz',{});changed=False
+                      for rec in d.values():
+                          if rec.get('status') in ('error','invalid_provider_rows') and rec.get('attempts',0)>=3:rec['attempts']=0;changed=True
+                      if changed:st.save('discovery/'+prefix+'.json.gz',d)
+                  for rec in ls.values():
+                      if rec.get('status')=='error' and rec.get('attempts',0)>=3:rec['attempts']=0
+              st.save('providers.json.gz',registry);st.save('lineup-status.json.gz',ls);st.push('postal source snapshot',True)
+              try:
+                  for prefix,zz in sorted(allprefix.items()):
+                      rel='discovery/'+prefix+'.json.gz';d=st.get(rel,{});unflushed=0
+                      try:
+                          for z in sorted(zz):
+                              prior=d.get(z,{})
+                              if prior.get('status') in ('collected','no_providers') or prior.get('attempts',0)>=3:continue
+                              if limit and attempted>=limit:break
+                              if time.monotonic()>=deadline:raise Stop('time budget reached')
+                              attempted+=1
+                              try:
+                                  rec=discover_zip(api,z,registry)
+                                  if rec['invalid_provider_rows']:rec['status']='invalid_provider_rows'
+                                  if prior.get('provider_refs') and rec['status']!='collected':
+                                      known={compact(x):x for x in prior['provider_refs']+rec['provider_refs']}
+                                      rec['provider_refs']=list(known.values())
+                              except Stop:raise
+                              except Exception as e:rec={'status':'error','error':str(e)[:200],'observed_at':now(),'provider_refs':prior.get('provider_refs',[]),'invalid_provider_rows':prior.get('invalid_provider_rows',[])}
+                              rec['attempts']=prior.get('attempts',0)+1;d[z]=rec;unflushed+=1
+                              if attempted%100==0:log('[ZIP DISCOVERY]',attempted,'this run;',len(registry),'unique provider payloads')
+                              if unflushed>=50 or time.monotonic()-st.last>=300:
+                                  st.save(rel,d);st.save('providers.json.gz',registry);unflushed=0;st.push('ZIP discovery')
+                      finally:
+                          if unflushed:st.save(rel,d);st.save('providers.json.gz',registry)
+                      if limit and attempted>=limit:break
+                      st.push('ZIP discovery')
+              except Stop as e:stop=str(e);log('[DISCOVERY PAUSED]',stop)
+              # Count actual source coverage, including exhausted failures separately.
+              counts=C.Counter();retryable=0;seen=set()
+              for z,r in iter_zip_records(st):
+                  if z not in seed['zips']:continue
+                  seen.add(z);counts[r['status']]+=1
+                  if r['status'] in ('error','invalid_provider_rows') and r.get('attempts',0)<3:retryable+=1
+              unseen=len(seed['zips'])-len(seen);retryable+=unseen
+              # Finish ZIP discovery before nationwide lineup work, except for explicit
+              # short diagnostics, which also inventory providers already discovered.
+              if not stop and (retryable==0 or limit):
+                  try:
+                      pending=[(k,p) for k,p in registry.items() if ls.get(k,{}).get('status') not in ('collected','no_real_channels') and ls.get(k,{}).get('attempts',0)<3]
+                      pending.sort(key=lambda x:(not is_broadcast(x[1]),x[1]['providerName'],x[0]))
+                      uid=api.guest() if pending else None
+                      for key,p in pending:
+                          if api.stop_reason:raise Stop(api.stop_reason)
+                          if time.monotonic()>=deadline:raise Stop('time budget reached')
+                          old=ls.get(key,{});lineups_attempted+=1
+                          try:
+                              data=collect_lineup(api,uid,key,p)
+                              st.save('lineups/'+key+'.json.gz',data)
+                              ls[key]={'status':data['status'],'attempts':old.get('attempts',0)+1,'real_channels':data['real_channel_count'],'observed_at':now()}
+                          except Stop:raise
+                          except Exception as e:
+                              ls[key]={'status':'error','attempts':old.get('attempts',0)+1,'error':str(e)[:200],'observed_at':now()}
+                          log('[LINEUP]',lineups_attempted,'/',len(pending),p['providerName'],ls[key]['status'])
+                          st.save('lineup-status.json.gz',ls);st.push('lineup inventory')
+                  except Stop as e:stop=str(e);log('[LINEUPS PAUSED]',stop)
+                  except Exception as e:stop='Lineup setup/checkpoint failure: '+str(e)[:200];log('[LINEUPS PAUSED]',stop)
+              if api.stop_reason:stop=api.stop_reason
+              st.save('providers.json.gz',registry);st.save('lineup-status.json.gz',ls);st.push('raw inventory',True)
+              lcounts=C.Counter(ls.get(k,{}).get('status','pending') for k in registry)
+              lretry=sum(ls.get(k,{}).get('status') not in ('collected','no_real_channels') and ls.get(k,{}).get('attempts',0)<3 for k in registry)
+              # Publish exports even on a partial batch; the receipt distinguishes
+              # pending/unavailable/unclassified from complete coverage.
+              index=export_indexes(st,seed,registry,ls)
+              complete=unseen==0 and not counts['error'] and not counts['invalid_provider_rows'] and not lcounts['error'] and not lcounts['pending']
+              more=retryable>0 or lretry>0
+              paused=bool(stop and stop!='time budget reached')
+              report={'source':'TitanTV','phase':'inventory only; no programme requests and no programme library writes','at':now(),'postal_sources':seed['sources'],'seed_zip_count':len(seed['zips']),'zip_status':dict(counts),'unseen_zip_codes':unseen,'retryable_zip_codes':retryable,'distinct_provider_payloads':len(registry),'lineup_status':dict(lcounts),'retryable_lineups':lretry,'this_run_zip_attempts':attempted,'this_run_lineup_attempts':lineups_attempted,'this_run_api_calls':api.calls,'pause_reason':stop,'complete':complete,'more_retryable_work':more,'classification_caveat':'Unclassified rows are retained; candidates need verification. ZIP-state association is not station license state or subscription entitlement. Public postal seed is not proof of every TitanTV-supported ZIP.','index':index}
+              st.receipt(report);st.push('indexed nationwide results',True)
+              log('[FINAL RECEIPT]',compact(report))
+              out_value('continue','true' if more and not paused and limit==0 and os.getenv('AUTO_CONTINUE','true')=='true' else 'false')
+              if paused:log('::warning::Provider access or cleanup pause; resume manually after resolving the cause.')
+              if not complete:log('::warning::Partial inventory; inspect receipt.json for pending and failed rows.')
+          if __name__=='__main__':run()
+          PYTHON
+          python3 "$RUNNER_TEMP/titantv-nationwide-inventory.py"
+      - name: Preserve recovery files if a checkpoint fails
+        if: ${{ always() && steps.inventory.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: titantv-nationwide-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-nationwide-work/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+      - name: Queue next nationwide batch
+        if: ${{ steps.inventory.outputs.continue == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run titantv-nationwide-locals-inventory.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH" -f zip_limit=0 -f auto_continue=true -f refresh_zip_sources=false -f retry_failed=false
