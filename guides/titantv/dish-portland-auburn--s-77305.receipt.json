@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 50175,
-    "new_synopses": 45214,
+    "new_synopses": 62702,
     "grid_events": 712804,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 902432
+    "channel-seven-day_events": 902432,
+    "detail_success": 48325
   },
-  "plain_xml_file": null
+  "plain_xml_file": null,
+  "detail_queue": 96027,
+  "detail_completed": 48325,
+  "detail_failed": 0,
+  "detail_deferred": 47702,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T03:49:42.902680+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 50175,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
