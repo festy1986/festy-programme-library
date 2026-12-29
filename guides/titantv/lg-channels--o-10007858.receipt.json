@@ -11,10 +11,12 @@
     "errorMessage": ""
   },
   "lineup_key": "lg-channels--o-10007858",
-  "requested_days": 21,
+  "requested_days": 34,
+  "anchor_date": "2026-12-28",
+  "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-28T22:44:36.467431+00:00",
+  "generated_at": "2026-12-29T04:43:41.356254+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -30,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/lg-channels--o-10007858.xml.gz",
-  "guide_programmes": 18374,
+  "guide_programmes": 18630,
   "history_from_previous": 0,
   "channels": 38,
   "channel_indexes": 38,
@@ -223,31 +225,154 @@
       "total_schedule_indexes": 38,
       "covered_channel_hours": 600.0,
       "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-18",
+      "airings": 407,
+      "channels_with_airings": 25,
+      "channels_with_full_day_coverage": 2,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 463.5,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-19",
+      "airings": 52,
+      "channels_with_airings": 2,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 36.5,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-20",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-21",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-22",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-23",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-24",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-25",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-26",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-27",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-28",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-29",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
+    },
+    {
+      "date": "2027-01-30",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 38,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 912.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "new_records": 4597,
-    "new_synopses": 6975,
-    "grid_events": 18402,
+    "grid_events": 18659,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 17309,
-    "detail_success": 4636
+    "new_records": 64,
+    "new_synopses": 110,
+    "channel-seven-day_events": 17768,
+    "detail_success": 64
   },
   "plain_xml_file": "guides/titantv/lg-channels--o-10007858.xml",
-  "detail_queue": 4636,
-  "detail_completed": 4636,
+  "grid_source_unreturned_after_retry": [],
+  "grid_retries": 0,
+  "detail_queue": 64,
+  "detail_completed": 64,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-28T23:20:27.744737+00:00",
+  "completed_at": "2026-12-29T04:46:08.869530+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 4597,
-  "all_requested_dates_have_programmes": true,
+  "programme_records": 4661,
+  "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
+  "last_source_date": "2027-01-19",
+  "source_reached_test_horizon": false,
+  "observed_future_dates": 23,
+  "auto_continue": false,
   "collection_complete": true
 }
