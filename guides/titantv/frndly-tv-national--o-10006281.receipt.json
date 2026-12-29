@@ -11,10 +11,12 @@
     "errorMessage": ""
   },
   "lineup_key": "frndly-tv-national--o-10006281",
-  "requested_days": 21,
+  "requested_days": 34,
+  "anchor_date": "2026-12-28",
+  "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-28T22:25:54.178864+00:00",
+  "generated_at": "2026-12-29T04:43:57.166128+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -30,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/frndly-tv-national--o-10006281.xml.gz",
-  "guide_programmes": 26345,
+  "guide_programmes": 26958,
   "history_from_previous": 0,
   "channels": 43,
   "channel_indexes": 43,
@@ -223,31 +225,154 @@
       "total_schedule_indexes": 43,
       "covered_channel_hours": 576.0,
       "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-18",
+      "airings": 655,
+      "channels_with_airings": 24,
+      "channels_with_full_day_coverage": 10,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 493.08,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-19",
+      "airings": 247,
+      "channels_with_airings": 10,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 182.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-20",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-21",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-22",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-23",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-24",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-25",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-26",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-27",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-28",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-29",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
+    },
+    {
+      "date": "2027-01-30",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 43,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1032.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "new_records": 13225,
-    "new_synopses": 23842,
-    "grid_events": 26555,
+    "grid_events": 27180,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 25034,
-    "detail_success": 13768
+    "new_records": 166,
+    "new_synopses": 281,
+    "channel-seven-day_events": 25936,
+    "detail_success": 197
   },
   "plain_xml_file": "guides/titantv/frndly-tv-national--o-10006281.xml",
-  "detail_queue": 13768,
-  "detail_completed": 13768,
+  "grid_source_unreturned_after_retry": [],
+  "grid_retries": 0,
+  "detail_queue": 197,
+  "detail_completed": 197,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-28T23:50:14.699317+00:00",
+  "completed_at": "2026-12-29T04:48:28.685668+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 13225,
-  "all_requested_dates_have_programmes": true,
+  "programme_records": 13391,
+  "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
+  "last_source_date": "2027-01-19",
+  "source_reached_test_horizon": false,
+  "observed_future_dates": 23,
+  "auto_continue": false,
   "collection_complete": true
 }
