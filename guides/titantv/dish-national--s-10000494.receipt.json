@@ -13,10 +13,10 @@
   "lineup_key": "dish-national--s-10000494",
   "requested_days": 34,
   "anchor_date": "2026-12-29",
-  "continuation": 1,
+  "continuation": 2,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-29T11:22:34.352772+00:00",
+  "generated_at": "2026-12-29T16:48:42.497727+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -32,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/dish-national--s-10000494.xml.gz",
-  "guide_programmes": 733210,
+  "guide_programmes": 725338,
   "history_from_previous": 0,
   "channels": 1502,
   "channel_indexes": 1502,
@@ -102,7 +102,7 @@
     },
     {
       "date": "2027-01-05",
-      "airings": 34574,
+      "airings": 34573,
       "channels_with_airings": 1493,
       "channels_with_full_day_coverage": 1493,
       "total_schedule_indexes": 1502,
@@ -111,7 +111,7 @@
     },
     {
       "date": "2027-01-06",
-      "airings": 34847,
+      "airings": 34846,
       "channels_with_airings": 1493,
       "channels_with_full_day_coverage": 1493,
       "total_schedule_indexes": 1502,
@@ -120,7 +120,7 @@
     },
     {
       "date": "2027-01-07",
-      "airings": 34700,
+      "airings": 34699,
       "channels_with_airings": 1493,
       "channels_with_full_day_coverage": 1493,
       "total_schedule_indexes": 1502,
@@ -129,7 +129,7 @@
     },
     {
       "date": "2027-01-08",
-      "airings": 34127,
+      "airings": 34126,
       "channels_with_airings": 1493,
       "channels_with_full_day_coverage": 1493,
       "total_schedule_indexes": 1502,
@@ -156,7 +156,7 @@
     },
     {
       "date": "2027-01-11",
-      "airings": 33681,
+      "airings": 33680,
       "channels_with_airings": 1493,
       "channels_with_full_day_coverage": 1493,
       "total_schedule_indexes": 1502,
@@ -348,95 +348,41 @@
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "grid_events": 739239,
+    "grid_events": 731367,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 1310707,
-    "detail_success": 43272,
-    "new_synopses": 16372
+    "new_records": 42,
+    "new_synopses": 14610,
+    "channel-seven-day_events": 1310702,
+    "weekly_recovered_indexes": 1,
+    "detail_success": 39168
   },
   "plain_xml_file": null,
   "grid_source_unreturned_after_retry": [],
   "grid_retries": 0,
-  "detail_queue": 82396,
-  "detail_completed": 43272,
-  "detail_failed": 16,
-  "detail_deferred": 39108,
+  "detail_queue": 39170,
+  "detail_completed": 39168,
+  "detail_failed": 2,
+  "detail_deferred": 0,
   "detail_failure_examples": [
     {
-      "fingerprint": "4eb8cdcad084e35a7c86983415f99048224f96f7a6d84b95e2bd2ba3eaccf3ea",
+      "fingerprint": "c5b973a69f3028950341a3a15cf77ec7b37443f7352e416fb2caae78d9b60b9e",
       "error": "TitanTV API error -1"
     },
     {
-      "fingerprint": "72330601749a7b456b463e14cda04296f6d004745f5279f951943d5c0123d6d1",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "0b909cfd8bab340f5d97ef587209f5c8ec647419da87065e79b27992059c27fa",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "34e1e905ad18565e9699ae15d8817385196a5063ae6078060785737ce13bc183",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "6d7951eccff78a92eeaa0d1ff00e469e0673d604ebe129f70d6273fb5551951c",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "0f93523bb486e7e4650490bdd9f7b324d33d8b099207c9ec9f9064879448052c",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "528971dd67fe71d206966679926bbfe549d9b6493bd3fb8b27a8d7264e8a89e5",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "6fb96844c22f53e1e6ef282c74f10e067422aa9af7e7522ffd6133018caa51b5",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "3206e98b2eb8d8d04bf480def590720141f37e7d4117127c03fed129cfd0137d",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "9f6c4c46b2662cb6687e63f0e2ac16aa8cdccb4d7cc8ec9909541bd4f1a0465e",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "343c6e1d4919867faedbb50dc14d578b141367989495b953b09ad9ac7798fe7c",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "0017dc93072128304957c72fcbe1f67f58d3fcd1f047cd7763434b75ad196886",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "c10490ce9e7c680f89d8ad181cdf2e440b0f1710441c0453b3e749345043c105",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "872b5609bafb2ac0fc7651df4dd6b393aef0e3d0b68c108914532b0bd8c258ad",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "b6d8e6ffcf951fbd439fad7e020b76e1388b090528f567ee9bbf31eef2204fe7",
-      "error": "TitanTV API error -1"
-    },
-    {
-      "fingerprint": "05da09e0abe9523ab1529f8a52c2384131b37653780a30d720f18895c76e4d60",
+      "fingerprint": "c993f56e75c9ff3f156307e553ec283f614daa7f80841a39a3b67c6db041fde3",
       "error": "TitanTV API error -1"
     }
   ],
-  "completed_at": "2026-12-29T16:46:56.299591+00:00",
+  "completed_at": "2026-12-29T21:41:24.359923+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 51302,
+  "programme_records": 51344,
   "all_requested_dates_have_programmes": true,
   "all_channels_full_day_coverage": false,
   "last_source_date": "2027-01-31",
   "source_reached_test_horizon": true,
   "observed_future_dates": 34,
-  "auto_continue": true,
+  "auto_continue": false,
   "collection_complete": false
 }
