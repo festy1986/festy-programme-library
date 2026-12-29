@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 30159,
-    "new_synopses": 28839,
+    "new_synopses": 52782,
     "grid_events": 84515,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 80680
+    "channel-seven-day_events": 80680,
+    "detail_success": 33795
   },
-  "plain_xml_file": "guides/titantv/youtube-tv-national--o-10003644.xml"
+  "plain_xml_file": "guides/titantv/youtube-tv-national--o-10003644.xml",
+  "detail_queue": 33795,
+  "detail_completed": 33795,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T02:39:24.536422+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 30159,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
