@@ -13,10 +13,10 @@
   "lineup_key": "ccitv-portland-auburn-area--d-10006646",
   "requested_days": 34,
   "anchor_date": "2026-12-29",
-  "continuation": 0,
+  "continuation": 1,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-29T05:23:18.732722+00:00",
+  "generated_at": "2026-12-29T10:02:02.576639+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -32,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/ccitv-portland-auburn-area--d-10006646.xml.gz",
-  "guide_programmes": 109980,
+  "guide_programmes": 109007,
   "history_from_previous": 0,
   "channels": 216,
   "channel_indexes": 216,
@@ -348,123 +348,21 @@
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "new_records": 2407,
-    "new_synopses": 27000,
-    "grid_events": 111362,
+    "grid_events": 110389,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 109945,
-    "detail_success": 35256
+    "channel-seven-day_events": 198028,
+    "detail_success": 8617,
+    "new_synopses": 5736
   },
   "plain_xml_file": "guides/titantv/ccitv-portland-auburn-area--d-10006646.xml",
   "grid_source_unreturned_after_retry": [],
   "grid_retries": 0,
-  "detail_queue": 43868,
-  "detail_completed": 35256,
-  "detail_failed": 8612,
+  "detail_queue": 8617,
+  "detail_completed": 8617,
+  "detail_failed": 0,
   "detail_deferred": 0,
-  "detail_failure_examples": [
-    {
-      "fingerprint": "19ee9fd27fc6fa5dab4f6ac4b8ca9bdfcaec24de358258c1fd4f5e38f2ac8cdb",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "44790b50808c22bd01466ea9c76d01fd318095565c88c8ff8500b7a738f8c453",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "cb92706c44770c2d89e64d9fab8126f001e48e2773ce143c665d7b545db2bb02",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "d1535ebdbae3a4f2254ddb318ef9a35cc324e9b613bc657094236daf8e900b16",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "f58574133fa84da8c854378299be6685a1aeb9b3ede8371b70fca2e0f07209b0",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "50ebbd6dca47061a0edae1ffb54d8e0b8f680908bb38a120ca855f140f068170",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "e4112d21e2e4b9ac8cd48a3627a788b06d4e151de2403cc0d6e603d72ca95f68",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "45ed208d287c075f3877a05d48cb8b94f4b998bbc3a217caca5df3a9ccd68014",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "4890982565116a4f91c9d4501087139ec91bbad811f731dbd5c8ac037f104070",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "3d4019a1295d923f1e4cb39ad32188882180cf8d99ab50075faa6cb904aa82f2",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "7aa14caf73966b7835782cfe98a2d80dded66b8f5dfd20109ec752b503c6deef",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "0e3e15925ad3b041a454ccc0c461c01ca31d10d33c409e980e48c09a2def2985",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "04c73d52d84701eaa3337b18b2fdcb69847d147bdf79cb903bd20ba3fb5e844d",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "082b55706a4cea93b07aefd80c6ac7a688057cd5a77e315548c2e89105794a58",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "0c2c78e737bbcecab5eb1667a146669f39bae3b71fcfb17313d26e6ae0ee4e03",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "0e3758e9b8429b14fc2d1cb2f23bcdf167799c48419772ef4f2f5c34d054e341",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "2706f45c595f8ce158e8e241fd7cb282dbdc138dc7bf06fbf6dd6576717e6355",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "2a3d97aa2273134dcb8d8cadf5421ba656b18af5aaa959f39aac96cbbbcada0b",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "344fd0331186d2d6d2f3c69bb131bbc486932cc8d611848ecaf740c39e9fe527",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "375d2d909fc11a8b36ec68595655cb68e880664d88305dde188843a2d07094e3",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "4cf4ae21888026b70ad51bfa89c84390c6d6708cf19865fa901c4a2db180298c",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "5285afffa78afd33bea37cd4e324ba29a968712029f41e0cbbb727f44268de9d",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "5f452ba90410eec64f4fca086f18de1a647c2b1340480576692cc7266620d51c",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "5fa77b9eb9815d074abcd5692ee010732a1da008c8896ac89f41c9086d570b74",
-      "error": "TitanTV API error 4004"
-    },
-    {
-      "fingerprint": "619025fecf1dfababcdd7ca713438c65231d6da92e2220748b9f23cb53e1b12d",
-      "error": "TitanTV API error 4004"
-    }
-  ],
-  "completed_at": "2026-12-29T10:00:48.473822+00:00",
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T11:05:36.704930+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
@@ -474,6 +372,6 @@
   "last_source_date": "2027-01-31",
   "source_reached_test_horizon": true,
   "observed_future_dates": 34,
-  "auto_continue": true,
-  "collection_complete": false
+  "auto_continue": false,
+  "collection_complete": true
 }
