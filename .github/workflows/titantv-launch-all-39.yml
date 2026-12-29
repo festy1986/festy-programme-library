@@ -21,8 +21,8 @@ permissions:
   actions: write
   contents: read
 concurrency:
-  group: titantv-launch-all-39
-  queue: max
+  group: titantv-launch-all-39-v3
+  cancel-in-progress: false
 jobs:
   launch:
     runs-on: ubuntu-latest

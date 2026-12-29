@@ -1,5 +1,9 @@
 name: "TitanTV - YouTube TV - National [O 10003644]"
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/titantv-youtube-tv-national--o-10003644.yml'
   workflow_dispatch:
     inputs:
       days:
@@ -24,8 +28,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: titantv-youtube-tv-national--o-10003644
-  queue: max
+  group: titantv-v3-youtube-tv-national--o-10003644
+  cancel-in-progress: false
 env:
   TITAN_LINEUP_KEY: 'youtube-tv-national--o-10003644'
   TITAN_PROVIDER_JSON: '{"providerId":10003644,"deviceTypeCode":"O","providerName":"YouTube TV - National","utcOffset":-300,"observesDst":true,"isPrimary":false,"errorCode":0,"errorMessage":""}'
@@ -51,10 +55,10 @@ jobs:
             /channels/titantv/lineups/youtube-tv-national--o-10003644.json
       - name: Collect native 34-day TitanTV guide and permanent synopsis variants
         env:
-          DAYS: ${{ inputs.days }}
-          DETAIL_SCOPE: ${{ inputs.detail_scope }}
-          CONTINUATION: ${{ inputs.continuation }}
-          ANCHOR_DATE: ${{ inputs.anchor_date }}
+          DAYS: ${{ inputs.days || '34' }}
+          DETAIL_SCOPE: ${{ inputs.detail_scope || 'programme-variant' }}
+          CONTINUATION: ${{ inputs.continuation || '0' }}
+          ANCHOR_DATE: ${{ inputs.anchor_date || '' }}
           JOB_SECONDS: '19500'
         shell: bash
         run: |
@@ -810,13 +814,10 @@ jobs:
     needs: collect
     if: ${{ always() && needs.collect.outputs.bundle_ready == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     permissions:
       contents: write
       actions: write
-    concurrency:
-      group: titantv-provider-publish-${{ github.event.repository.default_branch }}
-      queue: max
     steps:
       - name: Checkout provider files only
         uses: actions/checkout@v4
@@ -835,6 +836,8 @@ jobs:
           path: ${{ runner.temp }}/titantv-inbox
       - name: Publish only this provider on the latest branch head
         id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -853,6 +856,114 @@ jobs:
           def emit(**values):
               with open(os.environ['GITHUB_OUTPUT'],'a') as f:
                   for k,v in values.items():f.write(f'{k}={v}\n')
+          # Repository-backed queue; independent of the GitHub Actions scheduler's
+          # concurrency queue implementation. Only the holder of the exact lock ref
+          # may update the target branch. The refs are private to this repository.
+          import contextlib,re
+          QUEUE_PREFIX='refs/heads/titantv-publish-queue-v3/'
+          LOCK_REF='refs/heads/titantv-publish-lock-v3'
+          TICKET_PATTERN=re.compile(r'^\d{20}-\d+-\d+-[0-9a-f]{12}$')
+          def ref_list():
+              data=subprocess.check_output(['git','ls-remote','--refs','origin',QUEUE_PREFIX+'*',LOCK_REF],text=True)
+              result={}
+              for line in data.splitlines():
+                  oid,ref=line.split('\t',1)
+                  if ref==LOCK_REF or (ref.startswith(QUEUE_PREFIX) and TICKET_PATTERN.fullmatch(ref[len(QUEUE_PREFIX):])):
+                      result[ref]=oid
+              return result
+          def set_ref(ref,oid,expected=''):
+              # Force-with-lease here is ONLY a compare-and-swap on a dedicated
+              # queue/lock ref, NEVER on main or any provider-data ref.
+              assert ref==LOCK_REF or ref.startswith(QUEUE_PREFIX)
+              src=oid or ''
+              result=subprocess.run(['git','push','--force-with-lease='+ref+':'+expected,'origin',src+':'+ref],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+              return result.returncode==0,result.stderr.strip()
+          def finished_ticket(ref):
+              ticket=ref[len(QUEUE_PREFIX):]
+              if not TICKET_PATTERN.fullmatch(ticket):return False
+              _,run,attempt,_=ticket.split('-')
+              if not os.environ.get('GITHUB_REPOSITORY') or not os.environ.get('GH_TOKEN'):return False
+              try:
+                  r=subprocess.run(['gh','api',f"/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}/attempts/{attempt}",'--jq','.status'],capture_output=True,text=True,timeout=30)
+                  return r.returncode==0 and r.stdout.strip()=='completed'
+              except (OSError,subprocess.TimeoutExpired):return False
+          def orphan_owner(oid):
+              # A hard-killed publisher can leave a lock. Find its exact ticket in
+              # its immutable owner commit. Never reclaim an unknown/live owner.
+              if not os.environ.get('GITHUB_REPOSITORY') or not os.environ.get('GH_TOKEN'):return None
+              try:
+                  r=subprocess.run(['gh','api',f"/repos/{os.environ['GITHUB_REPOSITORY']}/git/commits/{oid}",'--jq','.message'],capture_output=True,text=True,timeout=30)
+                  msg=r.stdout.strip();prefix='TitanTV publication ticket '
+                  if r.returncode==0 and msg.startswith(prefix) and TICKET_PATTERN.fullmatch(msg[len(prefix):]):
+                      return QUEUE_PREFIX+msg[len(prefix):]
+              except (OSError,subprocess.TimeoutExpired):pass
+              return None
+          @contextlib.contextmanager
+          def publication_turn():
+              import uuid
+              run=os.environ.get('GITHUB_RUN_ID','1');attempt=os.environ.get('GITHUB_RUN_ATTEMPT','1')
+              if not run.isdigit() or not attempt.isdigit():raise RuntimeError('Invalid Actions run identity')
+              ticket=f'{time.time_ns():020d}-{run}-{attempt}-{uuid.uuid4().hex[:12]}'
+              ref=QUEUE_PREFIX+ticket
+              # A unique empty commit is only an ownership token; no collection files
+              # are published before lock acquisition.
+              tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()
+              owner=subprocess.check_output(['git','commit-tree',tree,'-p','HEAD','-m','TitanTV publication ticket '+ticket],text=True).strip()
+              registered=False;held=False
+              try:
+                  for i in range(5):
+                      ok,err=set_ref(ref,owner)
+                      if ok or ref_list().get(ref)==owner:registered=True;break
+                      log('[QUEUE REGISTER RETRY]',i+1,err[-250:]);time.sleep(2+i)
+                  if not registered:raise RuntimeError('Unable to register publishing queue ticket; artifact retained')
+                  log('[QUEUE REGISTERED]',key,ticket)
+                  deadline=time.monotonic()+4*3600
+                  last_log=0;last_stale=0;failures=0
+                  while time.monotonic()<deadline:
+                      try:refs=ref_list()
+                      except subprocess.CalledProcessError:
+                          time.sleep(10);continue
+                      if refs.get(ref)!=owner:raise RuntimeError('Own queue ticket unexpectedly removed')
+                      waiting=sorted(x for x in refs if x.startswith(QUEUE_PREFIX))
+                      lock=refs.get(LOCK_REF)
+                      if time.monotonic()-last_stale>=45:
+                          last_stale=time.monotonic()
+                          if lock:
+                              candidates=[x for x in waiting if refs[x]==lock]
+                              previous=candidates[0] if candidates else orphan_owner(lock)
+                              if previous and previous!=ref and finished_ticket(previous):
+                                  ok,_=set_ref(LOCK_REF,None,lock)
+                                  if ok:
+                                      log('[QUEUE] Reclaimed lock from completed run',previous)
+                                      if previous in refs:set_ref(previous,None,refs[previous])
+                                      continue
+                          # Drop only the leading ticket if the exact run attempt is
+                          # conclusively completed. Never evict a live waiting runner.
+                          if waiting and waiting[0]!=ref and refs[waiting[0]]!=lock and finished_ticket(waiting[0]):
+                              set_ref(waiting[0],None,refs[waiting[0]]);continue
+                      if not lock and waiting and waiting[0]==ref:
+                          ok,err=set_ref(LOCK_REF,owner)
+                          now=ref_list().get(LOCK_REF)
+                          if now==owner:
+                              held=True;log('[QUEUE LOCK ACQUIRED]',key,ticket);break
+                          if not now and not ok:
+                              failures+=1
+                              if failures>=5:raise RuntimeError('Unable to acquire publication lock: '+err[-300:])
+                      if time.monotonic()-last_log>=60:
+                          last_log=time.monotonic();log('[QUEUE WAIT]',key,'position',waiting.index(ref)+1,'of',len(waiting),'publisher active',bool(lock))
+                      time.sleep(8+random.uniform(0,5))
+                  if not held:raise RuntimeError('Publication queue wait limit reached; artifact retained for retry')
+                  yield
+              finally:
+                  # Exact lease protects a successor even if this job exits late.
+                  if held:
+                      ok,err=set_ref(LOCK_REF,None,owner)
+                      if not ok:log('::warning::Queue lock cleanup deferred: '+err[-250:])
+                      else:log('[QUEUE LOCK RELEASED]',key)
+                  if registered:
+                      ok,err=set_ref(ref,None,owner)
+                      if not ok:log('::warning::Queue ticket cleanup deferred: '+err[-250:])
+
           def main():
               report=f'guides/titantv/{key}.receipt.json'
               with tempfile.TemporaryDirectory(dir=tmp) as d:
@@ -878,44 +989,42 @@ jobs:
                   new_receipt=json.loads((staging/report).read_text()) if (staging/report).is_file() else {}
                   if new_receipt and new_receipt.get('lineup_key')!=key:raise RuntimeError('Receipt lineup mismatch')
                   git('config','user.name','github-actions[bot]');git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
-                  # All TitanTV publisher jobs share a GitHub Actions queue (max 100).
-                  # Independently scheduled non-TitanTV writers may still update main.
-                  # Rebuild on the most recent branch head on every retry: never force
-                  # push, never rebase a shallow checkpoint chain, never stage foreign files.
-                  for attempt in range(1,21):
-                      try:
-                          git('fetch','--depth=1','--filter=blob:none','origin',branch)
-                          git('reset','--hard','FETCH_HEAD')
-                          if new_receipt and (root/report).is_file():
-                              old=json.loads((root/report).read_text())
-                              if old.get('generated_at','')>new_receipt.get('generated_at',''):
-                                  log('::warning::Newer provider receipt already published; stale bundle not applied')
-                                  emit(published='false',followup='false');return
-                          for f in files:
-                              rel=f['path'];target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
-                              # Immutable archival snapshots must never overwrite different data.
-                              if rel.startswith('library-updates/') and target.is_file() and digest(target)!=f['sha256']:
-                                  raise RuntimeError('Immutable archive collision '+rel)
-                              shutil.copyfile(staging/rel,target)
-                          for rel in deletions:(root/rel).unlink(missing_ok=True)
-                          stage_names=[f['path'] for f in files]
-                          for rel in deletions:
-                              if subprocess.run(['git','ls-files','--error-unmatch','--',rel],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:stage_names.append(rel)
-                          for i in range(0,len(stage_names),100):git('add','--sparse','-A','--',*stage_names[i:i+100])
-                          if git('diff','--cached','--quiet',check=False).returncode==0:
-                              log('[PUBLISH] Bundle already present')
-                          else:
-                              git('commit','-m',f'TitanTV {key} queued publication [skip ci]')
-                              git('push','origin','HEAD:refs/heads/'+branch)
-                          log('[PUBLISHED]',key,len(files),'files;',len(deletions),'deletions')
-                          emit(published='true',followup='true' if new_receipt.get('auto_continue') and new_receipt.get('continuation',0)<3 else 'false',anchor_date=new_receipt.get('anchor_date',''))
-                          return
-                      except subprocess.CalledProcessError as e:
-                          if attempt==20:raise
-                          delay=min(90,3*attempt)+random.uniform(0,3)
-                          log(f'[PUBLISH RETRY] {attempt}/20, retry in {delay:.1f}s')
-                          time.sleep(delay)
-                  raise RuntimeError('Queued publication exhausted retries; immutable artifact retained for rerun')
+                  # Queue and lock refs serialize all provider main-branch publications.
+                  with publication_turn():
+                      for attempt in range(1,21):
+                          try:
+                              git('fetch','--depth=1','--filter=blob:none','origin',branch)
+                              git('reset','--hard','FETCH_HEAD')
+                              if new_receipt and (root/report).is_file():
+                                  old=json.loads((root/report).read_text())
+                                  if old.get('generated_at','')>new_receipt.get('generated_at',''):
+                                      log('::warning::Newer provider receipt already published; stale bundle not applied')
+                                      emit(published='false',followup='false');return
+                              for f in files:
+                                  rel=f['path'];target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
+                                  # Immutable archival snapshots must never overwrite different data.
+                                  if rel.startswith('library-updates/') and target.is_file() and digest(target)!=f['sha256']:
+                                      raise RuntimeError('Immutable archive collision '+rel)
+                                  shutil.copyfile(staging/rel,target)
+                              for rel in deletions:(root/rel).unlink(missing_ok=True)
+                              stage_names=[f['path'] for f in files]
+                              for rel in deletions:
+                                  if subprocess.run(['git','ls-files','--error-unmatch','--',rel],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:stage_names.append(rel)
+                              for i in range(0,len(stage_names),100):git('add','--sparse','-A','--',*stage_names[i:i+100])
+                              if git('diff','--cached','--quiet',check=False).returncode==0:
+                                  log('[PUBLISH] Bundle already present')
+                              else:
+                                  git('commit','-m',f'TitanTV {key} queued publication [skip ci]')
+                                  git('push','origin','HEAD:refs/heads/'+branch)
+                              log('[PUBLISHED]',key,len(files),'files;',len(deletions),'deletions')
+                              emit(published='true',followup='true' if new_receipt.get('auto_continue') and new_receipt.get('continuation',0)<3 else 'false',anchor_date=new_receipt.get('anchor_date',''))
+                              return
+                          except subprocess.CalledProcessError as e:
+                              if attempt==20:raise
+                              delay=min(90,3*attempt)+random.uniform(0,3)
+                              log(f'[PUBLISH RETRY] {attempt}/20, retry in {delay:.1f}s')
+                              time.sleep(delay)
+                      raise RuntimeError('Queued publication exhausted retries; immutable artifact retained for rerun')
           if __name__=='__main__':main()
           PYTHON
           python -u "$RUNNER_TEMP/titantv-publisher.py"
@@ -923,9 +1032,9 @@ jobs:
         if: ${{ steps.publish.outputs.followup == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          DAYS: ${{ inputs.days }}
-          DETAIL_SCOPE: ${{ inputs.detail_scope }}
-          CONTINUATION: ${{ inputs.continuation }}
+          DAYS: ${{ inputs.days || '34' }}
+          DETAIL_SCOPE: ${{ inputs.detail_scope || 'programme-variant' }}
+          CONTINUATION: ${{ inputs.continuation || '0' }}
           ANCHOR_DATE: ${{ steps.publish.outputs.anchor_date }}
         shell: bash
         run: |
