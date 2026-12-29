@@ -232,13 +232,27 @@
     }
   ],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 4670,
-    "new_synopses": 3858,
+    "new_synopses": 6494,
     "grid_events": 168636,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 166216
+    "channel-seven-day_events": 166216,
+    "detail_success": 7509
   },
-  "plain_xml_file": "guides/titantv/xumo-play-national--o-10007456.xml"
+  "plain_xml_file": "guides/titantv/xumo-play-national--o-10007456.xml",
+  "detail_queue": 7509,
+  "detail_completed": 7509,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T00:06:26.604062+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 4670,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": false
 }
