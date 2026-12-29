@@ -12,11 +12,11 @@
   },
   "lineup_key": "samsung-tv-plus-national--o-10006900",
   "requested_days": 34,
-  "anchor_date": "2026-12-28",
+  "anchor_date": "2026-12-29",
   "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-29T04:43:43.772020+00:00",
+  "generated_at": "2026-12-29T08:17:38.375142+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -32,20 +32,11 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/samsung-tv-plus-national--o-10006900.xml.gz",
-  "guide_programmes": 24637,
+  "guide_programmes": 25607,
   "history_from_previous": 0,
   "channels": 48,
   "channel_indexes": 48,
   "coverage": [
-    {
-      "date": "2026-12-28",
-      "airings": 1168,
-      "channels_with_airings": 48,
-      "channels_with_full_day_coverage": 48,
-      "total_schedule_indexes": 48,
-      "covered_channel_hours": 1152.0,
-      "possible_channel_hours": 1152.0
-    },
     {
       "date": "2026-12-29",
       "airings": 1154,
@@ -147,7 +138,7 @@
     },
     {
       "date": "2027-01-09",
-      "airings": 1189,
+      "airings": 1190,
       "channels_with_airings": 48,
       "channels_with_full_day_coverage": 46,
       "total_schedule_indexes": 48,
@@ -156,7 +147,7 @@
     },
     {
       "date": "2027-01-10",
-      "airings": 1203,
+      "airings": 1204,
       "channels_with_airings": 48,
       "channels_with_full_day_coverage": 47,
       "total_schedule_indexes": 48,
@@ -165,25 +156,25 @@
     },
     {
       "date": "2027-01-11",
-      "airings": 1108,
-      "channels_with_airings": 47,
-      "channels_with_full_day_coverage": 47,
+      "airings": 1149,
+      "channels_with_airings": 48,
+      "channels_with_full_day_coverage": 48,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 1128.0,
+      "covered_channel_hours": 1152.0,
       "possible_channel_hours": 1152.0
     },
     {
       "date": "2027-01-12",
-      "airings": 1134,
-      "channels_with_airings": 47,
-      "channels_with_full_day_coverage": 47,
+      "airings": 1170,
+      "channels_with_airings": 48,
+      "channels_with_full_day_coverage": 48,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 1128.0,
+      "covered_channel_hours": 1152.0,
       "possible_channel_hours": 1152.0
     },
     {
       "date": "2027-01-13",
-      "airings": 1133,
+      "airings": 1141,
       "channels_with_airings": 47,
       "channels_with_full_day_coverage": 47,
       "total_schedule_indexes": 48,
@@ -192,7 +183,7 @@
     },
     {
       "date": "2027-01-14",
-      "airings": 1095,
+      "airings": 1104,
       "channels_with_airings": 47,
       "channels_with_full_day_coverage": 47,
       "total_schedule_indexes": 48,
@@ -201,20 +192,20 @@
     },
     {
       "date": "2027-01-15",
-      "airings": 1008,
+      "airings": 1134,
       "channels_with_airings": 47,
-      "channels_with_full_day_coverage": 29,
+      "channels_with_full_day_coverage": 47,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 1023.07,
+      "covered_channel_hours": 1128.0,
       "possible_channel_hours": 1152.0
     },
     {
       "date": "2027-01-16",
-      "airings": 656,
-      "channels_with_airings": 29,
+      "airings": 1061,
+      "channels_with_airings": 47,
       "channels_with_full_day_coverage": 29,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 696.0,
+      "covered_channel_hours": 1011.25,
       "possible_channel_hours": 1152.0
     },
     {
@@ -228,20 +219,20 @@
     },
     {
       "date": "2027-01-18",
-      "airings": 486,
+      "airings": 612,
       "channels_with_airings": 29,
-      "channels_with_full_day_coverage": 3,
+      "channels_with_full_day_coverage": 29,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 541.0,
+      "covered_channel_hours": 696.0,
       "possible_channel_hours": 1152.0
     },
     {
       "date": "2027-01-19",
-      "airings": 72,
-      "channels_with_airings": 3,
+      "airings": 459,
+      "channels_with_airings": 29,
       "channels_with_full_day_coverage": 0,
       "total_schedule_indexes": 48,
-      "covered_channel_hours": 54.5,
+      "covered_channel_hours": 523.5,
       "possible_channel_hours": 1152.0
     },
     {
@@ -342,37 +333,46 @@
       "total_schedule_indexes": 48,
       "covered_channel_hours": 0.0,
       "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-31",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "grid_events": 24680,
+    "grid_events": 25648,
     "bad_timestamps": 0,
-    "new_records": 90,
-    "new_synopses": 138,
-    "channel-seven-day_events": 23482,
-    "detail_success": 92
+    "new_records": 276,
+    "new_synopses": 476,
+    "channel-seven-day_events": 23454,
+    "detail_success": 440
   },
   "plain_xml_file": "guides/titantv/samsung-tv-plus-national--o-10006900.xml",
   "grid_source_unreturned_after_retry": [],
   "grid_retries": 0,
-  "detail_queue": 92,
-  "detail_completed": 92,
+  "detail_queue": 440,
+  "detail_completed": 440,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-29T04:47:06.314442+00:00",
+  "completed_at": "2026-12-29T08:21:44.847648+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 7280,
+  "programme_records": 7556,
   "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
   "last_source_date": "2027-01-19",
   "source_reached_test_horizon": false,
-  "observed_future_dates": 23,
+  "observed_future_dates": 22,
   "auto_continue": false,
   "collection_complete": true
 }
