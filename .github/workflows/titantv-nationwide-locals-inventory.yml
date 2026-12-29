@@ -177,15 +177,48 @@ jobs:
                   # payloads across ZIP codes are deliberately queried just once.
                   payload={'providerId':p['providerId'],'deviceTypeCode':p['deviceTypeCode'],'lineupName':p['providerName'],'utcOffset':p['utcOffset'],'observesDST':p['observesDst']}
                   if rows(self.request('/api/lineup/'+uid),'lineups'):raise Stop('Temporary guest lineup still present; stop before adding another')
-                  try:self.request('/api/lineup/'+uid,'PUT',payload)
+                  observed=[]
+                  try:
+                      try:self.request('/api/lineup/'+uid,'PUT',payload)
+                      except Stop:raise
+                      except Exception as e:log('[LINEUP WRITE UNCERTAIN]',str(e)[:100])
+                      for attempt in range(3):
+                          observed=rows(self.request('/api/lineup/'+uid),'lineups')
+                          candidates=[x for x in observed if str(x.get('providerId'))==str(p['providerId']) and code(x.get('deviceTypeCode') or x.get('deviceType')).upper()==code(p['deviceTypeCode']).upper() and x.get('lineupName')==p['providerName']]
+                          if len(observed)==1 and len(candidates)==1:
+                              return str(uuid.UUID(str(candidates[0]['lineupId'])))
+                          if attempt<2:time.sleep(1+attempt)
+                      log('[LINEUP VERIFY FAILED]',p['providerName'],'observed rows=',len(observed))
+                      raise RuntimeError('Created lineup not positively verified')
                   except Stop:raise
-                  except Exception as e:log('[LINEUP WRITE UNCERTAIN]',str(e)[:100])
-                  candidates=[x for x in rows(self.request('/api/lineup/'+uid),'lineups') if str(x.get('providerId'))==str(p['providerId']) and code(x.get('deviceTypeCode') or x.get('deviceType')).upper()==code(p['deviceTypeCode']).upper() and x.get('lineupName')==p['providerName']]
-                  if len(candidates)!=1:raise RuntimeError('Created lineup not positively verified')
-                  return str(uuid.UUID(str(candidates[0]['lineupId'])))
+                  except Exception:
+                      # This is our verified anonymous guest, empty immediately
+                      # before the PUT. Its sole new row belongs to this attempt,
+                      # even if its returned metadata does not match. Never use
+                      # that row for channel collection; remove it and retry later.
+                      try:
+                          observed=rows(self.request('/api/lineup/'+uid,cleanup=True),'lineups')
+                          if len(observed)>1:raise Stop('Unexpected multiple guest lineups; refusing cleanup')
+                          if observed:
+                              self.release(uid,str(uuid.UUID(str(observed[0]['lineupId']))))
+                              log('[UNVERIFIED LINEUP CLEANED]',p['providerName'])
+                      except Exception as e:
+                          self.stop_reason=self.stop_reason or 'Temporary lineup cleanup unverified: '+str(e)[:100]
+                          raise Stop(self.stop_reason) from None
+                      raise
               def release(self,uid,lid):
-                  self.request('/api/lineup/'+uid+'/'+lid,'DELETE',cleanup=True)
-                  if any(str(x.get('lineupId'))==lid for x in rows(self.request('/api/lineup/'+uid,cleanup=True),'lineups')):raise Stop('Temporary lineup deletion could not be verified')
+                  # DELETE may succeed even when its response is lost. Verify the
+                  # guest state before retrying and never delete an unrelated row.
+                  for attempt in range(3):
+                      try:self.request('/api/lineup/'+uid+'/'+lid,'DELETE',cleanup=True)
+                      except Stop:raise
+                      except Exception as e:log('[LINEUP DELETE UNCERTAIN]',str(e)[:100])
+                      remaining=rows(self.request('/api/lineup/'+uid,cleanup=True),'lineups')
+                      if not remaining:return
+                      if len(remaining)!=1 or str(remaining[0].get('lineupId'))!=lid:
+                          raise Stop('Unexpected guest lineup after deletion; refusing cleanup')
+                      if attempt<2:time.sleep(1+attempt)
+                  raise Stop('Temporary lineup deletion could not be verified')
           
           class Store:
               def __init__(self,root,work,branch,publish=True):
