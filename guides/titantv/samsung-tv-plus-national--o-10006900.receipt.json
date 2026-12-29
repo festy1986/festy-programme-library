@@ -11,10 +11,12 @@
     "errorMessage": ""
   },
   "lineup_key": "samsung-tv-plus-national--o-10006900",
-  "requested_days": 21,
+  "requested_days": 34,
+  "anchor_date": "2026-12-28",
+  "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-28T22:46:42.189096+00:00",
+  "generated_at": "2026-12-29T04:43:43.772020+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -30,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/samsung-tv-plus-national--o-10006900.xml.gz",
-  "guide_programmes": 24345,
+  "guide_programmes": 24637,
   "history_from_previous": 0,
   "channels": 48,
   "channel_indexes": 48,
@@ -223,31 +225,154 @@
       "total_schedule_indexes": 48,
       "covered_channel_hours": 696.0,
       "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-18",
+      "airings": 486,
+      "channels_with_airings": 29,
+      "channels_with_full_day_coverage": 3,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 541.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-19",
+      "airings": 72,
+      "channels_with_airings": 3,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 54.5,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-20",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-21",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-22",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-23",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-24",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-25",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-26",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-27",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-28",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-29",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
+    },
+    {
+      "date": "2027-01-30",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 48,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1152.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "new_records": 7190,
-    "new_synopses": 11371,
-    "grid_events": 24388,
+    "grid_events": 24680,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 22924,
-    "detail_success": 7246
+    "new_records": 90,
+    "new_synopses": 138,
+    "channel-seven-day_events": 23482,
+    "detail_success": 92
   },
   "plain_xml_file": "guides/titantv/samsung-tv-plus-national--o-10006900.xml",
-  "detail_queue": 7246,
-  "detail_completed": 7246,
+  "grid_source_unreturned_after_retry": [],
+  "grid_retries": 0,
+  "detail_queue": 92,
+  "detail_completed": 92,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-28T23:31:10.600894+00:00",
+  "completed_at": "2026-12-29T04:47:06.314442+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 7190,
-  "all_requested_dates_have_programmes": true,
+  "programme_records": 7280,
+  "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
+  "last_source_date": "2027-01-19",
+  "source_reached_test_horizon": false,
+  "observed_future_dates": 23,
+  "auto_continue": false,
   "collection_complete": true
 }
