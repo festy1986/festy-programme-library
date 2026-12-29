@@ -12,11 +12,11 @@
   },
   "lineup_key": "klowdtv--o-10007857",
   "requested_days": 34,
-  "anchor_date": "2026-12-28",
-  "continuation": 1,
+  "anchor_date": "2026-12-29",
+  "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-29T05:15:04.160913+00:00",
+  "generated_at": "2026-12-29T07:57:05.461738+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -32,20 +32,11 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/klowdtv--o-10007857.xml.gz",
-  "guide_programmes": 23241,
+  "guide_programmes": 23154,
   "history_from_previous": 0,
   "channels": 67,
   "channel_indexes": 67,
   "coverage": [
-    {
-      "date": "2026-12-28",
-      "airings": 1038,
-      "channels_with_airings": 67,
-      "channels_with_full_day_coverage": 67,
-      "total_schedule_indexes": 67,
-      "covered_channel_hours": 1608.0,
-      "possible_channel_hours": 1608.0
-    },
     {
       "date": "2026-12-29",
       "airings": 1028,
@@ -342,28 +333,34 @@
       "total_schedule_indexes": 67,
       "covered_channel_hours": 0.0,
       "possible_channel_hours": 1608.0
+    },
+    {
+      "date": "2027-01-31",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 67,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 1608.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "grid_events": 23333,
+    "grid_events": 23242,
     "bad_timestamps": 0,
-    "new_records": 75,
-    "new_synopses": 76,
-    "channel-seven-day_events": 22292,
-    "detail_success": 97
+    "channel-seven-day_events": 21254
   },
   "plain_xml_file": "guides/titantv/klowdtv--o-10007857.xml",
   "grid_source_unreturned_after_retry": [],
   "grid_retries": 0,
-  "detail_queue": 97,
-  "detail_completed": 97,
+  "detail_queue": 0,
+  "detail_completed": 0,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-29T05:18:05.034343+00:00",
+  "completed_at": "2026-12-29T08:04:54.877419+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
@@ -372,7 +369,7 @@
   "all_channels_full_day_coverage": false,
   "last_source_date": "2027-01-19",
   "source_reached_test_horizon": false,
-  "observed_future_dates": 23,
+  "observed_future_dates": 22,
   "auto_continue": false,
   "collection_complete": true
 }
