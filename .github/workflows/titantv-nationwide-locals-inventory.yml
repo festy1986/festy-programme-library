@@ -87,9 +87,11 @@ jobs:
           def compact(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True)
           def hashed(x):return hashlib.sha256(compact(x).encode()).hexdigest()[:32]
           def code(x):return str(x or '').strip()
-          # Conservative display-name normalization only. Provider ID and device
-          # type must still agree; no fuzzy matching, substring or ID-only fallback.
-          IDENTITY_RECOVERY_REVISION='lineup-name-normalization-v1'
+          # Provider ID and device type must always agree. TitanTV's returned
+          # lineupName has a demonstrated 50-character limit: accept only its
+          # exact first 50 characters, not arbitrary prefixes or fuzzy matching.
+          IDENTITY_RECOVERY_REVISION='lineup-name-50-char-truncation-v2'
+          RETURNED_LINEUP_NAME_LIMIT=50
           def norm_lineup_name(value):
               if not isinstance(value,str):return ''
               x=unicodedata.normalize('NFKC',value).casefold()
@@ -105,10 +107,13 @@ jobs:
                   a['device_type_match']=bool(a['device_type']) and a['device_type']==expected['device_type']
                   a['exact_name_match']=a['name']==expected['name']
                   a['normalized_name_match']=bool(norm_lineup_name(a['name'])) and norm_lineup_name(a['name'])==norm_lineup_name(expected['name'])
+                  a['exact_50_char_truncation_match']=(isinstance(a['name'],str) and isinstance(expected['name'],str) and len(expected['name'])>RETURNED_LINEUP_NAME_LIMIT and len(a['name'])==RETURNED_LINEUP_NAME_LIMIT and a['name']==expected['name'][:RETURNED_LINEUP_NAME_LIMIT])
                   actual.append(a)
               return {'expected':expected,'returned':actual,'observed_rows':len(observed)}
           def lineup_matches(details):
-              return details['observed_rows']==1 and all(details['returned'][0][k] for k in ('provider_id_match','device_type_match','normalized_name_match'))
+              if details['observed_rows']!=1:return False
+              a=details['returned'][0]
+              return a['provider_id_match'] and a['device_type_match'] and (a['normalized_name_match'] or a['exact_50_char_truncation_match'])
           def retryable_lineup(status):
               return status.get('status') not in ('collected','no_real_channels') and not status.get('identity_retry_blocked',False) and status.get('attempts',0)<3
           def reopen_identity_failures(registry,statuses,manual=False):
@@ -288,7 +293,9 @@ jobs:
                           observed=rows(self.request('/api/lineup/'+uid),'lineups')
                           details=lineup_identity_details(p,observed)
                           if lineup_matches(details):
-                              if not details['returned'][0]['exact_name_match']:
+                              if details['returned'][0]['exact_50_char_truncation_match']:
+                                  log('[LINEUP VERIFIED TRUNCATION]',compact(details))
+                              elif not details['returned'][0]['exact_name_match']:
                                   log('[LINEUP NORMALIZED MATCH]',compact(details))
                               return str(uuid.UUID(str(observed[0]['lineupId'])))
                           if attempt<2:time.sleep(1+attempt)
@@ -760,4 +767,3 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run titantv-nationwide-locals-inventory.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH" -f zip_limit=0 -f auto_continue=true -f refresh_zip_sources=false -f retry_failed=false
-
