@@ -1,0 +1,261 @@
+name: TitanTV - Priority Local Guide Selection
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/titantv-priority-locals.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: titantv-priority-locals
+  cancel-in-progress: false
+
+jobs:
+  priority-locals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout curated local channel selection
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+          sparse-checkout: |
+            /channels/titantv-selected-locals/
+            /channels/titantv-priority-locals/
+          sparse-checkout-cone-mode: false
+      - name: Record source revision
+        shell: bash
+        run: |
+          git rev-parse HEAD:channels/titantv-selected-locals > "$RUNNER_TEMP/titan-priority-source-tree"
+      - name: Separate priority local feeds from national multicast offline
+        id: build
+        shell: bash
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/titantv-priority-locals.py" <<'PYTHON'
+          import collections as C,csv,gzip,hashlib,io,json,os,pathlib as P,re,unicodedata,itertools
+          csv.field_size_limit(64*1024*1024)
+          SRC=P.Path(os.environ.get('SOURCE_DIR','channels/titantv-selected-locals'))
+          OUT=P.Path(os.environ.get('PRIORITY_OUT',str(P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'titantv-priority-locals-output')))
+          # TitanTV network codes from the actual selected inventory. Exact label matching:
+          # local affiliate families are never grouped solely by network.
+          def canon(x):return re.sub(r'[^A-Z0-9+]','',unicodedata.normalize('NFKC',x or '').upper())
+          def codes(s):return {canon(x) for x in s.split() if x}
+          AFFILIATES=codes('NBC ABC CBS FOX PBS CW CWPLUS MYNET MYN MNT TELEMUND TELEMUNDO TELEMUD UNIVIS UNIVISION UNIMAS ESTR TV')-{'TV','ESTR'}
+          AFFILIATES|=codes('ESTRTV ESTRTV2 ESTRELLA ESTREL ESTRELA AZTECA AZA AZF AZFSE AZFSENT AZ-FSE BIG4 PBSPLUS PBS+')
+          # Local/regional programming evidence. Includes independent, state public
+          # affairs/education and regional news/sports services known in the inventory.
+          REGIONAL=codes('IND LOCAL NEWS WEATHER RADAR WEATHERRADAR LCLNEWS LOCAL33 LOCAL10 LOCAL3 NYLOCAL NEWSNOW WXNOW WX24/7 NEWSNET LOCALNOW LCLNOW KENTUCKY MNCHANNEL MN PBS MN PBS LIFE MN PBS READY SCETV OHIOCH OREGONCH FLACHAN EDU LEARN NC-PBS NC-CHNL NCN-N NCN-S GRAYNEWS GRAYSPORT BEKTV BEK247 BEK2 BEK 2 BEK 3 BEKNEWS BEKWEATHER BEKNEWS BEKWEATHER SWX CHSN CHSN+ WOSN BCSN KTOO360 360NRTH MTLEGIS LEGISTR WISC WISCCHL PCNC PHILY57 ROSECITYSPORTSNET RIPCITY BOISE6 K5 KPRC2+ CBS6XTRA WFMZ69 MY9SPTS MY9SPORTS MLTV CITYTV PATV PROVNOW POCONO GCSEN GLSEN GSEN GSC GCSPORTS MSSEN MSSEN NSSEN MSEN PTSN PSN PSEN APSN LFSEN LFS&E LFSEN SSSPTS ALLSPFL ALLSPRT ALLSPTS WNITWX ELCLIMA 5NOW NPNOW WISHNET WSFX26')
+          # Multi-word codes must be added as full labels, not accidentally as fragments.
+          REGIONAL|={canon(x) for x in ['MN PBS','MN PBS LIFE','MN PBS READY','MN CHANNEL','BEK 2','BEK 3','BEK NEWS','BEK WEATHER','MT LEGIS','WEATHER RADAR','ROSE CITY SPORTSNET','LFS&E','THE U']}
+          REGIONAL-={'MN','LIFE','READY','BEK','2','3'}
+          # National multicast/cable/streaming services in the inventory. This is a
+          # curation decision, not a claim that every affiliate has identical schedules.
+          # Original identities and source assignments are retained in separate outputs.
+          NATIONAL=codes('PBSKIDS247 PBSKIDS CREATE WORLD OUTLAW 365BLK 365NET METV METV+ METOON METOONS TOONS DEFY SHOPLC ION IONMY ION+ IONMYS GRIT GRITC LAFF LAFFC MOVIESGD MOVIES! MOVIES BOUNCE BOUNCEC COZITV H&I H1 STARTTV ATV NEWSMX2 NEWSMAX NEWSMAX2 COURTTV JEWELRY QVC QVC2 QVC3 QVC365 QVCESP HSN HSN2 SONLIFE DAYSTAR DAYSTAR-ESP DAYSTESC DAYSTESP DAYSTARESP DAYSTESE DAY-ESP DAYESP TCT CHARGE GREAT COMET BUSTED ROAR DABL BUZZR CATCHYC NEST QUESTNET QUESTNETC QUEST OXYGEN TMLSSTV TIMELES TIMELESS CRTV SNAPSHOP SNAPSHP STORY BINGETV BINGE BINGE2 OAN+ OANPLUS OAN OANNEWS PAID NTCRMZ NTCRMZC BIZTV BARKTV GODTV BEINXTRA BEINXESP BEINSPTSX BEINSPX MTRSPT1 REL FTFNET FTF HEARTLAND HEARTLND HEARTLD HRTLAND FUBOSPT HASBROL WESTNET BRDGNEW1 BRDGNEW2 BRIDGE1 BRIDGE2 BRDGE2 RTVNET RTV TELEX TELEXITOS ONTV4U REWINDTV TBN TBNINSPR TBNENL NOSEY NTDAMER NTDTV NTDTAMER NTD ACETV ACE GAMESHC PBTV FNX AWSN OZTV T2 LA-TV LATV ZLIVING POSITIV FAMILYCHAN REVNACT REVIVAL REVN MGFMNET GAMELOOP LAW&CRIME CONFESS THREEANGEL THREANGLAT 3ABN 3ABNLAT 3ABNRL 3ABNRD FUNROAD SHOPNOW SHOP! SHOPHQ SHOP SHOPHQ SHOPNOW TVDEALS WALKTV CTN CTNI CTNLIFE BLKVSN BLKVISN BLAKVIS NHKWORLD AMGTV RIGHTNOW RIGHTNW RGHTNWTV GLTV GLTV2 SPRTFRST ALTAVSN YOUTOOAMER YOUTOO GDT2 GDT SHOP! GOODDAY BT2 EXPLORE RAMVTV RAMVTVESP TCN CBNNEWS EMLW MERITST WTHRNATION REFLECT REFLECTIONS RFLCTN REFLECTS JTV JTVESP ACTIONCHAN DIYATV NOST CORNER CORNERS FRAN24 FRANCE24 NUESTRAV THESPOT MYSTERY RETRO CLASSICTV CLASSICART ALMAVIS MAJESTD MAJESTAD KNOWLEDGE AMVOICE LOCALISH COACB DWENG DAYSTARESP THE DOVE THEDOVE AWE AWE+ ONEAMERICA MARIAVSUS CANONTV4U TELEMAX NATBLKTV TRUCRMZ SPIRIT TLN NRBNET AQU ITV AQUITV ROXI IBN CMC CMCUSA CMC-USA CMC-CAL CHE DDAR CHEDDAR GEBTV GEB GLC MEGATV VICTORY MVISION MARIAVN HOT97 MARIVSN AUN AUN-TV AMERCRI VENTANA MILENIO FLASHPT PFFC EWTN IBC TV IBCTV GLOBAL NOWMEDIA MAINSTTV MAINST SBN DOVE VMTV NEWSNET NSSEN WEST OTDRAMER BLUES HEALTH GOODNWS NASA KBSAMERI RVTV INTOUCH RADIANT BYU VTN MWMTRX SMILE FMN FAMILY VIETSKY CANAL LCLNOW ESNE ESNE TV DW VSTV SPREETV BOX GNTVK LOOP KOREAN PROCLAIM OUTSIDETV VBS ENN+ ESEMBAR SBTN MMN FUNDMTL GBN KINGDOM CAMERA CAMERAS LAFFC NBT MUSIC NUESTRA VISION VISIONLA AQUI CAMC ISLAND RNTV GUIDE RELIG SPF SUPERCH COMFYTV HOPE HARMONY PRIME TV TSN MBC VISION VNA TV HOPEUSA GRIO GSN NATURE LIVESTREAM V-ME ALJZ INFOWARS MSNBC CSPAN')
+          # Some tokens above are multi-word brand names; canon them explicitly.
+          NATIONAL|={canon(x) for x in ['CATCHY COMEDY','LAW & CRIME','START TV','TBN INSPIRE','THE FAMILY CHANNEL','FREE SPEECH','3ABN International','3ABN Dare to Dream','3ABN Praise Him','3ABN Proclaim','3ABN Kids','ACE TV','OZ TV','GLOBAL SHOPPING','NUESTRA VISION','VISION LATINA']}
+          NATIONAL-={'THE','TV','D','LA','AQU','ITV','CHE','DDAR','VISION','GOODDAY','NEWSNET','LCLNOW','ISLAND','NSSEN','LEARN','KOREAN'}
+          # Additional verified network labels visible in the actual inventory.
+          NATIONAL|=codes('CRIME SALNEWS FOXWTHR NEWSNET GOODDAY LCLNOW LOCALNOW DAY OUTLAWC AMZFACTS AMAZFCTS AMFACTS GNTVSPA GNTVL GNTVMUSIC GNTVKIDS GNTVKD2 GNTVMSC GNTVLAT DECADES CATHOLICTV')
+          REGIONAL-=codes('NEWSNET LCLNOW LOCALNOW')
+          REGIONAL|=codes('MTN RESN')
+          AFFILIATES.discard('BIG4')
+          AUDIO=codes('RADIO AUDIO RADIO74 NPR RADIOCAN BYURDIO 3ABNRAD Q-RADIO 3ABNRADIO 3ABNMUSICRADIO 3ABNRADIOLATINO RADIOLAT MUSICVD DATAWAV')
+          LOCAL_TEXT=re.compile(r'\b(?:local (?:news|weather|programming|access|sports)|weather radar|public access|government access|community (?:access|television|channel)|state legislature|city council|first alert (?:weather|now)|county (?:news|weather)|regional (?:news|sports)|pinpoint weather|traffic camera)\b',re.I)
+          # Existing selected channel rows often contain OTA station labels in their
+          # display names even when the raw callsign was an alias without punctuation.
+          STATION=re.compile(r'^([KW][A-Z0-9]{2,6})(?:[-_](?:DT|HD|SD|NG|NC|TV|LD|CD|LP|D|ATSC3)(\d{1,2})?)?$',re.I)
+          def split_labels(r):return {canon(v) for v in r['network'].split('|') if canon(v)}
+          def readcsv(p):
+              with gzip.open(p,'rt',encoding='utf-8',newline='') as f:yield from csv.DictReader(f)
+          def writecsv(p,fields,rows):
+              p.parent.mkdir(parents=True,exist_ok=True)
+              with p.open('wb') as raw,gzip.GzipFile(filename='',fileobj=raw,mtime=0,compresslevel=6,mode='wb') as z,io.TextIOWrapper(z,encoding='utf-8',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(rows)
+          def put(p,v):
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+          def station_token(s):
+              token=(s or '').strip().upper().split()
+              if not token:return None
+              m=STATION.fullmatch(token[0].strip('.,:()'))
+              return (m.group(1),int(m.group(2)) if m.group(2) else 1) if m else None
+          def decide(r,markets):
+              labels=split_labels(r)
+              if labels&AFFILIATES:return 'local_affiliate','local affiliate family'
+              if labels&REGIONAL:return 'regional_local','independent/local/regional service label'
+              if LOCAL_TEXT.search(r['display_names']):return 'regional_local','explicit local programming label'
+              if labels and labels<=AUDIO:return 'non_tv','audio/radio/data'
+              if labels and labels<=NATIONAL:return 'national_multicast','known national multicast/network; kept outside local scrape'
+              # No blanket exclusion of unknown networks. Strong local evidence: a
+              # little-distributed network on a station primary service or a true
+              # station-labelled channel. Anything else remains in a separate hold list.
+              station=station_token(r['station_callsign']) or station_token(r['primary_call_sign'])
+              disp=[station_token(x) for x in r['display_names'].split('|')]
+              primary=bool(r['subchannel'] in ('0','1') or (station and station[1]==1) or any(x and x[1]==1 for x in disp))
+              if labels and all(len(markets[x])<=3 for x in labels) and primary and (station or any(disp)):
+                  return 'local_precaution','rare/unknown service on station primary feed; retained to avoid local loss'
+              return 'unresolved_hold','no positive local affiliation evidence; preserved, not an automatic scrape target'
+          def affiliate_aliases(rows):
+              # Additional strict deduplication only when a full station display uniquely
+              # identifies the same affiliate/service. Do not merge by affiliation alone.
+              parent={r['local_feed_id']:r['local_feed_id'] for r in rows}
+              def find(x):
+                  while parent[x]!=x:
+                      parent[x]=parent[parent[x]];x=parent[x]
+                  return x
+              def union(a,b):
+                  a,b=find(a),find(b)
+                  if a!=b:parent[max(a,b)]=min(a,b)
+              buckets=C.defaultdict(set)
+              for r in rows:
+                  if r['curation_category']!='local_affiliate':continue
+                  labels=split_labels(r)&AFFILIATES
+                  if len(labels)!=1:continue
+                  network=next(iter(labels))
+                  for name in r['display_names'].split('|'):
+                      n=name.strip();t=station_token(n)
+                      if not t or len(n.split(maxsplit=1))!=2:continue
+                      root,sub=t
+                      # Prefer confirmed root when present; allow plain undelimited format
+                      # suffixes in the primary alias only if the display corroborates it.
+                      existing=station_token(r['station_callsign'])
+                      primary=station_token(r['primary_call_sign'])
+                      if existing and existing[0]!=root:continue
+                      if primary and primary[0]!=root and primary[0] not in {root+x for x in ('HD','SD','DT','NG','TV',network)}:continue
+                      remainder=unicodedata.normalize('NFKC',n.split(maxsplit=1)[1]).strip().casefold()
+                      remainder=re.sub(r'\s+',' ',remainder)
+                      if not remainder or remainder in ('(nbc)','(abc)','(cbs)','(fox)','(pbs)'):continue
+                      for market in r['broadcast_markets'].split('|'):
+                          if market:buckets[(network,root,sub,remainder,market)].add(r['local_feed_id'])
+              for members in buckets.values():
+                  members=sorted(members)
+                  for other in members[1:]:union(members[0],other)
+              groups=C.defaultdict(list)
+              for r in rows:groups[find(r['local_feed_id'])].append(r)
+              return groups
+          def best_source(r):
+              return (0 if r['primary_device_type']=='B' else 1,{'hd':0,'digital':1,'unspecified':2,'sd':3,'nextgen':4}.get(r['primary_format'],5),-int(r['associated_zip_count'] or 0),r['local_feed_id'])
+          def classify():
+              rows=list(readcsv(SRC/'selected-local-feeds.csv.gz'));markets=C.defaultdict(set)
+              for r in rows:
+                  for label in split_labels(r):markets[label].update(x for x in r['broadcast_markets'].split('|') if x)
+              result=[];counts=C.Counter();label_counts=C.Counter()
+              for r in rows:
+                  category,reason=decide(r,markets);counts[category]+=1
+                  for l in split_labels(r) or {'(blank)'}:label_counts[(category,l)]+=1
+                  result.append(dict(r,curation_category=category,curation_reason=reason))
+              kept=[r for r in result if r['curation_category'] in ('local_affiliate','regional_local','local_precaution')]
+              groups=affiliate_aliases(kept);priority={};cross={}
+              for members in groups.values():
+                  b=min(members,key=best_source);k=b['local_feed_id']
+                  record=dict(b,priority_feed_id=k,source_selected_feed_ids='|'.join(sorted(r['local_feed_id'] for r in members)),consolidated_selected_feeds=len(members),associated_zip_count=0,associated_states='')
+                  for f in ('source_master_ids','legacy_station_keys','call_signs','display_names','channel_ids','broadcast_markets'):
+                      record[f]='|'.join(sorted({v for r in members for v in r[f].split('|') if v}))
+                  priority[k]=record
+                  for r in members:cross[r['local_feed_id']]=k
+              return result,counts,label_counts,kept,priority,cross
+          def run(preview=False):
+              result,counts,label_counts,kept,priority,cross=classify()
+              print('[CURATION COUNTS]',json.dumps(dict(counts),sort_keys=True),'selected after strict affiliate aliases',len(priority),flush=True)
+              if preview:
+                  print('unresolved labels:',[(l,n) for (c,l),n in label_counts.most_common() if c=='unresolved_hold'][:30])
+                  return
+              source_receipt=json.loads((SRC/'receipt.json').read_text())
+              if not source_receipt.get('complete') or len(result)!=source_receipt['selected_local_feeds']:raise RuntimeError('Selected locals source incomplete')
+              fields=list(result[0])
+              final_fields=list(next(iter(priority.values()))) if priority else fields+['priority_feed_id','source_selected_feed_ids','consolidated_selected_feeds']
+              # Record every original selection decision; no inventory or master deletes.
+              writecsv(OUT/'curation-decisions.csv.gz',fields,result)
+              writecsv(OUT/'national-multicast-hold.csv.gz',fields,(r for r in result if r['curation_category']=='national_multicast'))
+              writecsv(OUT/'unresolved-local-hold.csv.gz',fields,(r for r in result if r['curation_category'] in ('unresolved_hold','non_tv')))
+              writecsv(OUT/'network-curation-summary.csv.gz',['category','network_code','previous_identities'],({'category':c,'network_code':l,'previous_identities':n} for (c,l),n in sorted(label_counts.items())))
+              # National brands are grouped for future comparison with existing EPGs,
+              # never treated as confirmed duplicate schedules or primary local targets.
+              national=C.defaultdict(list)
+              for r in result:
+                  if r['curation_category']=='national_multicast':
+                      national['|'.join(sorted(split_labels(r)))].append(r)
+              writecsv(OUT/'national-network-candidates.csv.gz',['network_code','saved_local_carriers','representative_source_id','representative_channel_id','representative_lineup_key','programme_metadata_tested'],({'network_code':k,'saved_local_carriers':len(rs),'representative_source_id':(b:=min(rs,key=best_source))['local_feed_id'],'representative_channel_id':b['primary_channel_id'],'representative_lineup_key':b['primary_lineup_key'],'programme_metadata_tested':'false'} for k,rs in sorted(national.items())))
+              writecsv(OUT/'selected-to-priority-crosswalk.csv.gz',['source_selected_feed_id','priority_feed_id'],({'source_selected_feed_id':k,'priority_feed_id':v} for k,v in sorted(cross.items())))
+              # Recalculate union ZIP coverage after both exclusions and alias merges.
+              # A station present in many ZIPs/states is only one nationwide request.
+              state_feeds=C.defaultdict(C.Counter);zip_counts=C.Counter();covered=C.Counter();feed_zips=C.Counter();feed_states=C.defaultdict(set);missing=[]
+              zfields=['zip','state','city','priority_feed_count','priority_feed_ids','held_feed_count']
+              def ziprows(path):
+                  for z in readcsv(path):
+                      state=z['state'];old={x for x in z['local_feed_ids'].split('|') if x}
+                      ids={cross[k] for k in old if k in cross}
+                      zip_counts[state]+=1
+                      if ids:covered[state]+=1
+                      else:missing.append({'zip':z['zip'],'state':state,'city':z['city'],'previous_feed_count':len(old),'held_feed_count':len(old-set(cross))})
+                      for k in ids:state_feeds[state][k]+=1;feed_zips[k]+=1;feed_states[k].add(state)
+                      yield {'zip':z['zip'],'state':state,'city':z['city'],'priority_feed_count':len(ids),'priority_feed_ids':'|'.join(sorted(ids)),'held_feed_count':len(old-set(cross))}
+              for path in sorted((SRC/'zip-coverage').glob('*.csv.gz')):writecsv(OUT/'zip-coverage'/path.name,zfields,ziprows(path))
+              if sum(zip_counts.values())!=source_receipt['associated_zip_codes']:raise RuntimeError('ZIP reconciliation failed')
+              for k,r in priority.items():
+                  r['associated_zip_count']=feed_zips[k];r['associated_states']='|'.join(sorted(feed_states[k]))
+              writecsv(OUT/'priority-local-feeds.csv.gz',final_fields,(priority[k] for k in sorted(priority)))
+              for state in sorted(zip_counts):
+                  if not re.fullmatch(r'[A-Z]{2}',state):raise RuntimeError('Unexpected state code')
+                  writecsv(OUT/'by-state'/f'{state}.csv.gz',final_fields+['state','state_associated_zip_count'],(dict(priority[k],state=state,state_associated_zip_count=n) for k,n in sorted(state_feeds[state].items())))
+              writecsv(OUT/'state-summary.csv.gz',['state','priority_local_feeds','zip_count','covered_zip_count','uncovered_zip_count'],({'state':s,'priority_local_feeds':len(state_feeds[s]),'zip_count':zip_counts[s],'covered_zip_count':covered[s],'uncovered_zip_count':zip_counts[s]-covered[s]} for s in sorted(zip_counts)))
+              writecsv(OUT/'zips-without-priority-locals.csv.gz',['zip','state','city','previous_feed_count','held_feed_count'],missing)
+              bylineup=C.defaultdict(list)
+              for k,r in sorted(priority.items()):
+                  bylineup[r['primary_lineup_key']].append({'local_feed_id':k,'channel_id':r['primary_channel_id'],'channel_index':r['primary_channel_index'],'site_id':r['primary_site_id'],'provider_id':r['primary_provider_id'],'device_type':r['primary_device_type']})
+              put(OUT/'priority-channel-requests.json',{'status':'inventory-based primary local channel targets; no programme metadata tested','lineups':[{'lineup_key':k,'channels':v} for k,v in sorted(bylineup.items())]})
+              summary={'complete':True,'previous_selected_local_feeds':len(result),'priority_local_feeds':len(priority),'category_counts_before_alias_merge':dict(counts),'additional_affiliate_aliases_merged':len(kept)-len(priority),'excluded_from_priority_scrape':len(result)-len(priority),'nationwide_zip_count':sum(zip_counts.values()),'zips_with_priority_locals':sum(covered.values()),'zips_without_priority_locals':len(missing),'primary_lineup_count':len(bylineup),'national_network_label_groups_held':len(national),'programme_requests':0,'source_inventory_preserved':True,'caveat':'Inventory-based curation only. National and unresolved feeds are held separately, not deleted; exact schedule equivalence has not been tested. Rare unknown main services are precautionary. ZIP coverage means associated lineup membership, not guaranteed reception.'}
+              put(OUT/'receipt.json',summary);print('[PRIORITY RECEIPT]',json.dumps(summary,sort_keys=True),flush=True)
+          if __name__=='__main__':run(preview=os.environ.get('PREVIEW')=='1')
+          PYTHON
+          python3 "$RUNNER_TEMP/titantv-priority-locals.py"
+      - name: Publish only the selected local feeds
+        id: publish
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in $(seq 1 15); do
+            if git fetch --depth=1 --filter=blob:none origin "$TARGET_BRANCH"; then
+              if [ "$(git rev-parse FETCH_HEAD:channels/titantv-selected-locals)" != "$(cat "$RUNNER_TEMP/titan-priority-source-tree")" ]; then
+                echo '::error::Source inventory changed during build; rerun against its new revision.'
+                exit 1
+              fi
+              git reset --hard FETCH_HEAD
+              mkdir -p channels/titantv-priority-locals
+              cp -a "$RUNNER_TEMP/titantv-priority-locals-output/." channels/titantv-priority-locals/
+              git add --sparse -- channels/titantv-priority-locals/
+              if git diff --cached --quiet; then
+                echo 'Priority local catalogue already current.'
+                exit 0
+              fi
+              git diff --cached --name-only | python3 -c "import sys; assert all(x.startswith('channels/titantv-priority-locals/') for x in sys.stdin.read().splitlines())"
+              git commit -m 'TitanTV: publish priority local guide selection [skip ci]'
+              if git push origin "HEAD:refs/heads/$TARGET_BRANCH"; then
+                echo '[PRIORITY LOCALS PUBLISHED]'
+                exit 0
+              fi
+            fi
+            sleep $((attempt * 2))
+          done
+          echo '::error::Could not publish selected locals; recovery artifact retained.'
+          exit 1
+      - name: Preserve generated local selection if publication fails
+        if: ${{ failure() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: titantv-priority-locals-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-priority-locals-output/
+          retention-days: 7
+          if-no-files-found: error
+
