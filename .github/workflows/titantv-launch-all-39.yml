@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       days:
-        description: Future guide days (21 recommended)
+        description: Future guide days (34 recommended)
         type: string
-        default: '21'
+        default: '34'
       detail_scope:
         description: Detail scraping mode
         type: choice
@@ -22,7 +22,7 @@ permissions:
   contents: read
 concurrency:
   group: titantv-launch-all-39
-  cancel-in-progress: false
+  queue: max
 jobs:
   launch:
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
           def launch():
               repo=os.environ['GITHUB_REPOSITORY'];branch=os.environ['TARGET_BRANCH']
               days=int(os.environ['DAYS']);delay=int(os.environ['STAGGER_SECONDS']);scope=os.environ['DETAIL_SCOPE']
-              if not 1<=days<=21 or not 0<=delay<=120 or scope not in ('programme-variant','every-airing'):
+              if not 1<=days<=34 or not 0<=delay<=120 or scope not in ('programme-variant','every-airing'):
                   raise ValueError('Invalid launch inputs')
               base='/repos/'+repo+'/actions/workflows'
               registered={}

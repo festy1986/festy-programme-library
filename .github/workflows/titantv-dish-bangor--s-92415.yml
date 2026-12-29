@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       days:
-        description: 'Future local calendar days (21 recommended; 1 for a short diagnostic)'
+        description: 'Future local calendar days (34 recommended; 1 for a short diagnostic)'
         type: string
-        default: '21'
+        default: '34'
       detail_scope:
         description: 'Collect detail per distinct programme/station/metadata variant, or every airing'
         type: choice
@@ -13,34 +13,52 @@ on:
           - programme-variant
           - every-airing
         default: programme-variant
+      continuation:
+        description: Internal continuation counter (leave 0 for a new collection)
+        type: string
+        default: '0'
+      anchor_date:
+        description: Internal local calendar anchor (leave empty for a new collection)
+        type: string
+        default: ''
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: titantv-dish-bangor--s-92415
-  cancel-in-progress: false
+  queue: max
+env:
+  TITAN_LINEUP_KEY: 'dish-bangor--s-92415'
+  TITAN_PROVIDER_JSON: '{"providerId":92415,"deviceTypeCode":"S","providerName":"Dish - Bangor","utcOffset":-300,"observesDst":true,"isPrimary":false,"errorCode":0,"errorMessage":""}'
+  TARGET_BRANCH: ${{ github.event.repository.default_branch }}
 jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    permissions:
+      contents: read
+    outputs:
+      bundle_ready: ${{ steps.bundle.outputs.bundle_ready == 'true' && (steps.upload.outcome == 'success' || steps.upload_retry.outcome == 'success') }}
     steps:
-      - name: Checkout programme library
+      - name: Checkout provider files only
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
-      - name: Collect native 21-day TitanTV guide and permanent synopsis variants
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /library-updates/titantv-dish-bangor--s-92415/
+            /guides/titantv/dish-bangor--s-92415.*
+            /channels/titantv/lineups/dish-bangor--s-92415.json
+      - name: Collect native 34-day TitanTV guide and permanent synopsis variants
         env:
-          TITAN_LINEUP_KEY: 'dish-bangor--s-92415'
-          TITAN_PROVIDER_JSON: '{"providerId":92415,"deviceTypeCode":"S","providerName":"Dish - Bangor","utcOffset":-300,"observesDst":true,"isPrimary":false,"errorCode":0,"errorMessage":""}'
-          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
           DAYS: ${{ inputs.days }}
           DETAIL_SCOPE: ${{ inputs.detail_scope }}
+          CONTINUATION: ${{ inputs.continuation }}
+          ANCHOR_DATE: ${{ inputs.anchor_date }}
           JOB_SECONDS: '19500'
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           cat > "$RUNNER_TEMP/titantv-guide.py" <<'PYTHON'
           import concurrent.futures as cf
           import collections, copy, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, sqlite3, subprocess, tarfile, threading, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, xml.etree.ElementTree as ET
@@ -120,7 +138,10 @@ jobs:
                               if method=='DELETE':return {}
                               obj=json.loads(raw)
                               if not isinstance(obj,dict):raise RuntimeError('Expected JSON object')
-                              if obj.get('errorCode') not in (None,0,'0'):raise RuntimeError('TitanTV API error '+sval(obj.get('errorCode')))
+                              if obj.get('errorCode') not in (None,0,'0'):
+                                  if str(obj.get('errorCode'))=='-1' and attempt+1<attempts:
+                                      time.sleep(2**attempt);continue
+                                  raise RuntimeError('TitanTV API error '+sval(obj.get('errorCode')))
                               return obj
                       except UE.HTTPError as e:
                           if e.code in (401,403):
@@ -209,7 +230,8 @@ jobs:
               result={};by_index=collections.defaultdict(list);used=collections.Counter()
               for pos,c in enumerate(rows,1):
                   idx=intnum(c.get('channelIndex'));cid=sval(c.get('channelId'))
-                  if idx is None or not cid:raise RuntimeError('Channel lacks verified identity')
+                  if idx is None or not cid or cid=='0':
+                      STATS['placeholder_channel_rows']+=1;continue
                   exact=old_by_exact.get((cid,str(idx),number_of(c)),[])
                   alternate=old_by_station.get((cid,number_of(c)),[])
                   matched=exact[0] if exact else alternate[0] if len(alternate)==1 else None
@@ -312,6 +334,8 @@ jobs:
                       obs={'endpoint':source,'field':field,'channelId':channel_id}
                       if not any(all(v.get(k)==val for k,val in obs.items()) for v in entry['observations']):
                           entry['observations'].append({**obs,'sampleEventId':e.get('eventId')})
+                  if hasattr(self,'resolved_provider'):
+                      obj['resolvedSourceProvider']=self.resolved_provider
                   self.save(rid,obj)
                   event_id=intnum(e.get('eventId'))
                   if queue_detail and event_id:
@@ -335,6 +359,8 @@ jobs:
                   # nonoverlapping airing; it never changes the grid's text or timing.
                   if source!='grid':
                       if self.db.execute('SELECT 1 FROM airings WHERE idx=? AND start<? AND stop>? LIMIT 1',(idx,stop,start)).fetchone():return
+                  if source=='grid':
+                      self.db.execute("DELETE FROM airings WHERE idx=? AND source!='grid' AND start<? AND stop>?",(idx,stop,start))
                   self.db.execute('INSERT OR IGNORE INTO airings VALUES(?,?,?,?,?)',(idx,start,stop,source,compact(e)))
               def checkpoint(self,force=False,extra=()):
                   self.db.commit()
@@ -368,20 +394,12 @@ jobs:
                   log('[CHECKPOINT]',self.key,len(ids),'changed programme records')
 
           def push(paths,key):
+              # All five-minute checkpoints remain on this runner and are staged for the
+              # final immutable artifact. Only the queued publish job may write main.
               if not paths:return
-              # Stage only this workflow's independent artifacts, not other providers.
-              for start in range(0,len(paths),100):subprocess.run(['git','add','--',*paths[start:start+100]],check=True)
-              if subprocess.run(['git','diff','--cached','--quiet']).returncode==0:return
-              subprocess.run(['git','commit','-m','TitanTV '+key+' checkpoint [skip ci]'],check=True)
-              branch=os.environ['TARGET_BRANCH']
-              jitter=int(sha(key)[:4],16)%12
-              time.sleep(jitter)
-              for attempt in range(10):
-                  if subprocess.run(['git','push','origin','HEAD:refs/heads/'+branch]).returncode==0:return
-                  subprocess.run(['git','fetch','origin',branch],check=True)
-                  subprocess.run(['git','rebase','FETCH_HEAD'],check=True)
-                  time.sleep(2+attempt+jitter)
-              raise RuntimeError('Git push failed after ten attempts')
+              for start in range(0,len(paths),100):
+                  subprocess.run(['git','add','--sparse','--',*paths[start:start+100]],check=True)
+              log('[STAGED]',key,len(paths),'paths; waiting for publisher after collection')
 
           def collect_response(lib,response,source,by_index,channels,window_start,window_end):
               returned=set();event_count=0;bad=0
@@ -451,7 +469,7 @@ jobs:
                   current.append(prior_channels[cid])
               out.parent.mkdir(parents=True,exist_ok=True)
               tmp=out.with_suffix('.xml.tmp');count=0
-              # Stream programme elements rather than holding a 21-day satellite guide in memory.
+              # Stream programme elements rather than holding a 34-day satellite guide in memory.
               with tmp.open('wb') as f:
                   f.write(b'<?xml version="1.0" encoding="utf-8"?>\n<tv generator-info-name="TitanTV raw source guide">\n')
                   for c in current:f.write(b'  '+ET.tostring(c,encoding='utf-8')+b'\n')
@@ -512,24 +530,50 @@ jobs:
               # Each workflow embeds the exact provider record from the validated inventory.
               key=os.environ['TITAN_LINEUP_KEY'];p=json.loads(os.environ['TITAN_PROVIDER_JSON'])
               if not re.fullmatch('[a-z0-9-]+',key):raise ValueError('Unsafe lineup key')
-              days=int(os.environ.get('DAYS','21'))
-              if not 1<=days<=21:raise ValueError('days must be 1..21')
+              days=int(os.environ.get('DAYS','34'))
+              if not 1<=days<=34:raise ValueError('days must be 1..34')
               if os.environ.get('DETAIL_SCOPE','programme-variant') not in ('programme-variant','every-airing'):raise ValueError('Invalid detail scope')
+              continuation=int(os.environ.get('CONTINUATION','0'))
+              if not 0<=continuation<=3:raise ValueError('continuation must be 0..3')
               deadline=time.monotonic()+int(os.environ.get('JOB_SECONDS','19500'))
               http=HTTP(deadline);lib=Library(key,deadline,publish=os.environ.get('PUBLISH','true')=='true')
-              now=dt.datetime.now(TZ);today=now.date();future=[today+dt.timedelta(days=i) for i in range(days)]
+              now=dt.datetime.now(TZ);today=dt.date.fromisoformat(os.environ['ANCHOR_DATE']) if os.environ.get('ANCHOR_DATE') else now.date();future=[today+dt.timedelta(days=i) for i in range(days)]
               dates=[today-dt.timedelta(days=2),today-dt.timedelta(days=1)]+future
               start=int(dt.datetime.combine(today,dt.time(),TZ).timestamp());end=int(dt.datetime.combine(today+dt.timedelta(days=days),dt.time(),TZ).timestamp());cutoff=int(now.timestamp())-48*3600
               out=P.Path('guides/titantv')/(key+'.xml');report=out.with_suffix('.receipt.json')
               prior=read_prior_gzip(out)
+              old_report={}
+              if report.is_file():
+                  try:old_report=json.loads(report.read_text(encoding='utf-8'))
+                  except (ValueError,OSError):pass
               old_raw=P.Path('channels/titantv/lineups')/(key+'.json')
               old_rows=json.loads(old_raw.read_text(encoding='utf-8'))['response']['channels'] if old_raw.exists() else []
               uid=lid=None;grid_fail=[];daily_fail=[];detail_fail=[];cleanup_error=None;guide_path=None;guide_count=0;retained=0;last_coverage=[];guide_error=None
-              receipt={'source':'TitanTV','provider':p,'lineup_key':key,'requested_days':days,'history_hours':48,'schedule_timezone':str(TZ),'generated_at':dt.datetime.now(UTC).isoformat(),'synopsis_policy':'retain all exact distinct source texts; no ranking or replacement; native grid description in guide','detail_cache_policy':os.environ.get('DETAIL_SCOPE','programme-variant')+'; 90-day successful cache; retry failures on later runs','endpoints':['GET /api/user/guest','GET /api/user/{guest}','GET /api/provider/04102','PUT /api/lineup/{guest}','GET /api/lineup/{guest}','GET /api/channel/{guest}/{lineup}','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10','GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}'],'logos':'original URLs only'}
+              receipt={'source':'TitanTV','provider':p,'lineup_key':key,'requested_days':days,'anchor_date':today.isoformat(),'continuation':int(os.environ.get('CONTINUATION','0')),'history_hours':48,'schedule_timezone':str(TZ),'generated_at':dt.datetime.now(UTC).isoformat(),'synopsis_policy':'retain all exact distinct source texts; no ranking or replacement; native grid description in guide','detail_cache_policy':os.environ.get('DETAIL_SCOPE','programme-variant')+'; 90-day successful cache; retry failures on later runs','endpoints':['GET /api/user/guest','GET /api/user/{guest}','GET /api/provider/04102','PUT /api/lineup/{guest}','GET /api/lineup/{guest}','GET /api/channel/{guest}/{lineup}','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440','GET /api/schedule/{guest}/{lineup}/{localYYYYMMDD0000}/1440/7?channelIndex={channelIndex}&channelCount=10','GET /api/detail/{guest}/{lineup}/{channelIndex}/{eventId}'],'logos':'original URLs only'}
               fatal=None
               try:
                   p=http.provider(p);uid=http.guest();lid=http.lineup(uid,p)
-                  channels,by_index=channel_map(p,array(http.request(f'/api/channel/{uid}/{lid}'),'channels'),old_rows)
+                  live_rows=array(http.request(f'/api/channel/{uid}/{lid}'),'channels')
+                  usable=lambda rows:any(intnum(c.get('channelIndex')) is not None and sval(c.get('channelId')) not in ('','0') for c in rows)
+                  if not usable(live_rows):
+                      time.sleep(3)
+                      live_rows=array(http.request(f'/api/channel/{uid}/{lid}'),'channels')
+                  if not usable(live_rows) and key=='fubotv-portland-auburn--a-10005919':
+                      # Inventory and the first run both returned only channel ID 0.
+                      # Confirm the live same-ID/same-name OTT sibling before using it.
+                      http.cleanup(uid,lid);lid=None
+                      p=http.provider({**p,'deviceTypeCode':'O'})
+                      lid=http.lineup(uid,p)
+                      live_rows=array(http.request(f'/api/channel/{uid}/{lid}'),'channels')
+                      alias_raw=P.Path('channels/titantv/lineups/fubotv-portland-auburn--o-10005919.json')
+                      old_rows=json.loads(alias_raw.read_text(encoding='utf-8'))['response']['channels'] if alias_raw.exists() else []
+                      receipt.update(resolved_provider=p,source_lineup_key='fubotv-portland-auburn--o-10005919',source_alias=True,alias_reason='Native analog catalogue returned only a placeholder or no real channels twice; verified same-provider OTT sibling used. XML identifiers remain OTT.')
+                      lib.resolved_provider=p
+                      log('[SOURCE ALIAS]',receipt['alias_reason'])
+                  if not usable(live_rows):
+                      receipt['source_unavailable']=True
+                      raise RuntimeError('Source catalogue contains no real channels after retry; no fabricated guide')
+                  channels,by_index=channel_map(p,live_rows,old_rows)
                   log('[CHANNELS]',len(channels),'rows',len(by_index),'schedule indexes')
                   # FIRST: one bulk grid per local day, incl. preceding two calendar days.
                   for date in dates:
@@ -551,8 +595,12 @@ jobs:
                       existing_prior=prior.is_file()
                       if not any(x['airings'] for x in last_coverage):
                           raise RuntimeError('No future source programme data; previous guide preserved')
-                      if existing_prior and any(x.get('error') for x in grid_fail) and sum(x['airings']>0 for x in last_coverage)<days:
-                          raise RuntimeError('Incomplete requested dates after failed requests; previous guide preserved')
+                      if existing_prior and any(x.get('error') for x in grid_fail):
+                          old_dates={v['date'] for v in old_report.get('coverage',[]) if v.get('airings',0)>0}
+                          fresh_dates={v['date'] for v in last_coverage if v.get('airings',0)>0}
+                          failed_dates={v['date'] for v in grid_fail if v.get('error')}
+                          if (old_dates & failed_dates)-fresh_dates:
+                              raise RuntimeError('Transport failure removed previously covered dates; previous guide preserved')
                       guide_path,guide_count,retained=write_guide(lib,channels,by_index,out,int(now.timestamp()),end,cutoff,prior)
                       receipt.update(guide_file=str(guide_path),guide_programmes=guide_count,history_from_previous=retained,channels=len(channels),channel_indexes=len(by_index),coverage=last_coverage,grid_failures=grid_fail,weekly_failures=daily_fail,phase='schedule',stats=dict(STATS))
                       atomic_json(report,receipt)
@@ -590,8 +638,35 @@ jobs:
                                   daily_fail.append({'date':date.isoformat(),'missing_indexes':len(missing)+1,'error':str(e)[:160]});break
                               if len(failed)<=5:log('[WEEKLY DEFERRED]',date,idx,str(e)[:160])
                           lib.checkpoint()
-                      if failed:daily_fail.append({'date':date.isoformat(),'failed_indexes':sorted(failed)})
+                      if failed:
+                          unresolved=set()
+                          for idx in sorted(failed):
+                              if http.stopped.is_set() or time.monotonic()>=deadline:
+                                  unresolved.add(idx);continue
+                              try:
+                                  rr,_=collect_response(lib,http.schedule(uid,lid,date,idx=idx,count=1),'channel-seven-day',by_index,channels,cutoff,end)
+                                  if idx not in rr:unresolved.add(idx)
+                                  else:STATS['weekly_recovered_indexes']+=1
+                              except Exception:unresolved.add(idx)
+                              lib.checkpoint()
+                          if unresolved:daily_fail.append({'date':date.isoformat(),'failed_indexes':sorted(unresolved),'status':'unreturned or unavailable after retry'})
                       log('[WEEKLY]',date,'covered',len(by_index)-len(missing)-len(failed),'/',len(by_index))
+                  lib.checkpoint(True)
+                  original_grid_fail=list(grid_fail);grid_fail.clear();source_missing=[]
+                  for issue in original_grid_fail:
+                      date=dt.date.fromisoformat(issue['date'])
+                      if http.stopped.is_set() or time.monotonic()>=deadline:
+                          grid_fail.append(issue);continue
+                      try:
+                          returned,n=collect_response(lib,http.schedule(uid,lid,date),'grid',by_index,channels,cutoff,end)
+                          log('[GRID RETRY]',date,'indexes',len(returned),'events',n)
+                          missing_indexes=set(by_index)-returned
+                          if missing_indexes:source_missing.append({'date':date.isoformat(),'missing_indexes':len(missing_indexes)})
+                      except Exception as e:
+                          grid_fail.append({'date':date.isoformat(),'error':str(e)[:160]})
+                      lib.checkpoint()
+                  receipt['grid_source_unreturned_after_retry']=source_missing
+                  receipt['grid_retries']=len(original_grid_fail)
                   lib.checkpoint(True)
                   try:publish_current();guide_error=None
                   except Exception as e:guide_error=str(e);log('[FINAL GUIDE DEFERRED]',guide_error)
@@ -617,7 +692,7 @@ jobs:
                                   return (fp,rid,qidx,cid,qeid,raw),response,None
                               except Exception as e:
                                   last_error=str(e)[:160]
-                                  if last_error!='HTTP 404':break
+                                  if isinstance(e,StopProvider) or http.stopped.is_set():break
                           return row,None,last_error
                       with cf.ThreadPoolExecutor(max_workers=6) as ex:
                           for row,response,error in ex.map(get,batch):
@@ -650,7 +725,11 @@ jobs:
                   receipt.update(phase='finished',completed_at=dt.datetime.now(UTC).isoformat(),guide_file=str(guide_path) if guide_path else None,guide_programmes=guide_count,guide_error=guide_error,coverage=last_coverage,grid_failures=grid_fail,weekly_failures=daily_fail,cleanup_error=cleanup_error,provider_stop=fatal,stats=dict(STATS),programme_records=lib.db.execute('SELECT count(*) FROM records').fetchone()[0])
                   receipt['all_requested_dates_have_programmes']=len(last_coverage)==days and all(x['airings']>0 for x in last_coverage)
                   receipt['all_channels_full_day_coverage']=len(last_coverage)==days and all(x['channels_with_full_day_coverage']==x['total_schedule_indexes'] for x in last_coverage)
-                  receipt['collection_complete']=bool(guide_path and not guide_error and not grid_fail and not daily_fail and not cleanup_error and not fatal and receipt.get('detail_failed',0)==0 and receipt.get('detail_deferred',0)==0 and receipt['all_requested_dates_have_programmes'] and not STATS['bad_timestamps'] and not STATS['event_error'] and not STATS['missing_title'])
+                  receipt['last_source_date']=next((v['date'] for v in reversed(last_coverage) if v.get('airings',0)),None)
+                  receipt['source_reached_test_horizon']=bool(last_coverage and last_coverage[-1].get('airings',0))
+                  receipt['observed_future_dates']=sum(v.get('airings',0)>0 for v in last_coverage)
+                  receipt['auto_continue']=bool(guide_path and not fatal and not http.stopped.is_set() and (receipt.get('detail_deferred',0)>0 or (receipt['continuation']==0 and (receipt.get('detail_failed',0)>0 or grid_fail))))
+                  receipt['collection_complete']=bool(guide_path and not guide_error and not grid_fail and not daily_fail and not cleanup_error and not fatal and receipt.get('detail_failed',0)==0 and receipt.get('detail_deferred',0)==0 and not STATS['bad_timestamps'] and not STATS['event_error'] and not STATS['missing_title'])
                   atomic_json(report,receipt);lib.checkpoint(True,[report])
                   log('[FINAL RECEIPT]',compact({k:v for k,v in receipt.items() if k not in ('provider','coverage','detail_failure_examples','endpoints')}))
               # Honest partial coverage is not a transport failure. Return failure if the
@@ -661,3 +740,198 @@ jobs:
           if __name__=='__main__':main()
           PYTHON
           python -u "$RUNNER_TEMP/titantv-guide.py"
+      - name: Package local checkpoints and guide for the publishing queue
+        id: bundle
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/titantv-bundle.py" <<'PYTHON'
+          import hashlib, json, os, pathlib as P, subprocess, tarfile, tempfile
+          key=os.environ['TITAN_LINEUP_KEY']
+          root=P.Path.cwd()
+          tmp=P.Path(os.environ['RUNNER_TEMP'])
+          archive=tmp/'titantv-publish.tar.gz'
+          def allowed(path):
+              return (path in {f'guides/titantv/{key}.xml',f'guides/titantv/{key}.xml.gz',f'guides/titantv/{key}.receipt.json'}
+                      or (path.startswith(f'library-updates/titantv-{key}/') and path.endswith('.tar.gz') and len(P.PurePosixPath(path).parts)==3))
+          def digest(path):
+              with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          raw=subprocess.check_output(['git','diff','--cached','--name-status','--no-renames','-z']).decode().split('\0')
+          raw=[x for x in raw if x]
+          if len(raw)%2:raise RuntimeError('Invalid staged manifest')
+          files=[];deletions=[]
+          for status,rel in zip(raw[::2],raw[1::2]):
+              if not allowed(rel) or '..' in P.PurePosixPath(rel).parts:raise RuntimeError('Unexpected collection path '+rel)
+              path=root/rel
+              if status=='D':deletions.append(rel);continue
+              if status not in ('A','M') or not path.is_file() or path.is_symlink():raise RuntimeError('Unexpected staged file '+rel)
+              if path.stat().st_size>=95*1024*1024:raise RuntimeError('Oversized staged file '+rel)
+              files.append({'path':rel,'size':path.stat().st_size,'sha256':digest(path)})
+          if not files and not deletions:
+              print('::warning::No collected changes available to publish',flush=True)
+              raise SystemExit(0)
+          manifest={'key':key,'run_id':os.environ.get('GITHUB_RUN_ID','local'),'files':files,'deletions':deletions}
+          with tempfile.TemporaryDirectory(dir=tmp) as d:
+              m=P.Path(d)/'manifest.json';m.write_text(json.dumps(manifest,indent=2)+'\n')
+              with tarfile.open(archive.with_suffix('.tmp'),'w:gz',compresslevel=1) as tar:
+                  tar.add(m,arcname='manifest.json',recursive=False)
+                  for f in files:tar.add(root/f['path'],arcname='payload/'+f['path'],recursive=False)
+              archive.with_suffix('.tmp').replace(archive)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('bundle_ready=true\n')
+          print('[BUNDLE]',len(files),'files;',len(deletions),'deletions;',archive.stat().st_size,'bytes',flush=True)
+          PYTHON
+          python -u "$RUNNER_TEMP/titantv-bundle.py"
+      - name: Upload immutable publishing bundle
+        id: upload
+        continue-on-error: true
+        if: ${{ always() && steps.bundle.outputs.bundle_ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: titantv-publish-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-publish.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Retry publishing bundle upload if needed
+        id: upload_retry
+        if: ${{ always() && steps.bundle.outputs.bundle_ready == 'true' && steps.upload.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: titantv-publish-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-publish.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+  publish:
+    name: Publish queued TitanTV provider
+    needs: collect
+    if: ${{ always() && needs.collect.outputs.bundle_ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: titantv-provider-publish-${{ github.event.repository.default_branch }}
+      queue: max
+    steps:
+      - name: Checkout provider files only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /library-updates/titantv-dish-bangor--s-92415/
+            /guides/titantv/dish-bangor--s-92415.*
+            /channels/titantv/lineups/dish-bangor--s-92415.json
+      - name: Download collected bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: titantv-publish-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-inbox
+      - name: Publish only this provider on the latest branch head
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/titantv-publisher.py" <<'PYTHON'
+          import hashlib, json, os, pathlib as P, random, shutil, subprocess, tarfile, tempfile, time
+          key=os.environ['TITAN_LINEUP_KEY'];branch=os.environ['TARGET_BRANCH']
+          root=P.Path.cwd();tmp=P.Path(os.environ['RUNNER_TEMP'])
+          archive=tmp/'titantv-inbox/titantv-publish.tar.gz'
+          def log(*a):print(*a,flush=True)
+          def git(*args,check=True):return subprocess.run(['git',*args],check=check)
+          def allowed(path):
+              return (path in {f'guides/titantv/{key}.xml',f'guides/titantv/{key}.xml.gz',f'guides/titantv/{key}.receipt.json'}
+                      or (path.startswith(f'library-updates/titantv-{key}/') and path.endswith('.tar.gz') and len(P.PurePosixPath(path).parts)==3 and '..' not in P.PurePosixPath(path).parts))
+          def digest(path):
+              with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          def emit(**values):
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                  for k,v in values.items():f.write(f'{k}={v}\n')
+          def main():
+              report=f'guides/titantv/{key}.receipt.json'
+              with tempfile.TemporaryDirectory(dir=tmp) as d:
+                  staging=P.Path(d)
+                  with tarfile.open(archive,'r:gz') as tar:
+                      entries=tar.getmembers()
+                      if len({m.name for m in entries})!=len(entries):raise RuntimeError('Duplicate bundle entries')
+                      mm=tar.getmember('manifest.json')
+                      if not mm.isfile() or mm.size>10*1024*1024:raise RuntimeError('Invalid manifest')
+                      manifest=json.load(tar.extractfile(mm))
+                      if manifest.get('key')!=key or manifest.get('run_id')!=os.environ.get('GITHUB_RUN_ID','local'):raise RuntimeError('Bundle identity mismatch')
+                      files=manifest['files'];deletions=manifest['deletions']
+                      names=[f['path'] for f in files]+deletions
+                      if len(set(names))!=len(names) or any(not allowed(i) for i in names):raise RuntimeError('Invalid bundle paths')
+                      if any(not i.startswith('guides/titantv/') or i.endswith('.receipt.json') for i in deletions):raise RuntimeError('Invalid archive deletion')
+                      if set(m.name for m in entries)!={'manifest.json'}|{'payload/'+f['path'] for f in files}:raise RuntimeError('Bundle content mismatch')
+                      for item in files:
+                          rel=item['path'];m=tar.getmember('payload/'+rel)
+                          if not m.isfile() or m.size!=item['size'] or m.size>=95*1024*1024:raise RuntimeError('Invalid payload '+rel)
+                          target=staging/rel;target.parent.mkdir(parents=True,exist_ok=True)
+                          with tar.extractfile(m) as src,target.open('wb') as dst:shutil.copyfileobj(src,dst)
+                          if digest(target)!=item['sha256']:raise RuntimeError('Checksum mismatch '+rel)
+                  new_receipt=json.loads((staging/report).read_text()) if (staging/report).is_file() else {}
+                  if new_receipt and new_receipt.get('lineup_key')!=key:raise RuntimeError('Receipt lineup mismatch')
+                  git('config','user.name','github-actions[bot]');git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+                  # All TitanTV publisher jobs share a GitHub Actions queue (max 100).
+                  # Independently scheduled non-TitanTV writers may still update main.
+                  # Rebuild on the most recent branch head on every retry: never force
+                  # push, never rebase a shallow checkpoint chain, never stage foreign files.
+                  for attempt in range(1,21):
+                      try:
+                          git('fetch','--depth=1','--filter=blob:none','origin',branch)
+                          git('reset','--hard','FETCH_HEAD')
+                          if new_receipt and (root/report).is_file():
+                              old=json.loads((root/report).read_text())
+                              if old.get('generated_at','')>new_receipt.get('generated_at',''):
+                                  log('::warning::Newer provider receipt already published; stale bundle not applied')
+                                  emit(published='false',followup='false');return
+                          for f in files:
+                              rel=f['path'];target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
+                              # Immutable archival snapshots must never overwrite different data.
+                              if rel.startswith('library-updates/') and target.is_file() and digest(target)!=f['sha256']:
+                                  raise RuntimeError('Immutable archive collision '+rel)
+                              shutil.copyfile(staging/rel,target)
+                          for rel in deletions:(root/rel).unlink(missing_ok=True)
+                          stage_names=[f['path'] for f in files]
+                          for rel in deletions:
+                              if subprocess.run(['git','ls-files','--error-unmatch','--',rel],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:stage_names.append(rel)
+                          for i in range(0,len(stage_names),100):git('add','--sparse','-A','--',*stage_names[i:i+100])
+                          if git('diff','--cached','--quiet',check=False).returncode==0:
+                              log('[PUBLISH] Bundle already present')
+                          else:
+                              git('commit','-m',f'TitanTV {key} queued publication [skip ci]')
+                              git('push','origin','HEAD:refs/heads/'+branch)
+                          log('[PUBLISHED]',key,len(files),'files;',len(deletions),'deletions')
+                          emit(published='true',followup='true' if new_receipt.get('auto_continue') and new_receipt.get('continuation',0)<3 else 'false',anchor_date=new_receipt.get('anchor_date',''))
+                          return
+                      except subprocess.CalledProcessError as e:
+                          if attempt==20:raise
+                          delay=min(90,3*attempt)+random.uniform(0,3)
+                          log(f'[PUBLISH RETRY] {attempt}/20, retry in {delay:.1f}s')
+                          time.sleep(delay)
+                  raise RuntimeError('Queued publication exhausted retries; immutable artifact retained for rerun')
+          if __name__=='__main__':main()
+          PYTHON
+          python -u "$RUNNER_TEMP/titantv-publisher.py"
+      - name: Resume remaining backend detail requests after publishing
+        if: ${{ steps.publish.outputs.followup == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.days }}
+          DETAIL_SCOPE: ${{ inputs.detail_scope }}
+          CONTINUATION: ${{ inputs.continuation }}
+          ANCHOR_DATE: ${{ steps.publish.outputs.anchor_date }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          next=$((CONTINUATION + 1))
+          if (( next <= 3 )); then
+            gh workflow run titantv-dish-bangor--s-92415.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"               -f days="$DAYS" -f detail_scope="$DETAIL_SCOPE" -f continuation="$next" -f anchor_date="$ANCHOR_DATE"
+            echo "Queued detail continuation $next/3 after successful publication."
+          fi
