@@ -48,6 +48,10 @@ jobs:
       RETRY_FAILED: ${{ inputs.retry_failed || false }}
       PYTHONUNBUFFERED: '1'
       JOB_SECONDS: '15700'
+      LINEUP_WORKERS: '8'
+      TITAN_START_RPS: '2'
+      TITAN_MAX_RPS: '20'
+      CHECKPOINT_SECONDS: '300'
     steps:
       - name: Checkout only the nationwide inventory
         uses: actions/checkout@v4
@@ -67,7 +71,8 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/titantv-nationwide-inventory.py" <<'PYTHON'
-          import collections as C, csv, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, shutil, subprocess, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, zipfile
+          import collections as C, csv, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, shutil, subprocess, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, zipfile, threading, email.utils
+          from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
           from zoneinfo import ZoneInfo
           
           BASE='https://www.titantv.com'
@@ -128,40 +133,96 @@ jobs:
                   b=r.read(maxbytes+1)
               if len(b)>maxbytes:raise RuntimeError('Postal source too large')
               return b
+          class RequestGate:
+              # One shared budget for every guest, including reads, writes and cleanup.
+              # Never multiply rate limits by guest count.
+              def __init__(self,deadline,start=2.,ceiling=20.):
+                  if not .5<=start<=ceiling<=20.:raise ValueError('Invalid TitanTV rate settings')
+                  self.deadline=deadline;self.rate=start;self.ceiling=ceiling;self.next=0.
+                  self.lock=threading.Lock();self.stop_reason=None;self.blocked=False;self.calls=0
+                  self.last_change=time.monotonic();self.successes=0;self.cool_until=0.;self.strikes=0
+              def pause(self,reason,blocked=False):
+                  with self.lock:
+                      if not self.stop_reason:self.stop_reason=reason
+                      if blocked:self.blocked=True
+              def acquire(self,cleanup=False,finish=False):
+                  while True:
+                      with self.lock:
+                          t=time.monotonic()
+                          if self.stop_reason and (self.blocked or not cleanup):raise Stop(self.stop_reason)
+                          if t>=self.deadline and not (cleanup or finish):raise Stop('time budget reached')
+                          delay=max(self.next,self.cool_until)-t
+                          if delay<=0:
+                              self.next=t+1/self.rate;self.calls+=1;return
+                      time.sleep(min(.25,max(.001,delay)))
+              def success(self):
+                  with self.lock:
+                      t=time.monotonic()
+                      if t<self.cool_until or self.stop_reason:return
+                      self.successes+=1
+                      if t-self.last_change>=30 and self.successes>=60:
+                          old=self.rate;self.rate=min(self.ceiling,self.rate+1.)
+                          self.last_change=t;self.successes=0;self.strikes=0
+                          if self.rate!=old:log('[RATE INCREASE]',round(self.rate,2),'requests/sec')
+              def transient(self):
+                  # Prevent ramping while the service is returning errors.
+                  with self.lock:
+                      self.successes=0;self.last_change=time.monotonic()
+              def throttle(self,delay,exhausted=False):
+                  with self.lock:
+                      t=time.monotonic();self.successes=0;self.last_change=t
+                      # Concurrent responses from a single throttle episode count once.
+                      if t>=self.cool_until:
+                          self.rate=max(.5,self.rate/2);self.strikes+=1
+                      self.cool_until=max(self.cool_until,t+max(10,delay))
+                      log('[RATE BACKOFF]',round(self.rate,2),'requests/sec; cooldown',max(10,delay),'seconds')
+                      if exhausted or delay>120 or self.strikes>=3:
+                          self.stop_reason='HTTP 429 rate limit; manual resume after cooldown';self.blocked=True
+                          raise Stop(self.stop_reason)
+          
           class API:
-              def __init__(self,deadline,rate=2.0):
-                  self.deadline=deadline;self.rate=rate;self.next=0.;self.stop_reason=None;self.calls=0
+              def __init__(self,deadline,gate=None):
+                  self.deadline=deadline;self.gate=gate or RequestGate(deadline);self.finish=False
+              @property
+              def stop_reason(self):return self.gate.stop_reason
+              @stop_reason.setter
+              def stop_reason(self,value):self.gate.pause(value)
+              @property
+              def calls(self):return self.gate.calls
               def request(self,path,method='GET',payload=None,cleanup=False):
                   attempts=3 if method=='GET' and path!='/api/user/guest' else 1
                   headers={'User-Agent':'TitanTV-nationwide-inventory/1.0','Accept':'application/json','Referer':BASE+'/'}
                   data=None
                   if payload is not None:data=json.dumps(payload).encode();headers['Content-Type']='application/json'
                   for attempt in range(attempts):
-                      if self.stop_reason:raise Stop(self.stop_reason)
-                      if time.monotonic()>=self.deadline and not cleanup:raise Stop('time budget reached')
-                      time.sleep(max(0,self.next-time.monotonic()));self.next=time.monotonic()+1/self.rate;self.calls+=1
+                      self.gate.acquire(cleanup=cleanup,finish=self.finish)
                       try:
                           req=UR.Request(BASE+path,headers=headers,data=data,method=method)
                           with UR.build_opener(SafeRedirect({'www.titantv.com'})).open(req,timeout=40) as r:
                               raw=r.read(64*1024*1024+1)
                           if len(raw)>64*1024*1024:raise ValueError('API response too large')
-                          if method=='DELETE':return {}
+                          if method=='DELETE':self.gate.success();return {}
                           obj=json.loads(raw)
                           if not isinstance(obj,dict):raise ValueError('Unexpected API response')
                           if obj.get('errorCode') not in (None,0,'0'):
+                              self.gate.transient()
                               if str(obj.get('errorCode'))=='-1' and attempt+1<attempts:time.sleep(2**attempt);continue
                               raise RuntimeError('TitanTV error '+str(obj.get('errorCode')))
-                          return obj
+                          self.gate.success();return obj
                       except UE.HTTPError as e:
-                          if e.code in (401,403):self.stop_reason='HTTP '+str(e.code)+' access denied';raise Stop(self.stop_reason) from None
+                          if e.code in (401,403):
+                              self.gate.pause('HTTP '+str(e.code)+' access denied',blocked=True);raise Stop(self.stop_reason) from None
                           if e.code==429:
-                              try:delay=int(e.headers.get('Retry-After','30'))
-                              except ValueError:delay=30
-                              if attempt+1>=attempts or delay>120:
-                                  self.stop_reason='HTTP 429 rate limit; manual resume after cooldown';raise Stop(self.stop_reason) from None
-                              self.rate=max(.5,self.rate/2);self.next=max(self.next,time.monotonic()+max(10,delay));continue
+                              v=e.headers.get('Retry-After','30')
+                              try:delay=max(0,int(v))
+                              except (TypeError,ValueError):
+                                  try:delay=max(0,int(email.utils.parsedate_to_datetime(v).timestamp()-time.time())+1)
+                                  except (TypeError,ValueError,OverflowError):delay=30
+                              self.gate.throttle(delay,exhausted=attempt+1>=attempts);continue
+                          self.gate.transient()
                           if e.code not in (408,500,502,503,504) or attempt+1==attempts:raise RuntimeError('HTTP '+str(e.code)) from None
                       except (OSError,ValueError,TimeoutError):
+                          self.gate.transient()
                           if attempt+1==attempts:raise RuntimeError('Network or JSON failure') from None
                       time.sleep(2**attempt)
                   raise RuntimeError('Request failure')
@@ -190,7 +251,6 @@ jobs:
                           if attempt<2:time.sleep(1+attempt)
                       log('[LINEUP VERIFY FAILED]',p['providerName'],'observed rows=',len(observed))
                       raise RuntimeError('Created lineup not positively verified')
-                  except Stop:raise
                   except Exception:
                       # This is our verified anonymous guest, empty immediately
                       # before the PUT. Its sole new row belongs to this attempt,
@@ -237,7 +297,7 @@ jobs:
               def save(self,rel,obj):self._write(rel,put_json,obj)
               def csv(self,rel,fields,records):self._write(rel,csv_gz,fields,records)
               def push(self,label,force=False):
-                  if not self.dirty or not force and time.monotonic()-self.last<300:return
+                  if not self.dirty or not force and time.monotonic()-self.last<int(os.getenv('CHECKPOINT_SECONDS','300')):return
                   changed=sorted(self.dirty)
                   if not self.publish:self.dirty.clear();self.last=time.monotonic();return
                   # Work files live outside the checkout. Rebuild an ordinary fast-forward
@@ -461,6 +521,81 @@ jobs:
               st.save('recommended-scrape-plan.json.gz',{'status':'inventory-based provisional coverage plan; validate schedule availability and ambiguous channels before scraping','confirmed_lineups':selected,'candidate_only_additional_lineups':additional,'uncovered_confirmed':sorted(remaining),'uncovered_candidates':sorted(candidate_remaining)})
               return {'confirmed_station_keys':sum(v['kind']=='confirmed' for v in station.values()),'candidate_station_keys':sum(v['kind']=='candidate' for v in station.values()),'network_labels':len(networks),'broadcast_market_labels':len(markets),'inventoried_lineups':len(provider_sets),'recommended_confirmed_lineups':len(selected),'candidate_additional_lineups':len(additional),'unclassified_channel_rows':sum(c.get('unclassified',0) for c in provider_counts.values())}
           
+          def inventory_lineups(st,registry,ls,api,deadline,pending,workers):
+              # Only the coordinator writes files and pushes commits. Each worker
+              # exclusively owns one verified empty anonymous guest for its lifetime.
+              local=threading.local();stop=None;checkpoint_error=None;attempted=0;completed=0;source=iter(pending)
+              claimed_guests=set();claim_lock=threading.Lock()
+              def job(key,p):
+                  if api.stop_reason:raise Stop(api.stop_reason)
+                  if time.monotonic()>=deadline:raise Stop('time budget reached')
+                  worker=getattr(local,'api',None)
+                  if worker is None:
+                      worker=API(deadline,api.gate);local.api=worker
+                      try:
+                          uid=worker.guest()
+                          with claim_lock:
+                              if uid in claimed_guests:raise RuntimeError('Duplicate anonymous guest returned; refusing concurrent mutation')
+                              claimed_guests.add(uid)
+                          local.uid=uid
+                      except Stop:raise
+                      except Exception as e:
+                          worker.gate.pause('Lineup guest setup failure: '+str(e)[:150])
+                          raise Stop(worker.stop_reason) from None
+                  if time.monotonic()>=deadline:raise Stop('time budget reached')
+                  # Finish an already-started transaction at the normal deadline.
+                  # Hard access/rate-limit stops still block all requests.
+                  worker.finish=True
+                  try:return collect_lineup(worker,local.uid,key,p)
+                  except Stop as e:
+                      if str(e)!='time budget reached':worker.gate.pause(str(e))
+                      raise
+                  finally:worker.finish=False
+              def submit(pool,active):
+                  nonlocal attempted
+                  if stop or api.stop_reason or time.monotonic()>=deadline:return False
+                  try:key,p=next(source)
+                  except StopIteration:return False
+                  active[pool.submit(job,key,p)]=(key,p);attempted+=1;return True
+              log('[LINEUP PARALLEL]',workers,'workers; shared rate',api.gate.rate,'to',api.gate.ceiling,'requests/sec; pending',len(pending))
+              with ThreadPoolExecutor(max_workers=workers,thread_name_prefix='titan-lineup') as pool:
+                  active={}
+                  for _ in range(workers):
+                      if not submit(pool,active):break
+                  while active:
+                      done,_=wait(active,timeout=5,return_when=FIRST_COMPLETED)
+                      for f in done:
+                          key,p=active.pop(f);old=ls.get(key,{})
+                          try:
+                              data=f.result()
+                          except Stop as e:
+                              stop=api.stop_reason or stop or str(e)
+                              continue # Not an exhausted failure; resume next run.
+                          except Exception as e:
+                              ls[key]={'status':'error','attempts':old.get('attempts',0)+1,'error':str(e)[:200],'observed_at':now()}
+                          else:
+                              # Persist raw inventory BEFORE marking a lineup complete.
+                              st.save('lineups/'+key+'.json.gz',data)
+                              ls[key]={'status':data['status'],'attempts':old.get('attempts',0)+1,'real_channels':data['real_channel_count'],'observed_at':now()}
+                          completed+=1
+                          st.save('lineup-status.json.gz',ls)
+                          log('[LINEUP]',completed,'/',len(pending),p['providerName'],ls[key]['status'])
+                      # Drain every in-flight result before stopping. Checkpoints
+                      # also run while workers are waiting on network/cooldown.
+                      if checkpoint_error is None:
+                          try:st.push('lineup inventory')
+                          except Exception as e:
+                              checkpoint_error=e
+                              api.gate.pause('Checkpoint could not be pushed; preserving completed worker results')
+                      if api.stop_reason:stop=api.stop_reason
+                      elif time.monotonic()>=deadline and not stop:stop='time budget reached'
+                      while len(active)<workers:
+                          if not submit(pool,active):break
+              if checkpoint_error is not None:raise checkpoint_error
+              if api.stop_reason:stop=api.stop_reason
+              if stop:log('[LINEUPS PAUSED]',stop)
+              return attempted,stop
+          
           def run():
               branch=os.environ.get('TARGET_BRANCH','main');work=P.Path(os.environ['RUNNER_TEMP'])/'titantv-nationwide-work'
               st=Store(ROOT_PATH,work,branch,os.getenv('PUBLISH','true')=='true')
@@ -468,7 +603,10 @@ jobs:
               if limit<0:raise ValueError('ZIP_LIMIT must be nonnegative')
               seed=source_zips(st,refresh);registry=st.get('providers.json.gz',{});ls=st.get('lineup-status.json.gz',{})
               deadline=time.monotonic()+int(os.getenv('JOB_SECONDS','15700'))
-              api=API(deadline);stop=None;attempted=0;lineups_attempted=0
+              workers=int(os.getenv('LINEUP_WORKERS','8'))
+              if not 1<=workers<=12:raise ValueError('LINEUP_WORKERS must be 1..12')
+              gate=RequestGate(deadline,float(os.getenv('TITAN_START_RPS','2')),float(os.getenv('TITAN_MAX_RPS','20')))
+              api=API(deadline,gate);stop=None;attempted=0;lineups_attempted=0
               pending_count=0;successful_zip=0;failed_zip=0;empty_zip=0
               allprefix=C.defaultdict(list)
               for z in seed['zips']:allprefix[z[:3]].append(z)
@@ -503,7 +641,7 @@ jobs:
                               except Exception as e:rec={'status':'error','error':str(e)[:200],'observed_at':now(),'provider_refs':prior.get('provider_refs',[]),'invalid_provider_rows':prior.get('invalid_provider_rows',[])}
                               rec['attempts']=prior.get('attempts',0)+1;d[z]=rec;unflushed+=1
                               if attempted%100==0:log('[ZIP DISCOVERY]',attempted,'this run;',len(registry),'unique provider payloads')
-                              if unflushed>=50 or time.monotonic()-st.last>=300:
+                              if unflushed>=50 or time.monotonic()-st.last>=int(os.getenv('CHECKPOINT_SECONDS','300')):
                                   st.save(rel,d);st.save('providers.json.gz',registry);unflushed=0;st.push('ZIP discovery')
                       finally:
                           if unflushed:st.save(rel,d);st.save('providers.json.gz',registry)
@@ -523,22 +661,10 @@ jobs:
                   try:
                       pending=[(k,p) for k,p in registry.items() if ls.get(k,{}).get('status') not in ('collected','no_real_channels') and ls.get(k,{}).get('attempts',0)<3]
                       pending.sort(key=lambda x:(not is_broadcast(x[1]),x[1]['providerName'],x[0]))
-                      uid=api.guest() if pending else None
-                      for key,p in pending:
-                          if api.stop_reason:raise Stop(api.stop_reason)
-                          if time.monotonic()>=deadline:raise Stop('time budget reached')
-                          old=ls.get(key,{});lineups_attempted+=1
-                          try:
-                              data=collect_lineup(api,uid,key,p)
-                              st.save('lineups/'+key+'.json.gz',data)
-                              ls[key]={'status':data['status'],'attempts':old.get('attempts',0)+1,'real_channels':data['real_channel_count'],'observed_at':now()}
-                          except Stop:raise
-                          except Exception as e:
-                              ls[key]={'status':'error','attempts':old.get('attempts',0)+1,'error':str(e)[:200],'observed_at':now()}
-                          log('[LINEUP]',lineups_attempted,'/',len(pending),p['providerName'],ls[key]['status'])
-                          st.save('lineup-status.json.gz',ls);st.push('lineup inventory')
+                      lineups_attempted,stop=inventory_lineups(st,registry,ls,api,deadline,pending,workers)
                   except Stop as e:stop=str(e);log('[LINEUPS PAUSED]',stop)
-                  except Exception as e:stop='Lineup setup/checkpoint failure: '+str(e)[:200];log('[LINEUPS PAUSED]',stop)
+                  except Exception as e:
+                      log('[LINEUP COORDINATOR FAILED]',str(e)[:200]);raise
               if api.stop_reason:stop=api.stop_reason
               st.save('providers.json.gz',registry);st.save('lineup-status.json.gz',ls);st.push('raw inventory',True)
               lcounts=C.Counter(ls.get(k,{}).get('status','pending') for k in registry)
@@ -549,7 +675,7 @@ jobs:
               complete=unseen==0 and not counts['error'] and not counts['invalid_provider_rows'] and not lcounts['error'] and not lcounts['pending']
               more=retryable>0 or lretry>0
               paused=bool(stop and stop!='time budget reached')
-              report={'source':'TitanTV','phase':'inventory only; no programme requests and no programme library writes','at':now(),'postal_sources':seed['sources'],'seed_zip_count':len(seed['zips']),'zip_status':dict(counts),'unseen_zip_codes':unseen,'retryable_zip_codes':retryable,'distinct_provider_payloads':len(registry),'lineup_status':dict(lcounts),'retryable_lineups':lretry,'this_run_zip_attempts':attempted,'this_run_lineup_attempts':lineups_attempted,'this_run_api_calls':api.calls,'pause_reason':stop,'complete':complete,'more_retryable_work':more,'classification_caveat':'Unclassified rows are retained; candidates need verification. ZIP-state association is not station license state or subscription entitlement. Public postal seed is not proof of every TitanTV-supported ZIP.','index':index}
+              report={'source':'TitanTV','phase':'inventory only; no programme requests and no programme library writes','at':now(),'postal_sources':seed['sources'],'seed_zip_count':len(seed['zips']),'zip_status':dict(counts),'unseen_zip_codes':unseen,'retryable_zip_codes':retryable,'distinct_provider_payloads':len(registry),'lineup_status':dict(lcounts),'retryable_lineups':lretry,'this_run_zip_attempts':attempted,'this_run_lineup_attempts':lineups_attempted,'this_run_api_calls':api.calls,'lineup_workers':workers,'final_request_rate':round(gate.rate,2),'pause_reason':stop,'complete':complete,'more_retryable_work':more,'classification_caveat':'Unclassified rows are retained; candidates need verification. ZIP-state association is not station license state or subscription entitlement. Public postal seed is not proof of every TitanTV-supported ZIP.','index':index}
               st.receipt(report);st.push('indexed nationwide results',True)
               log('[FINAL RECEIPT]',compact(report))
               out_value('continue','true' if more and not paused and limit==0 and os.getenv('AUTO_CONTINUE','true')=='true' else 'false')
