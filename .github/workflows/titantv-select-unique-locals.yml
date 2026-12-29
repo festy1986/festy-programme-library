@@ -1,0 +1,297 @@
+name: TitanTV - Select Unique Local Feeds
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/titantv-select-unique-locals.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: titantv-select-unique-locals
+  cancel-in-progress: false
+
+jobs:
+  select-locals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout completed TitanTV inventory
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+          sparse-checkout: |
+            /channels/titantv-nationwide-locals/
+            /channels/titantv-master/
+            /channels/titantv-selected-locals/
+          sparse-checkout-cone-mode: false
+      - name: Record source revision
+        shell: bash
+        run: |
+          git rev-parse HEAD:channels/titantv-nationwide-locals > "$RUNNER_TEMP/titan-master-source-tree"
+          git rev-parse HEAD:channels/titantv-master > "$RUNNER_TEMP/titan-master-catalogue-tree"
+      - name: Filter distinct local programming feeds offline
+        id: build
+        shell: bash
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/titantv-filter-locals.py" <<'PYTHON'
+          import collections as C,csv,gzip,hashlib,io,json,os,pathlib as P,re,unicodedata,shutil,itertools
+          csv.field_size_limit(64*1024*1024)
+          RAW=P.Path(os.environ.get('RAW_DIR','channels/titantv-nationwide-locals'))
+          MASTER=P.Path(os.environ.get('MASTER_DIR','channels/titantv-master'))
+          OUT=P.Path(os.environ.get('FILTER_OUT',str(P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'titantv-selected-locals-output')))
+          SOURCE_FIELDS=['local_feed_id','source_master_id','legacy_station_key','lineup_key','provider_id','device_type','provider_name','channel_id','channel_index','major','minor','call_sign','network','display_name','site_id','source_row','is_primary']
+          FINAL_FIELDS=['local_feed_id','station_callsign','subchannel','network','broadcast_major','source_master_ids','legacy_station_keys','call_signs','display_names','channel_ids','broadcast_markets','associated_zip_count','associated_states','lineup_count','source_row_count','primary_lineup_key','primary_provider_id','primary_device_type','primary_provider_name','primary_channel_id','primary_channel_index','primary_call_sign','primary_site_id','primary_source_row','primary_format','selection_status']
+          def log(*a):print(*a,flush=True)
+          def readcsv(p):
+              with gzip.open(p,'rt',encoding='utf-8',newline='') as f:yield from csv.DictReader(f)
+          def csvfile(p,fields,rows):
+              p.parent.mkdir(parents=True,exist_ok=True)
+              with p.open('wb') as raw,gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0,compresslevel=6) as z,io.TextIOWrapper(z,encoding='utf-8',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(rows)
+          def readjson(p):
+              return json.loads(gzip.decompress(p.read_bytes()) if p.suffix=='.gz' else p.read_bytes())
+          def put(p,v):
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+          def norm(v):return re.sub(r'\s+',' ',unicodedata.normalize('NFC',v or '').strip()).casefold()
+          def makekey(members):
+              if len(members)==1:return members[0]
+              return 'feed-'+hashlib.sha256(json.dumps(sorted(members),separators=(',',':')).encode()).hexdigest()[:32]
+          # A station token is not a network name. Keep full callsign root and explicit
+          # digital subchannel; never strip arbitrary endings or merge by network alone.
+          TOKEN=re.compile(r'^([KW][A-Z0-9]{2,6})(?:[-_](DT|HD|SD|NG|NC|TV|LD|CD|LP|ATSC3)(\d{1,2})?)?$')
+          def token(v):
+              q=(v or '').strip().upper().split()
+              if not q:return None
+              m=TOKEN.fullmatch(q[0].strip('.,:()'))
+              if not m:return None
+              return m.group(1),m.group(2) or '',int(m.group(3)) if m.group(3) else None
+          def format_of(r):
+              a=token(r['call_sign']);b=token(r['display_name'])
+              types={x[1] for x in (a,b) if x}
+              if types&{'NG','NC','ATSC3'}:return 'nextgen'
+              if 'HD' in types:return 'hd'
+              if 'SD' in types:return 'sd'
+              if types&{'DT','LD','CD'}:return 'digital'
+              return 'unspecified'
+          def identity(r):
+              call=token(r['call_sign']);display=token(r['display_name'])
+              roots={x[0] for x in (call,display) if x}
+              if len(roots)!=1:return None,'missing or conflicting station callsign'
+              if not re.fullmatch(r'\d+',r['major']) or not re.fullmatch(r'\d+',r['minor']):return None,'missing explicit OTA major/minor'
+              major=int(r['major']);minor=int(r['minor']);sub=minor or 1
+              explicit={x[2] for x in (call,display) if x and x[2] is not None}
+              if explicit and explicit!={sub}:return None,'callsign subchannel disagrees with OTA minor'
+              nw=norm(r['network'])
+              if not nw:return None,'missing network label'
+              return (next(iter(roots)),major,sub,nw),''
+          def run():
+              rawreceipt=readjson(RAW/'receipt.json');mreceipt=readjson(MASTER/'receipt.json')
+              if not rawreceipt.get('complete') or not mreceipt.get('complete') or mreceipt['source_receipt_at']!=rawreceipt['at']:raise RuntimeError('Master does not correspond to completed raw inventory')
+              providers={r['lineup_key']:r for r in readcsv(RAW/'provider-lineups.csv.gz')}
+              cross={r['legacy_station_key']:r for r in readcsv(MASTER/'legacy-station-crosswalk.csv.gz')}
+              localmaster={r['master_id']:r for r in readcsv(MASTER/'master-local-stations.csv.gz')}
+              candmaster={r['master_id']:r for r in readcsv(MASTER/'local-station-candidates.csv.gz')}
+              if len(localmaster)!=mreceipt['master_identity_counts']['confirmed'] or len(candmaster)!=mreceipt['master_identity_counts']['candidate'] or len(providers)!=rawreceipt['distinct_provider_payloads']:raise RuntimeError('Master count mismatch')
+              if {x['master_id'] for x in cross.values() if x['classification']=='confirmed'}!=set(localmaster):raise RuntimeError('Missing local crosswalk')
+              obs=C.defaultdict(set);markets=C.defaultdict(set);problems=C.defaultdict(set);ota_rows=0
+              # Every confirmed group must have actual OTA evidence. Work only from saved
+              # broadcast rows, not cable channel numbers or ZIP-level network labels.
+              for k,p in providers.items():
+                  if p['device_type'].upper()!='B':continue
+                  for r in readcsv(RAW/'by-provider'/f'{k}.csv.gz'):
+                      if r['classification']!='confirmed':continue
+                      mid=cross[r['station_key']]['master_id'];sig,err=identity(r)
+                      if sig:obs[mid].add(sig)
+                      else:problems[mid].add(err)
+                      markets[mid].add(p['provider_name']);ota_rows+=1
+              if set(markets)!=set(localmaster):raise RuntimeError('Not every confirmed master has OTA evidence')
+              parent={k:k for k in localmaster}
+              def find(a):
+                  while parent[a]!=a:parent[a]=parent[parent[a]];a=parent[a]
+                  return a
+              def union(a,b):
+                  a,b=find(a),find(b)
+                  if a!=b:parent[max(a,b)]=min(a,b)
+              # Station root + logical subchannel + confirmed network, not the market,
+              # virtual channel number, provider or ZIP. This collapses the very same
+              # station carried in several markets while keeping different affiliates.
+              def service_signature(v):return (v[0],v[2],v[3])
+              service_obs={k:{service_signature(x) for x in v} for k,v in obs.items()}
+              eligible={k:next(iter(v)) for k,v in service_obs.items() if len(v)==1 and not problems[k]}
+              buckets=C.defaultdict(list)
+              for k,sig in eligible.items():buckets[sig].append(k)
+              for ids in buckets.values():
+                  for a in ids[1:]:union(ids[0],a)
+              groups=C.defaultdict(list)
+              for mid in sorted(localmaster):groups[find(mid)].append(mid)
+              select={};feeds={}
+              for members in groups.values():
+                  fid=makekey(members);sigs=set().union(*(service_obs.get(k,set()) for k in members))
+                  sig=next(iter(sigs)) if len(sigs)==1 and all(k in eligible for k in members) else None
+                  majors={x[1] for k in members for x in obs[k]}
+                  feeds[fid]={'members':members,'sig':sig,'majors':majors,'legacy':set(),'calls':set(),'names':set(),'ids':set(),'networks':set(),'markets':set().union(*(markets[k] for k in members)),'lineups':0,'rows':0,'zips':0,'states':set(),'state_zip_counts':C.Counter(),'best':None,'rank':None}
+                  for mid in members:select[mid]=fid
+              # Preserve unresolved alias candidates rather than count them as definite
+              # duplicates. These may require human or schedule-level confirmation later.
+              review=[]
+              for mid in sorted(localmaster):
+                  if mid not in eligible:
+                      reason='; '.join(sorted(problems[mid])) or 'conflicting OTA identity observations'
+                      review.append({'source_master_id':mid,'local_feed_id':select[mid],'reason':reason,'observed_signatures':json.dumps(sorted(obs[mid]),ensure_ascii=False),'broadcast_markets':'|'.join(sorted(markets[mid]))})
+              byservice=C.defaultdict(set)
+              for mid,sig in eligible.items():byservice[sig[:2]].add(select[mid])
+              for (root,sub),fids in sorted(byservice.items()):
+                  if len(fids)>1:
+                      for fid in sorted(fids):
+                          for mid in feeds[fid]['members']:
+                              review.append({'source_master_id':mid,'local_feed_id':fid,'reason':'station/subchannel has conflicting network labels; retained separately pending verification','observed_signatures':json.dumps(sorted(obs[mid]),ensure_ascii=False),'broadcast_markets':'|'.join(sorted(markets[mid]))})
+              csvfile(OUT/'local-identity-review.csv.gz',['source_master_id','local_feed_id','reason','observed_signatures','broadcast_markets'],review)
+              log('[FILTER GROUPS]',len(localmaster),'confirmed master identities ->',len(feeds),'selected local feeds;',len(localmaster)-len(feeds),'format/alias duplicates merged')
+              def rank(r):
+                  # Inventory-based choice only: prefer ordinary OTA programming feed over
+                  # NextGen/SD/cable. No claim about best programme metadata yet.
+                  fmt=format_of(r);quality={'hd':0,'digital':1,'unspecified':2,'sd':3,'nextgen':4}[fmt]
+                  return (0 if r['device_type'].upper()=='B' else 1,quality,-sum(bool(r[x].strip()) for x in ('call_sign','network','display_name','logo_url')),r['lineup_key'],int(r['source_row']))
+              def iter_local(k):
+                  for r in readcsv(RAW/'by-provider'/f'{k}.csv.gz'):
+                      if r['classification'] not in ('confirmed','candidate'):continue
+                      x=cross.get(r['station_key'])
+                      if not x or x['classification']!=r['classification']:raise RuntimeError('Source crosswalk mismatch')
+                      yield r,x['master_id']
+              # Primary ranking and source counts. Every confirmed and candidate
+              # association remains in the raw/master files, whether selected or excluded.
+              counted=C.Counter();candidate_sources=C.Counter()
+              for i,k in enumerate(sorted(providers),1):
+                  seen=set()
+                  for r,mid in iter_local(k):
+                      counted[r['classification']]+=1
+                      if r['classification']=='candidate':
+                          candidate_sources[mid]+=1;continue
+                      fid=select[mid];s=feeds[fid];s['rows']+=1
+                      if fid not in seen:s['lineups']+=1;seen.add(fid)
+                      s['legacy'].add(r['station_key'])
+                      for target,field in [('calls','call_sign'),('names','display_name'),('ids','channel_id'),('networks','network')]:
+                          if r[field].strip():s[target].add(r[field])
+                      q=rank(r)
+                      if s['rank'] is None or q<s['rank']:s['rank']=q;s['best']=r.copy()
+                  if i%1000==0:log('[SOURCE SELECTION]',i,'/',len(providers),'lineups')
+              if counted['confirmed']!=mreceipt['row_classifications']['confirmed'] or counted['candidate']!=mreceipt['row_classifications']['candidate']:raise RuntimeError('Source association count mismatch')
+              if set(candidate_sources)!=set(candmaster):raise RuntimeError('Candidate associations missing')
+              if any(not s['best'] for s in feeds.values()):raise RuntimeError('A selected feed lacks a provider source')
+              # Map each ZIP using the already published station-key associations. This is
+              # provider lineup association, not a promise of physical reception.
+              zcount=0;zwith=0;candidate_zip_count=C.Counter();zip_by_state=C.Counter();covered_zip_by_state=C.Counter();uncovered_zip=[]
+              zfields=['zip','state','city','local_feed_count','candidate_count','local_feed_ids','candidate_master_ids']
+              def ziprows(files):
+                  nonlocal zcount,zwith
+                  for p in files:
+                      for row in readcsv(p):
+                          ids=set();cands=set()
+                          for old in filter(None,row['station_keys'].split('|')):
+                              v=cross.get(old)
+                              if not v:raise RuntimeError('ZIP contains unknown station key '+old)
+                              if v['classification']=='confirmed':ids.add(select[v['master_id']])
+                              else:cands.add(v['master_id'])
+                          zcount+=1;zwith+=bool(ids);zip_by_state[row['state']]+=1;covered_zip_by_state[row['state']]+=bool(ids)
+                          if not ids:uncovered_zip.append({'zip':row['zip'],'state':row['state'],'city':row['city'],'candidate_count':len(cands)})
+                          for fid in ids:
+                              feeds[fid]['zips']+=1;feeds[fid]['states'].add(row['state']);feeds[fid]['state_zip_counts'][row['state']]+=1
+                          candidate_zip_count.update(cands)
+                          yield {'zip':row['zip'],'state':row['state'],'city':row['city'],'local_feed_count':len(ids),'candidate_count':len(cands),'local_feed_ids':'|'.join(sorted(ids)),'candidate_master_ids':'|'.join(sorted(cands))}
+              prefixfiles=C.defaultdict(list)
+              for p in sorted((RAW/'by-zip').glob('*.csv.gz')):prefixfiles[p.name[0]].append(p)
+              for n in range(10):csvfile(OUT/'zip-coverage'/f'{n}.csv.gz',zfields,ziprows(prefixfiles[str(n)]))
+              if zcount!=rawreceipt['seed_zip_count']:raise RuntimeError('ZIP count mismatch')
+              def finalrow(fid):
+                  s=feeds[fid];b=s['best'];sig=s['sig']
+                  return {'local_feed_id':fid,'station_callsign':sig[0] if sig else '', 'broadcast_major':'|'.join(str(x) for x in sorted(s['majors'])), 'subchannel':sig[1] if sig else '', 'network':sig[2].upper() if sig else '|'.join(sorted(s['networks'])),'source_master_ids':'|'.join(s['members']),'legacy_station_keys':'|'.join(sorted(s['legacy'])),'call_signs':'|'.join(sorted(s['calls'])),'display_names':'|'.join(sorted(s['names'])),'channel_ids':'|'.join(sorted(s['ids'])),'broadcast_markets':'|'.join(sorted(s['markets'])),'associated_zip_count':s['zips'],'associated_states':'|'.join(sorted(s['states'])),'lineup_count':s['lineups'],'source_row_count':s['rows'],'primary_lineup_key':b['lineup_key'],'primary_provider_id':b['provider_id'],'primary_device_type':b['device_type'],'primary_provider_name':b['provider_name'],'primary_channel_id':b['channel_id'],'primary_channel_index':b['channel_index'],'primary_call_sign':b['call_sign'],'primary_site_id':b['site_id'],'primary_source_row':b['source_row'],'primary_format':format_of(b),'selection_status':'selected_metadata_untested' if sig else 'selected_separately_identity_review'}
+              csvfile(OUT/'selected-local-feeds.csv.gz',FINAL_FIELDS,(finalrow(k) for k in sorted(feeds)))
+              # State lists are availability views; a border affiliate may cover multiple
+              # states but still has exactly one nationwide primary programme request.
+              state_feed_counts=C.Counter()
+              for state in sorted(zip_by_state):
+                  if not re.fullmatch(r'[A-Z]{2}',state):raise RuntimeError('Unexpected postal state '+state)
+                  keys=[k for k,v in sorted(feeds.items()) if v['state_zip_counts'][state]>0]
+                  state_feed_counts[state]=len(keys)
+                  csvfile(OUT/'by-state'/f'{state}.csv.gz',FINAL_FIELDS+['state','state_associated_zip_count'],(dict(finalrow(k),state=state,state_associated_zip_count=feeds[k]['state_zip_counts'][state]) for k in keys))
+              csvfile(OUT/'state-coverage-summary.csv.gz',['state','unique_local_feeds','postal_zip_count','zips_with_selected_locals','zips_without_selected_locals'],({'state':state,'unique_local_feeds':state_feed_counts[state],'postal_zip_count':zip_by_state[state],'zips_with_selected_locals':covered_zip_by_state[state],'zips_without_selected_locals':zip_by_state[state]-covered_zip_by_state[state]} for state in sorted(zip_by_state)))
+              csvfile(OUT/'zips-without-confirmed-locals.csv.gz',['zip','state','city','candidate_count'],uncovered_zip)
+          
+              csvfile(OUT/'master-to-selected-crosswalk.csv.gz',['source_master_id','local_feed_id'],({'source_master_id':mid,'local_feed_id':fid} for mid,fid in sorted(select.items())))
+              # Row-level alternate sources, sharded so no duplicate provider information
+              # is lost when selecting one preferred schedule entry.
+              byprefix=C.defaultdict(list)
+              for k in sorted(providers):byprefix[hashlib.sha256(k.encode()).hexdigest()[0]].append(k)
+              sources_written=0
+              def source_rows(keys):
+                  nonlocal sources_written
+                  for k in keys:
+                      for r,mid in iter_local(k):
+                          if r['classification']!='confirmed':continue
+                          fid=select[mid];b=feeds[fid]['best'];sources_written+=1
+                          yield dict(r,local_feed_id=fid,source_master_id=mid,legacy_station_key=r['station_key'],is_primary='true' if (k,r['source_row'])==(b['lineup_key'],b['source_row']) else 'false')
+              for c in '0123456789abcdef':csvfile(OUT/'alternate-providers'/f'{c}.csv.gz',SOURCE_FIELDS,source_rows(byprefix[c]))
+              if sources_written!=counted['confirmed']:raise RuntimeError('Alternate sources count mismatch')
+              candidate_fields=list(next(iter(candmaster.values())).keys()) if candmaster else ['master_id','classification']
+              csvfile(OUT/'candidate-local-review.csv.gz',candidate_fields+['associated_zip_count','source_association_count','selection_status'],(dict(v,associated_zip_count=candidate_zip_count[k],source_association_count=candidate_sources[k],selection_status='unverified_not_selected') for k,v in sorted(candmaster.items())))
+              # Exact primary channel requests for later schedule scraper, separate from
+              # original inventory. Only these rows are targets, not every channel in a lineup.
+              primary=C.defaultdict(list)
+              for fid,s in sorted(feeds.items()):
+                  b=s['best'];primary[b['lineup_key']].append({'local_feed_id':fid,'channel_id':b['channel_id'],'channel_index':b['channel_index'],'site_id':b['site_id'],'source_row':b['source_row'],'provider_id':b['provider_id'],'device_type':b['device_type']})
+              put(OUT/'selected-channel-requests.json',{'status':'inventory-selected primary sources, programme metadata untested','lineups':[{'lineup_key':k,'channels':v} for k,v in sorted(primary.items())]})
+              summary={'complete':True,'source_inventory_at':rawreceipt['at'],'input_confirmed_master_identities':len(localmaster),'selected_local_feeds':len(feeds),'duplicate_master_ids_consolidated':len(localmaster)-len(feeds),'unverified_local_candidates_retained_separately':len(candmaster),'identity_review_rows':len(review),'source_local_associations':counted['confirmed'],'source_candidate_associations':counted['candidate'],'associated_zip_codes':zcount,'zip_codes_with_selected_locals':zwith,'zip_codes_without_selected_locals':zcount-zwith,'state_list_count':len(zip_by_state),'selected_primary_lineups':len(primary),'selected_primary_channel_requests':len(feeds),'excluded_nonlocal_master_identities':mreceipt['master_identity_counts'].get('unclassified',0),'raw_and_master_unchanged':True,'programme_requests':0,'caveat':'Same verified station root, logical subchannel and network are conservative simulcast evidence across markets and virtual channel numbers, not programme-schedule confirmation. Uncertain confirmed stations stay separate; unverified candidates stay in review. Primary source chosen by inventory, not metadata quality.'}
+              put(OUT/'receipt.json',summary);log('[FILTER RECEIPT]',json.dumps(summary,sort_keys=True))
+          if __name__=='__main__':run()
+          PYTHON
+          python3 "$RUNNER_TEMP/titantv-filter-locals.py"
+      - name: Publish only the selected local feeds
+        id: publish
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in $(seq 1 15); do
+            if git fetch --depth=1 --filter=blob:none origin "$TARGET_BRANCH"; then
+              if [ "$(git rev-parse FETCH_HEAD:channels/titantv-nationwide-locals)" != "$(cat "$RUNNER_TEMP/titan-master-source-tree")" ] || [ "$(git rev-parse FETCH_HEAD:channels/titantv-master)" != "$(cat "$RUNNER_TEMP/titan-master-catalogue-tree")" ]; then
+                echo '::error::Source inventory changed during build; rerun against its new revision.'
+                exit 1
+              fi
+              git reset --hard FETCH_HEAD
+              mkdir -p channels/titantv-selected-locals
+              cp -a "$RUNNER_TEMP/titantv-selected-locals-output/." channels/titantv-selected-locals/
+              git add --sparse -- channels/titantv-selected-locals/
+              if git diff --cached --quiet; then
+                echo 'Selected local catalogue already current.'
+                exit 0
+              fi
+              git diff --cached --name-only | python3 -c "import sys; assert all(x.startswith('channels/titantv-selected-locals/') for x in sys.stdin.read().splitlines())"
+              git commit -m 'TitanTV: publish selected unique local feeds [skip ci]'
+              if git push origin "HEAD:refs/heads/$TARGET_BRANCH"; then
+                echo '[SELECTED LOCALS PUBLISHED]'
+                exit 0
+              fi
+            fi
+            sleep $((attempt * 2))
+          done
+          echo '::error::Could not publish selected locals; recovery artifact retained.'
+          exit 1
+      - name: Preserve generated local selection if publication fails
+        if: ${{ failure() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: titantv-selected-locals-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/titantv-selected-locals-output/
+          retention-days: 7
+          if-no-files-found: error
+
