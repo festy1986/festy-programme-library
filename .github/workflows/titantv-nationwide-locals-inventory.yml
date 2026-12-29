@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/titantv-nationwide-inventory.py" <<'PYTHON'
-          import collections as C, csv, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, shutil, subprocess, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, zipfile, threading, email.utils
+          import collections as C, csv, datetime as dt, gzip, hashlib, io, json, os, pathlib as P, re, shutil, subprocess, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, zipfile, threading, email.utils, unicodedata
           from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
           from zoneinfo import ZoneInfo
           
@@ -87,6 +87,43 @@ jobs:
           def compact(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True)
           def hashed(x):return hashlib.sha256(compact(x).encode()).hexdigest()[:32]
           def code(x):return str(x or '').strip()
+          # Conservative display-name normalization only. Provider ID and device
+          # type must still agree; no fuzzy matching, substring or ID-only fallback.
+          IDENTITY_RECOVERY_REVISION='lineup-name-normalization-v1'
+          def norm_lineup_name(value):
+              if not isinstance(value,str):return ''
+              x=unicodedata.normalize('NFKC',value).casefold()
+              x=x.translate(str.maketrans({'–':'-','—':'-','−':'-','‐':'-','‑':'-','‘':"'",'’':"'",'“':'"','”':'"'}))
+              x=re.sub(r'\s+',' ',x).strip()
+              return re.sub(r'\s*([/,:;\-])\s*',r'\1',x)
+          def lineup_identity_details(p,observed):
+              expected={'provider_id':str(p['providerId']),'device_type':code(p['deviceTypeCode']).upper(),'name':p['providerName']}
+              actual=[]
+              for row in observed:
+                  a={'provider_id':str(row.get('providerId')),'device_type':code(row.get('deviceTypeCode') or row.get('deviceType')).upper(),'name':row.get('lineupName')}
+                  a['provider_id_match']=a['provider_id']==expected['provider_id']
+                  a['device_type_match']=bool(a['device_type']) and a['device_type']==expected['device_type']
+                  a['exact_name_match']=a['name']==expected['name']
+                  a['normalized_name_match']=bool(norm_lineup_name(a['name'])) and norm_lineup_name(a['name'])==norm_lineup_name(expected['name'])
+                  actual.append(a)
+              return {'expected':expected,'returned':actual,'observed_rows':len(observed)}
+          def lineup_matches(details):
+              return details['observed_rows']==1 and all(details['returned'][0][k] for k in ('provider_id_match','device_type_match','normalized_name_match'))
+          def retryable_lineup(status):
+              return status.get('status') not in ('collected','no_real_channels') and not status.get('identity_retry_blocked',False) and status.get('attempts',0)<3
+          def reopen_identity_failures(registry,statuses,manual=False):
+              reopened=0
+              for key,rec in statuses.items():
+                  if key not in registry or rec.get('status')!='error':continue
+                  exhausted=rec.get('attempts',0)>=3 or rec.get('identity_retry_blocked',False)
+                  if not exhausted:continue
+                  if not manual and rec.get('identity_recovery_revision')==IDENTITY_RECOVERY_REVISION:continue
+                  rec['legacy_attempts']=rec.get('attempts',0)
+                  rec['identity_recovery_revision']=IDENTITY_RECOVERY_REVISION
+                  rec['attempts']=0
+                  rec.pop('identity_retry_blocked',None)
+                  reopened+=1
+              return reopened
           def valid_zip(x):return bool(re.fullmatch(r'[0-9]{5}',str(x)))
           def slug(x):return (re.sub(r'[^a-z0-9]+','-',str(x).lower()).strip('-')[:60] or 'unknown')+'-'+hashed(str(x))[:10]
           def valid_id(x):return x is not None and str(x).strip() not in ('','0')
@@ -121,6 +158,10 @@ jobs:
                   with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'{k}={v}\n')
           
           class Stop(RuntimeError):pass
+          class LineupVerificationError(RuntimeError):
+              def __init__(self,details):
+                  super().__init__('Created lineup not positively verified')
+                  self.details=details
           class SafeRedirect(UR.HTTPRedirectHandler):
               def __init__(self,hosts):self.hosts=hosts
               def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -245,12 +286,14 @@ jobs:
                       except Exception as e:log('[LINEUP WRITE UNCERTAIN]',str(e)[:100])
                       for attempt in range(3):
                           observed=rows(self.request('/api/lineup/'+uid),'lineups')
-                          candidates=[x for x in observed if str(x.get('providerId'))==str(p['providerId']) and code(x.get('deviceTypeCode') or x.get('deviceType')).upper()==code(p['deviceTypeCode']).upper() and x.get('lineupName')==p['providerName']]
-                          if len(observed)==1 and len(candidates)==1:
-                              return str(uuid.UUID(str(candidates[0]['lineupId'])))
+                          details=lineup_identity_details(p,observed)
+                          if lineup_matches(details):
+                              if not details['returned'][0]['exact_name_match']:
+                                  log('[LINEUP NORMALIZED MATCH]',compact(details))
+                              return str(uuid.UUID(str(observed[0]['lineupId'])))
                           if attempt<2:time.sleep(1+attempt)
-                      log('[LINEUP VERIFY FAILED]',p['providerName'],'observed rows=',len(observed))
-                      raise RuntimeError('Created lineup not positively verified')
+                      log('[LINEUP VERIFY FAILED]',compact(details))
+                      raise LineupVerificationError(details)
                   except Exception:
                       # This is our verified anonymous guest, empty immediately
                       # before the PUT. Its sole new row belongs to this attempt,
@@ -572,11 +615,23 @@ jobs:
                               stop=api.stop_reason or stop or str(e)
                               continue # Not an exhausted failure; resume next run.
                           except Exception as e:
-                              ls[key]={'status':'error','attempts':old.get('attempts',0)+1,'error':str(e)[:200],'observed_at':now()}
+                              rec={k:old[k] for k in ('identity_recovery_revision','legacy_attempts','identity_mismatch') if k in old}
+                              rec.update({'status':'error','attempts':old.get('attempts',0)+1,'error':str(e)[:200],'observed_at':now()})
+                              if isinstance(e,LineupVerificationError):
+                                  rec['identity_mismatch']=e.details
+                                  # Previously exhausted lineups get one fresh
+                                  # verification cycle (three GET observations).
+                                  # Don't automatically repeat a deterministic
+                                  # identity mismatch with unchanged rules.
+                                  if rec.get('identity_recovery_revision')==IDENTITY_RECOVERY_REVISION and e.details['observed_rows']==1:
+                                      rec['identity_retry_blocked']=True
+                              ls[key]=rec
                           else:
                               # Persist raw inventory BEFORE marking a lineup complete.
                               st.save('lineups/'+key+'.json.gz',data)
-                              ls[key]={'status':data['status'],'attempts':old.get('attempts',0)+1,'real_channels':data['real_channel_count'],'observed_at':now()}
+                              rec={k:old[k] for k in ('identity_recovery_revision','legacy_attempts') if k in old}
+                              rec.update({'status':data['status'],'attempts':old.get('attempts',0)+1,'real_channels':data['real_channel_count'],'observed_at':now()})
+                              ls[key]=rec
                           completed+=1
                           st.save('lineup-status.json.gz',ls)
                           log('[LINEUP]',completed,'/',len(pending),p['providerName'],ls[key]['status'])
@@ -618,8 +673,10 @@ jobs:
                       for rec in d.values():
                           if rec.get('status') in ('error','invalid_provider_rows') and rec.get('attempts',0)>=3:rec['attempts']=0;changed=True
                       if changed:st.save('discovery/'+prefix+'.json.gz',d)
-                  for rec in ls.values():
-                      if rec.get('status')=='error' and rec.get('attempts',0)>=3:rec['attempts']=0
+              # Reopen the exhausted lineups once for this verification revision,
+              # including on a push. Completed/empty lineups and ZIPs are unchanged.
+              reopened=reopen_identity_failures(registry,ls,manual=retry)
+              log('[LINEUP RECOVERY]',reopened,'previously exhausted lineups reopened')
               st.save('providers.json.gz',registry);st.save('lineup-status.json.gz',ls);st.push('postal source snapshot',True)
               try:
                   for prefix,zz in sorted(allprefix.items()):
@@ -659,7 +716,7 @@ jobs:
               # short diagnostics, which also inventory providers already discovered.
               if not stop and (retryable==0 or limit):
                   try:
-                      pending=[(k,p) for k,p in registry.items() if ls.get(k,{}).get('status') not in ('collected','no_real_channels') and ls.get(k,{}).get('attempts',0)<3]
+                      pending=[(k,p) for k,p in registry.items() if retryable_lineup(ls.get(k,{}))]
                       pending.sort(key=lambda x:(not is_broadcast(x[1]),x[1]['providerName'],x[0]))
                       lineups_attempted,stop=inventory_lineups(st,registry,ls,api,deadline,pending,workers)
                   except Stop as e:stop=str(e);log('[LINEUPS PAUSED]',stop)
@@ -668,14 +725,16 @@ jobs:
               if api.stop_reason:stop=api.stop_reason
               st.save('providers.json.gz',registry);st.save('lineup-status.json.gz',ls);st.push('raw inventory',True)
               lcounts=C.Counter(ls.get(k,{}).get('status','pending') for k in registry)
-              lretry=sum(ls.get(k,{}).get('status') not in ('collected','no_real_channels') and ls.get(k,{}).get('attempts',0)<3 for k in registry)
+              lretry=sum(retryable_lineup(ls.get(k,{})) for k in registry)
               # Publish exports even on a partial batch; the receipt distinguishes
               # pending/unavailable/unclassified from complete coverage.
               index=export_indexes(st,seed,registry,ls)
               complete=unseen==0 and not counts['error'] and not counts['invalid_provider_rows'] and not lcounts['error'] and not lcounts['pending']
               more=retryable>0 or lretry>0
               paused=bool(stop and stop!='time budget reached')
-              report={'source':'TitanTV','phase':'inventory only; no programme requests and no programme library writes','at':now(),'postal_sources':seed['sources'],'seed_zip_count':len(seed['zips']),'zip_status':dict(counts),'unseen_zip_codes':unseen,'retryable_zip_codes':retryable,'distinct_provider_payloads':len(registry),'lineup_status':dict(lcounts),'retryable_lineups':lretry,'this_run_zip_attempts':attempted,'this_run_lineup_attempts':lineups_attempted,'this_run_api_calls':api.calls,'lineup_workers':workers,'final_request_rate':round(gate.rate,2),'pause_reason':stop,'complete':complete,'more_retryable_work':more,'classification_caveat':'Unclassified rows are retained; candidates need verification. ZIP-state association is not station license state or subscription entitlement. Public postal seed is not proof of every TitanTV-supported ZIP.','index':index}
+              report={'source':'TitanTV','phase':'inventory only; no programme requests and no programme library writes','at':now(),'postal_sources':seed['sources'],'seed_zip_count':len(seed['zips']),'zip_status':dict(counts),'unseen_zip_codes':unseen,'retryable_zip_codes':retryable,'distinct_provider_payloads':len(registry),'lineup_status':dict(lcounts),'retryable_lineups':lretry,'identity_recovery_reopened':reopened,'identity_retry_blocked':sum(bool(ls.get(k,{}).get('identity_retry_blocked')) for k in registry),'identity_verification_revision':IDENTITY_RECOVERY_REVISION,'this_run_zip_attempts':attempted,'this_run_lineup_attempts':lineups_attempted,'this_run_api_calls':api.calls,'lineup_workers':workers,'final_request_rate':round(gate.rate,2),'pause_reason':stop,'complete':complete,'more_retryable_work':more,'classification_caveat':'Unclassified rows are retained; candidates need verification. ZIP-state association is not station license state or subscription entitlement. Public postal seed is not proof of every TitanTV-supported ZIP.','index':index}
+              # Small standalone diagnostic file; raw inventory is never removed.
+              st.save('lineup-verification-failures.json',{'revision':IDENTITY_RECOVERY_REVISION,'failures':[{'lineup_key':k,'provider':registry[k],'status':ls[k]} for k in sorted(registry) if ls.get(k,{}).get('status')=='error']})
               st.receipt(report);st.push('indexed nationwide results',True)
               log('[FINAL RECEIPT]',compact(report))
               out_value('continue','true' if more and not paused and limit==0 and os.getenv('AUTO_CONTINUE','true')=='true' else 'false')
@@ -701,3 +760,4 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run titantv-nationwide-locals-inventory.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH" -f zip_limit=0 -f auto_continue=true -f refresh_zip_sources=false -f retry_failed=false
+
