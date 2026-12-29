@@ -227,13 +227,27 @@
   ],
   "grid_failures": [],
   "weekly_failures": [],
-  "phase": "schedule",
+  "phase": "finished",
   "stats": {
     "new_records": 26877,
-    "new_synopses": 26258,
+    "new_synopses": 48563,
     "grid_events": 58643,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 55263
+    "channel-seven-day_events": 55263,
+    "detail_success": 30455
   },
-  "plain_xml_file": "guides/titantv/philo--o-10004766.xml"
+  "plain_xml_file": "guides/titantv/philo--o-10004766.xml",
+  "detail_queue": 30455,
+  "detail_completed": 30455,
+  "detail_failed": 0,
+  "detail_deferred": 0,
+  "detail_failure_examples": [],
+  "completed_at": "2026-12-29T01:42:28.088041+00:00",
+  "guide_error": null,
+  "cleanup_error": null,
+  "provider_stop": null,
+  "programme_records": 26877,
+  "all_requested_dates_have_programmes": true,
+  "all_channels_full_day_coverage": false,
+  "collection_complete": true
 }
