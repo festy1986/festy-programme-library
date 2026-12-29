@@ -11,10 +11,12 @@
     "errorMessage": ""
   },
   "lineup_key": "sling-tv-portland-auburn--o-10003789",
-  "requested_days": 21,
+  "requested_days": 34,
+  "anchor_date": "2026-12-28",
+  "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-28T22:34:51.549031+00:00",
+  "generated_at": "2026-12-29T04:50:28.558863+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -30,7 +32,7 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/sling-tv-portland-auburn--o-10003789.xml.gz",
-  "guide_programmes": 79776,
+  "guide_programmes": 80549,
   "history_from_previous": 0,
   "channels": 151,
   "channel_indexes": 151,
@@ -223,31 +225,235 @@
       "total_schedule_indexes": 151,
       "covered_channel_hours": 1440.0,
       "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-18",
+      "airings": 1123,
+      "channels_with_airings": 60,
+      "channels_with_full_day_coverage": 25,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 1224.45,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-19",
+      "airings": 538,
+      "channels_with_airings": 27,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 482.55,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-20",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-21",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-22",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-23",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-24",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-25",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-26",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-27",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-28",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-29",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
+    },
+    {
+      "date": "2027-01-30",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 151,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 3624.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "new_records": 31004,
-    "new_synopses": 55040,
-    "grid_events": 80952,
+    "grid_events": 81654,
     "bad_timestamps": 0,
-    "channel-seven-day_events": 81068,
-    "detail_success": 36469
+    "new_records": 941,
+    "new_synopses": 1690,
+    "channel-seven-day_events": 82232,
+    "detail_success": 1425
   },
   "plain_xml_file": "guides/titantv/sling-tv-portland-auburn--o-10003789.xml",
-  "detail_queue": 36469,
-  "detail_completed": 36469,
-  "detail_failed": 0,
+  "grid_source_unreturned_after_retry": [],
+  "grid_retries": 0,
+  "detail_queue": 1445,
+  "detail_completed": 1425,
+  "detail_failed": 20,
   "detail_deferred": 0,
-  "detail_failure_examples": [],
-  "completed_at": "2026-12-29T02:10:59.229508+00:00",
+  "detail_failure_examples": [
+    {
+      "fingerprint": "c5ed2267c8f5f89d98c1ed1e50ba8af41a54e8fd747246af0edac39c77c75185",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "b2e2cbd13ad2f3655c08f319c261345105e598ee0ecc80a59ba3d1b92a7ea37d",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "460aa2b84f6b38579c83a50d16ea8284d2500f793d3d042f9e247501f6c48a70",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "bf13d18d4d9ecd445d0865f31b99b48d70aad17cba05f93fd81dd484e09acf8c",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "41bfae9c4f65e9dbf79efb6e1f075f60b4ba08f618aa6a76610732ea823d2cc2",
+      "error": "TitanTV API error -1"
+    },
+    {
+      "fingerprint": "619bf7c6203caaae131d6acebdad25fdd76d622b7ca89111a4d0686240f7b641",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "5a828dd1811f0b9ca03cee9fb87fe048c67390eef33139bd65296d547fd6ff80",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "7e3cb427195e1e0b23749795a435f26eeafce1521342e8bfb86cc25b368bd5b2",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "6416ea7aff571b485af140858e0feba9108a9c8f2003480c3e1a08e1f1e544ec",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "144286e92c64043bf3206f56edc06578f0be729e60a81e0f41c7e862d17bf487",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "e9ceba77bbce310356f3400746b31f8913bd80bf344f9c6d0210de35f6cc1069",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "8c9cf73ff5954571145b7214d367665714359636b113a930c581ecb5f5bf3a45",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "a7bc5a61d9500c1993a6cbea27bd24e4db1c7f8993e4451cc57a6c1179d8a9c2",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "418aab8f3d5ce76c078d23f730f04e419fcc2b2d4436d71e9d0885cac8d4218c",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "b5e4b936318811d38b0b899f19f63744c6778b9700934ee7a84041aae585a831",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "58ca23377e9af6036b386b09a743ce282c19a90b48ef3450028647e4af71a78e",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "3731d41f90664080328b4f4a23461b593161c8b7a7bafa24ef28929d0e5cbb68",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "018fb03a8cc252a21f95ab9dd960c939fc638d4b610f131a514e686bac683cf0",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "e220c4cd30a1f5bee675935cb1817a44bf94fd6a54efaa685adf44db7440af70",
+      "error": "identity mismatch"
+    },
+    {
+      "fingerprint": "090b8018fcddee6116249252e0aa67cda4cf8e273d6db1f6d224c9b94eb2b0d1",
+      "error": "identity mismatch"
+    }
+  ],
+  "completed_at": "2026-12-29T05:14:49.227212+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 31004,
-  "all_requested_dates_have_programmes": true,
+  "programme_records": 31945,
+  "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
-  "collection_complete": true
+  "last_source_date": "2027-01-19",
+  "source_reached_test_horizon": false,
+  "observed_future_dates": 23,
+  "auto_continue": true,
+  "collection_complete": false
 }
