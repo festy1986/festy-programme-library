@@ -12,11 +12,11 @@
   },
   "lineup_key": "xumo--o-10006916",
   "requested_days": 34,
-  "anchor_date": "2026-12-28",
+  "anchor_date": "2026-12-29",
   "continuation": 0,
   "history_hours": 48,
   "schedule_timezone": "America/New_York",
-  "generated_at": "2026-12-29T04:47:20.556625+00:00",
+  "generated_at": "2026-12-29T08:15:49.848425+00:00",
   "synopsis_policy": "retain all exact distinct source texts; no ranking or replacement; native grid description in guide",
   "detail_cache_policy": "programme-variant; 90-day successful cache; retry failures on later runs",
   "endpoints": [
@@ -32,20 +32,11 @@
   ],
   "logos": "original URLs only",
   "guide_file": "guides/titantv/xumo--o-10006916.xml.gz",
-  "guide_programmes": 8871,
+  "guide_programmes": 9216,
   "history_from_previous": 0,
   "channels": 19,
   "channel_indexes": 19,
   "coverage": [
-    {
-      "date": "2026-12-28",
-      "airings": 426,
-      "channels_with_airings": 19,
-      "channels_with_full_day_coverage": 19,
-      "total_schedule_indexes": 19,
-      "covered_channel_hours": 456.0,
-      "possible_channel_hours": 456.0
-    },
     {
       "date": "2026-12-29",
       "airings": 431,
@@ -201,20 +192,20 @@
     },
     {
       "date": "2027-01-15",
-      "airings": 355,
+      "airings": 418,
       "channels_with_airings": 19,
-      "channels_with_full_day_coverage": 9,
+      "channels_with_full_day_coverage": 19,
       "total_schedule_indexes": 19,
-      "covered_channel_hours": 398.48,
+      "covered_channel_hours": 456.0,
       "possible_channel_hours": 456.0
     },
     {
       "date": "2027-01-16",
-      "airings": 167,
-      "channels_with_airings": 9,
+      "airings": 372,
+      "channels_with_airings": 19,
       "channels_with_full_day_coverage": 9,
       "total_schedule_indexes": 19,
-      "covered_channel_hours": 216.0,
+      "covered_channel_hours": 396.48,
       "possible_channel_hours": 456.0
     },
     {
@@ -228,20 +219,20 @@
     },
     {
       "date": "2027-01-18",
-      "airings": 140,
+      "airings": 174,
       "channels_with_airings": 9,
-      "channels_with_full_day_coverage": 1,
+      "channels_with_full_day_coverage": 9,
       "total_schedule_indexes": 19,
-      "covered_channel_hours": 168.5,
+      "covered_channel_hours": 216.0,
       "possible_channel_hours": 456.0
     },
     {
       "date": "2027-01-19",
-      "airings": 24,
-      "channels_with_airings": 1,
+      "airings": 132,
+      "channels_with_airings": 9,
       "channels_with_full_day_coverage": 0,
       "total_schedule_indexes": 19,
-      "covered_channel_hours": 18.5,
+      "covered_channel_hours": 163.0,
       "possible_channel_hours": 456.0
     },
     {
@@ -342,37 +333,46 @@
       "total_schedule_indexes": 19,
       "covered_channel_hours": 0.0,
       "possible_channel_hours": 456.0
+    },
+    {
+      "date": "2027-01-31",
+      "airings": 0,
+      "channels_with_airings": 0,
+      "channels_with_full_day_coverage": 0,
+      "total_schedule_indexes": 19,
+      "covered_channel_hours": 0.0,
+      "possible_channel_hours": 456.0
     }
   ],
   "grid_failures": [],
   "weekly_failures": [],
   "phase": "finished",
   "stats": {
-    "grid_events": 8877,
+    "new_records": 25,
+    "grid_events": 9222,
     "bad_timestamps": 0,
-    "new_records": 7,
-    "new_synopses": 9,
-    "channel-seven-day_events": 8434,
-    "detail_success": 8
+    "new_synopses": 21,
+    "channel-seven-day_events": 8418,
+    "detail_success": 25
   },
   "plain_xml_file": "guides/titantv/xumo--o-10006916.xml",
   "grid_source_unreturned_after_retry": [],
   "grid_retries": 0,
-  "detail_queue": 8,
-  "detail_completed": 8,
+  "detail_queue": 25,
+  "detail_completed": 25,
   "detail_failed": 0,
   "detail_deferred": 0,
   "detail_failure_examples": [],
-  "completed_at": "2026-12-29T04:48:43.693736+00:00",
+  "completed_at": "2026-12-29T08:17:21.398067+00:00",
   "guide_error": null,
   "cleanup_error": null,
   "provider_stop": null,
-  "programme_records": 1732,
+  "programme_records": 1757,
   "all_requested_dates_have_programmes": false,
   "all_channels_full_day_coverage": false,
   "last_source_date": "2027-01-19",
   "source_reached_test_horizon": false,
-  "observed_future_dates": 23,
+  "observed_future_dates": 22,
   "auto_continue": false,
   "collection_complete": true
 }
