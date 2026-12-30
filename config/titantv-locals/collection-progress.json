@@ -1,6 +1,6 @@
 {
   "lineups_total": 205,
-  "lineups_attempted": 174,
+  "lineups_attempted": 204,
   "results": [
     {
       "lineup": "037026a911b50afb0e5c643a3d7fc76f",
@@ -1713,6 +1713,276 @@
           "error": "native index not verified"
         }
       ]
+    },
+    {
+      "lineup": "be3d105dcb4b11b513998caf651781ac",
+      "stats": {
+        "grid_days": 17,
+        "events": 550,
+        "detail_deferred": 229
+      },
+      "errors": []
+    },
+    {
+      "lineup": "bd804fa5f1cb13e54d27f27d1ea600ae",
+      "stats": {
+        "grid_days": 17,
+        "events": 517,
+        "detail_deferred": 256
+      },
+      "errors": []
+    },
+    {
+      "lineup": "c0b476b54dbd7a3e2af82a61c530eaab",
+      "stats": {
+        "grid_days": 17,
+        "events": 1098,
+        "detail_deferred": 444
+      },
+      "errors": []
+    },
+    {
+      "lineup": "c633d631fb272a0c17939103b6fd888e",
+      "stats": {
+        "grid_days": 17,
+        "events": 2107,
+        "detail_deferred": 772
+      },
+      "errors": []
+    },
+    {
+      "lineup": "befdb6d14d662c4bdfeb8f8ca3492d61",
+      "stats": {
+        "grid_days": 17,
+        "events": 2666,
+        "detail_deferred": 1141
+      },
+      "errors": []
+    },
+    {
+      "lineup": "c9f957d8ee7bc8493afb891e482bcbbb",
+      "stats": {
+        "grid_days": 17,
+        "events": 2501,
+        "detail_deferred": 558
+      },
+      "errors": []
+    },
+    {
+      "lineup": "ca69cda99f33f0f1ed265ca5bda333e0",
+      "stats": {
+        "grid_days": 17,
+        "events": 1169,
+        "detail_deferred": 665
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d3208b4f18a57fe076898e6fcc0a8827",
+      "stats": {
+        "grid_days": 17,
+        "events": 2305,
+        "detail_deferred": 1123
+      },
+      "errors": []
+    },
+    {
+      "lineup": "ce3173060d3c8ab6a4e2c5f9172a777a",
+      "stats": {
+        "grid_days": 17,
+        "events": 1074,
+        "detail_deferred": 342
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d2bdd635a8bbca12b056c8cf62c09f83",
+      "stats": {
+        "grid_days": 17,
+        "events": 1598,
+        "detail_deferred": 670
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d349dea597eaf1b5daadd37b905e6ad2",
+      "stats": {
+        "grid_days": 17,
+        "events": 2266,
+        "detail_deferred": 814
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d3691ac96b0c06f846b612697d610a3e",
+      "stats": {
+        "grid_days": 17,
+        "events": 1976,
+        "detail_deferred": 625
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d753006666b8c6cc1d90b6621fafd61a",
+      "stats": {
+        "grid_days": 17,
+        "events": 1697,
+        "detail_deferred": 646
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d863464246c615be3a312af6b87c34be",
+      "stats": {
+        "grid_days": 17,
+        "events": 1464,
+        "detail_deferred": 525
+      },
+      "errors": []
+    },
+    {
+      "lineup": "dc8f74c1eaa243d62e5cc641ba07ae68",
+      "stats": {
+        "grid_days": 17,
+        "events": 1081,
+        "detail_deferred": 337
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d59a107ec700191891c4a0b14e3768cf",
+      "stats": {
+        "grid_days": 17,
+        "events": 2115,
+        "detail_deferred": 911
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d96804f8cc9fca14d3422039c5b76748",
+      "stats": {
+        "grid_days": 17,
+        "events": 1583,
+        "detail_deferred": 548
+      },
+      "errors": []
+    },
+    {
+      "lineup": "d89ba996121fa8ee7280a94232cc22f9",
+      "stats": {
+        "grid_days": 17,
+        "events": 2239,
+        "detail_deferred": 572
+      },
+      "errors": []
+    },
+    {
+      "lineup": "ed94eac244a95101d36b4ddf93004e88",
+      "stats": {
+        "grid_days": 17,
+        "events": 651,
+        "detail_deferred": 509
+      },
+      "errors": []
+    },
+    {
+      "lineup": "de99eb3ac46e302259ded76f87254dba",
+      "stats": {
+        "grid_days": 17,
+        "events": 1634,
+        "detail_deferred": 685
+      },
+      "errors": []
+    },
+    {
+      "lineup": "ed853487abff7256b03b0a0d138a22dd",
+      "stats": {
+        "grid_days": 17,
+        "events": 1554,
+        "detail_deferred": 538
+      },
+      "errors": []
+    },
+    {
+      "lineup": "ee42b671fded489ad8f92b837fb7826b",
+      "stats": {
+        "grid_days": 17,
+        "events": 2573,
+        "detail_deferred": 886
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f08e553f3b72611d4509fa4ebf3addd2",
+      "stats": {
+        "grid_days": 17,
+        "events": 2792,
+        "detail_deferred": 736
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f4b3606a29f60dbd1cc63ebcd4679760",
+      "stats": {
+        "grid_days": 17,
+        "events": 5597,
+        "detail_deferred": 2017
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f92086f0020f60f5bc4693f4947dc65c",
+      "stats": {
+        "grid_days": 17,
+        "events": 1013,
+        "detail_deferred": 367
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f9adec26c519e38d4966b6b8a4853f78",
+      "stats": {
+        "grid_days": 17,
+        "events": 1543,
+        "detail_deferred": 731
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f87569b8ad9bd6d3d47b70be7fbdaca6",
+      "stats": {
+        "grid_days": 17,
+        "events": 2139,
+        "detail_deferred": 818
+      },
+      "errors": []
+    },
+    {
+      "lineup": "fc5a53b2564cae0f15667284780b7b6e",
+      "stats": {
+        "grid_days": 17,
+        "events": 2150,
+        "detail_deferred": 894
+      },
+      "errors": []
+    },
+    {
+      "lineup": "fc3e799f19b1c97754ff9603be5ac0d3",
+      "stats": {
+        "grid_days": 17,
+        "events": 2514,
+        "detail_deferred": 743
+      },
+      "errors": []
+    },
+    {
+      "lineup": "f94cd569870e1f966ef69068b483edff",
+      "stats": {
+        "grid_days": 17,
+        "events": 3198,
+        "detail_deferred": 1027
+      },
+      "errors": []
     }
   ],
   "pause_reason": null
