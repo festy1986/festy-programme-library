@@ -1,0 +1,311 @@
+{
+  "lineups_total": 205,
+  "lineups_attempted": 18,
+  "results": [
+    {
+      "lineup": "0100e21b3efccc2504b032a838e97141",
+      "stats": {
+        "grid_days": 17,
+        "events": 1075,
+        "details": 40,
+        "detail_deferred": 303
+      },
+      "errors": []
+    },
+    {
+      "lineup": "006be75790fa5fadd3b1a4c55233a448",
+      "stats": {
+        "grid_days": 17,
+        "events": 507,
+        "details": 40,
+        "detail_deferred": 142
+      },
+      "errors": []
+    },
+    {
+      "lineup": "039b7809b2498305c12ae834a0d93282",
+      "stats": {
+        "grid_days": 17,
+        "events": 983,
+        "details": 40,
+        "detail_deferred": 172
+      },
+      "errors": []
+    },
+    {
+      "lineup": "034e60e41a0a11a9a19ab0776d71edae",
+      "stats": {
+        "grid_days": 17,
+        "events": 2826,
+        "details": 40,
+        "detail_deferred": 1303
+      },
+      "errors": []
+    },
+    {
+      "lineup": "037026a911b50afb0e5c643a3d7fc76f",
+      "stats": {
+        "grid_days": 17,
+        "events": 1059,
+        "details": 40,
+        "detail_deferred": 274
+      },
+      "errors": []
+    },
+    {
+      "lineup": "036ac538b8ea7aa5ccdee768dab2495e",
+      "stats": {
+        "grid_days": 17,
+        "events": 1489,
+        "details": 40,
+        "detail_deferred": 401
+      },
+      "errors": []
+    },
+    {
+      "lineup": "04195686a7dd611707d107d453e13bb2",
+      "stats": {
+        "grid_days": 17,
+        "events": 543,
+        "details": 40,
+        "detail_deferred": 141
+      },
+      "errors": []
+    },
+    {
+      "lineup": "05e8f64e564af50d63e7d0d45c94f2bf",
+      "stats": {
+        "grid_days": 17,
+        "events": 1556,
+        "details": 40,
+        "detail_deferred": 501
+      },
+      "errors": []
+    },
+    {
+      "lineup": "04dfd0992ec9290e515be56ac8f7e7cb",
+      "stats": {
+        "grid_days": 17,
+        "events": 1462,
+        "details": 40,
+        "detail_deferred": 561
+      },
+      "errors": [
+        {
+          "date": "2027-01-11",
+          "missing_channels": [
+            "12812"
+          ]
+        },
+        {
+          "date": "2027-01-12",
+          "missing_channels": [
+            "11179",
+            "12812"
+          ]
+        },
+        {
+          "date": "2027-01-13",
+          "missing_channels": [
+            "11179",
+            "12812"
+          ]
+        }
+      ]
+    },
+    {
+      "lineup": "05cb129b6a35773a46edaabad2d7d124",
+      "stats": {
+        "grid_days": 17,
+        "events": 1129,
+        "details": 40,
+        "detail_deferred": 361
+      },
+      "errors": []
+    },
+    {
+      "lineup": "0578122b8f7791299e67afeb1e67ceaf",
+      "stats": {
+        "grid_days": 17,
+        "events": 1008,
+        "details": 40,
+        "detail_deferred": 204
+      },
+      "errors": []
+    },
+    {
+      "lineup": "03bfdee801042f0505d7f5bdd4399fa9",
+      "stats": {
+        "grid_days": 17,
+        "events": 2667,
+        "details": 40,
+        "detail_deferred": 947
+      },
+      "errors": []
+    },
+    {
+      "lineup": "085487cb286969a9b327e55d09ca5ab8",
+      "stats": {
+        "grid_days": 17,
+        "events": 2227,
+        "details": 40,
+        "detail_deferred": 874
+      },
+      "errors": []
+    },
+    {
+      "lineup": "08a0ade38999ad8976070d6751e1baa4",
+      "stats": {
+        "grid_days": 17,
+        "events": 1729,
+        "details": 40,
+        "detail_deferred": 594
+      },
+      "errors": []
+    },
+    {
+      "lineup": "07570237fb6241a1abbac9e91bc456fd",
+      "stats": {
+        "grid_days": 17,
+        "events": 2182,
+        "details": 40,
+        "detail_deferred": 772
+      },
+      "errors": []
+    },
+    {
+      "lineup": "069ad6a3586d1bdadc0ba5fb75cf5bca",
+      "stats": {
+        "grid_days": 17,
+        "events": 2061,
+        "details": 40,
+        "detail_deferred": 501
+      },
+      "errors": []
+    },
+    {
+      "lineup": "06433c1a4eb650afa699aa57d5a9fbb4",
+      "stats": {
+        "grid_days": 17,
+        "events": 2640,
+        "details": 40,
+        "detail_deferred": 886
+      },
+      "errors": []
+    },
+    {
+      "lineup": "07e773007005ea012526c13e0f74b3b1",
+      "stats": {
+        "grid_days": 17,
+        "events": 5857,
+        "details": 40,
+        "detail_deferred": 1911
+      },
+      "errors": [
+        {
+          "date": "2026-12-28",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-04",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-05",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-06",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-07",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-08",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-09",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-10",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-11",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-12",
+          "missing_channels": [
+            "2014743"
+          ]
+        },
+        {
+          "date": "2027-01-13",
+          "missing_channels": [
+            "2014743"
+          ]
+        }
+      ]
+    }
+  ],
+  "pause_reason": null
+}
