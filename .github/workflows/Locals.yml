@@ -31,25 +31,10 @@ jobs:
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
     steps:
-      - name: Checkout provider snapshot, TVGuide donor and local caches
+      - name: Checkout TitanTV master catalogue and existing local guide
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 1
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /filtered-provider/streams/live-streams.json.gz
-            /guides/tvguidetivimateguide.xml.gz
-            /guides/Locals*.xml.gz
-            /guides/Locals-manifest.json
-            /config/titantv-locals/
-      - name: Checkout read-only TitanTV catalogue
-        uses: actions/checkout@v4
-        with:
-          repository: festy1986/festy-programme-library
-          ref: main
-          path: catalogue
-          persist-credentials: false
           fetch-depth: 1
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -57,6 +42,37 @@ jobs:
             /channels/titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz
             /channels/titantv-selected-locals/selected-local-feeds.csv.gz
             /channels/titantv-priority-locals/priority-local-feeds.csv.gz
+            /guides/Locals*.xml.gz
+            /guides/Locals-manifest.json
+            /config/titantv-locals/
+      - name: Checkout known provider IDs and TVGuide donor from festy-epg (read only)
+        uses: actions/checkout@v4
+        with:
+          repository: festy1986/festy-epg
+          ref: main
+          path: provider-source
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /filtered-provider/streams/live-streams.json.gz
+            /guides/tvguidetivimateguide.xml.gz
+      - name: Verify cross-repository inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in channels/titantv-nationwide-locals/providers.json.gz \
+            channels/titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz \
+            channels/titantv-selected-locals/selected-local-feeds.csv.gz \
+            channels/titantv-priority-locals/priority-local-feeds.csv.gz \
+            provider-source/filtered-provider/streams/live-streams.json.gz \
+            provider-source/guides/tvguidetivimateguide.xml.gz; do
+            test -s "$f" || { echo "::error::Missing required input: $f"; exit 1; }
+            gzip -t "$f"
+            echo "[INPUT VERIFIED] $f"
+          done
+          echo "[PUBLISH REPOSITORY] $GITHUB_REPOSITORY"
+          test "$GITHUB_REPOSITORY" = "festy1986/festy-programme-library"
       - name: Configure Git checkpoint publishing
         run: |
           git config user.name "github-actions[bot]"
@@ -81,7 +97,8 @@ jobs:
           UTC=dt.timezone.utc
           MAX_BODY=96*1024*1024
           ROOT=P.Path('config/titantv-locals'); CACHE=ROOT/'schedule-cache'; GUIDE=P.Path('guides')
-          CAT=P.Path(os.environ.get('CATALOGUE','catalogue/channels'))
+          CAT=P.Path(os.environ.get('CATALOGUE','channels'))
+          PROVIDER_SOURCE=P.Path(os.environ.get('PROVIDER_SOURCE','provider-source'))
           CAP=90*1024*1024
           def log(*a):print(*a,flush=True)
           def sval(x):return '' if x is None else str(x)
@@ -486,7 +503,7 @@ jobs:
            return city+' - '+call if city and call else name
           def prepare(plan,days,work):
            now=int(time.time());cut=now-48*3600;end=now+days*86400
-           donor=donor_index(GUIDE/'tvguidetivimateguide.xml.gz');log('[TVGUIDE DONOR]',len(donor),'identities')
+           donor=donor_index(PROVIDER_SOURCE/'guides/tvguidetivimateguide.xml.gz');log('[TVGUIDE DONOR]',len(donor),'identities')
            groups={};unique={};coverage={};audit=C.defaultdict(dict);stats=C.Counter()
            for fid,g in sorted(plan.items()):
             t=g['source'];saved=load(CACHE/(t['lineup']+'.json.gz'),{});slots={}
@@ -578,7 +595,7 @@ jobs:
              root=ET.parse(h).getroot();declared={e.get('id') for e in root.findall('channel')}
              if not declared or not root.findall('programme') or any(p.get('channel') not in declared for p in root.findall('programme')):raise RuntimeError('Invalid XMLTV')
             shutil.copyfile(f,GUIDE/f.name)
-           manifest=[{'file':f.name,'bytes':f.stat().st_size,'url':'https://raw.githubusercontent.com/festy1986/festy-epg/main/guides/'+f.name} for f in files]
+           manifest=[{'file':f.name,'bytes':f.stat().st_size,'url':'https://raw.githubusercontent.com/festy1986/festy-programme-library/main/guides/'+f.name} for f in files]
            receipt={'days':days,'history_hours':48,'matched_sources':len(plan),'sources_with_airings':len(groups),'xmltv_ids':len(ids),'programme_rows':sum(map(len,programs.values())),'files':manifest,'coverage':coverage,'complete':len(plan)==len(groups) and all(x['future_hours']>=days*24-.1 for x in coverage.values()),'stats':data['stats']}
            # ids above always refers to global channel list, not split-local argument.
            jswrite(ROOT/'receipt.json',receipt);jswrite(GUIDE/'Locals-manifest.json',manifest)
@@ -589,10 +606,10 @@ jobs:
            work=P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'titantv-locals';work.mkdir(parents=True,exist_ok=True);ROOT.mkdir(parents=True,exist_ok=True);GUIDE.mkdir(exist_ok=True)
            if sys.argv[1]=='collect':
             reg=gzread(CAT/'titantv-nationwide-locals/providers.json.gz')
-            plan,miss=mapping(gzread(P.Path('filtered-provider/streams/live-streams.json.gz')),csvread(CAT/'titantv-selected-locals/selected-local-feeds.csv.gz'),csvread(CAT/'titantv-priority-locals/priority-local-feeds.csv.gz'),reg,regional(csvread(CAT/'titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz')))
+            plan,miss=mapping(gzread(PROVIDER_SOURCE/'filtered-provider/streams/live-streams.json.gz'),csvread(CAT/'titantv-selected-locals/selected-local-feeds.csv.gz'),csvread(CAT/'titantv-priority-locals/priority-local-feeds.csv.gz'),reg,regional(csvread(CAT/'titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz')))
             if not plan:raise RuntimeError('Empty mapping')
             gzwrite(ROOT/'mapping.json.gz',{'feeds':plan,'unmatched':miss});log('[MAPPING]',len(plan),'feeds',sum(len(g['streams']) for g in plan.values()),'stream entries',len(miss),'unresolved labels')
-            collect(plan,reg,days);prepare(plan,days,work)
+            push([ROOT/'mapping.json.gz'],'TitanTV locals provider ID mapping');collect(plan,reg,days);prepare(plan,days,work)
            elif sys.argv[1]=='render':render(gzread(ROOT/'mapping.json.gz')['feeds'],days,work)
            else:raise ValueError('Unknown command')
           if __name__=='__main__':main()
