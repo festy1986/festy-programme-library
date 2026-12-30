@@ -6,6 +6,11 @@ on:
       - '.github/workflows/Locals.yml'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Recover missing matches only, or refresh all mapped stations'
+        type: choice
+        default: recovery
+        options: [recovery, refresh]
       days:
         description: 'Future days (14 recommended)'
         default: '14'
@@ -24,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
+      LOCALS_MODE: ${{ inputs.mode || 'recovery' }}
       DAYS: ${{ inputs.days || '14' }}
       DETAIL_LIMIT: ${{ inputs.detail_limit || '0' }}
       REQUEST_RATE: '6'
@@ -206,6 +212,93 @@ jobs:
              if not s['xml_id'] or s['xml_id'] in seen and seen[s['xml_id']]!=f:raise ValueError('XMLTV ID collision')
              seen[s['xml_id']]=f
            return plan,miss
+
+          # Explicit audited provider-label aliases. These identify schedule sources, not proof of playback.
+          # Each target must exist in the curated TitanTV inventory with the exact call/subchannel/network.
+          RECOVERY_RULES=[
+           ('ABC',r'\bWMBB\b','WMBB','1','ABC'),('ABC',r'\bKLTV\b','KLTV','1','ABC'),
+           ('ABC',r'\bWATM\b','WATM','1','ABC'),('ABC',r'FORT MYERS','WZVN','1','ABC'),
+           ('ABC',r'SARASOTA','WWSB','1','ABC'),('ABC',r'\bTAMPA\b','WFTS','1','ABC'),
+           ('ABC',r'\bWPLG\b','WSVN','2','ABC'),('ABC',r'HAMPTON ROADS','WVEC','1','ABC'),
+           ('ABC',r'DIS(?:C)?TRICT OF COLUMBIA','WJLA','1','ABC'),('ABC',r'HARRISBURG','WHTM','1','ABC'),
+           ('ABC',r'\bKDNL\b','KMOV','7','ABC'),('ABC',r'BIRMINGHAM','WBMA','1','ABC'),
+           ('ABC',r'HONOLULU','KITV','1','ABC'),('ABC',r'CHARLESTON','WCIV','2','ABC'),
+           ('CBS',r'\bWBOC\b','WBOC','1','CBS'),('CBS',r'^CBS BOSTON(?: HD| FHD| SD)?$','WBZ','1','CBS'),
+           ('CBS',r'\bKGBT\b','KVEO','2','CBS'),('CBS',r'\bWTVH\b','WKOF','1','CBS'),
+           ('CBS',r'\bWSPA\b','WYFF','3','CBS'),('CBS',r'\bKCLO\b','KNBN','2','CBS'),
+           ('CBS',r'\bKCOY\b','KEYT','2','CBS'),('CBS',r'\bWJTV\b','WAPT','4','CBS'),
+           ('CBS',r'\bKXMC\b','KMCY','2','CBS'),('CBS',r'\bWIAT\b','WVTM','4','CBS'),
+           ('CBS',r'\bKMEG\b','KPTH','3','CBS'),('CBS',r'\bKXJB\b','KVLY','2','CBS'),
+           ('CBS',r'\bWGCL\b','WUPA','1','CBS'),('CBS',r'\bKCAL\b','KCAL','1','IND'),
+           ('CBS',r'\bKTXA\b','KTXA','1','IND'),('CBS',r'\bWLNY\b','WLNY','1','IND'),
+           ('FOX',r'\b(?:APLENA|ALPENA)\b','WBKB','4','FOX'),('FOX',r'BINGHAMPTON','WICZ','1','FOX'),
+           ('FOX',r'CHARLOTTESVILLE','WCAV','2','FOX'),('FOX',r'MINOT (?:MD|ND)','KMOT','2','FOX'),
+           ('FOX',r'PRESQUE ISLE','WAGM','2','FOX'),('FOX',r'RAPID CITY','KEVN','1','FOX'),
+           ('FOX',r'SHERMAN TX','KXII','3','FOX'),('FOX',r'WAUSAU','WZAW','1','FOX'),
+           ('FOX',r'\bKFXA\b','KGAN','2','FOX'),('FOX',r'\bWEMT\b','WCYB','3','FOX'),
+           ('FOX',r'\bWVAH\b','WCHS','2','FOX'),('FOX',r'SAN DIEGO','KSWB','1','FOX'),
+           ('FOX',r'\bWWCP\b','WWCP','1','FOX'),('FOX',r'9 PLUS.*MINNEAPOLIS','WFTC','2','MYNET'),
+           ('FOX',r'10.*ALABAMA','WALA','1','FOX'),('FOX',r'10 XTRA.*PHOENIX','KUTP','1','MYNET'),
+           ('FOX',r'13.*ALBUQUERQUE','KRQE','1','FOX'),
+           ('FOX',r'\bKTTW\b','KDLT','2','FOX'),('FOX',r'\bKOKI\b','KTUL','2','FOX'),
+           ('FOX',r'\bKCBA\b','KION','2','FOX'),('FOX',r'41.*YAKIMA','KIMA','3','FOX'),
+           ('FOX',r'\bWRGT\b','WKEF','2','FOX'),('NBC',r'\bKRNV\b','KRXI','2','NBC'),
+           ('NBC',r'\bWNBW\b','WGFL','3','NBC'),('NBC',r'\bWPMI\b','WEAR','2','NBC'),
+           ('NBC',r'\bWEYI\b','WSMH','2','NBC'),
+          ]
+          def recover_mapping(pv,selected,priority,reg,base,miss,old):
+           plan=old.get('feeds',{}); report=[]; mapped={s['stream_id'] for g in plan.values() for s in g['streams']}
+           owners={s['xml_id']:f for f,g in plan.items() for s in g['streams']}
+           if any(owners[s['xml_id']]!=f for f,g in plan.items() for s in g['streams']):raise RuntimeError('Old mapping has conflicting XML IDs')
+           allids={sval(p.get('stream_id')) for p in pv}
+           epg_owners=C.defaultdict(set)
+           for p in pv:
+            if p.get('epg_channel_id'):epg_owners[sval(p['epg_channel_id']).strip()].add(sval(p['stream_id']))
+           known={tuple(g['source']['station']):g['source'] for g in plan.values()}
+           pri={x:t for t in priority for x in t['source_selected_feed_ids'].split('|')}
+           idx=C.defaultdict(list)
+           for t in selected:
+            k=station(t)
+            # Some selected rows omit station_callsign/subchannel even though the display name is explicit.
+            if k[0]:idx[tuple(k)].append(t)
+           def pick(k):
+            if k in known:return known[k]
+            rows=idx.get(k,[])
+            picks=[source(pri.get(t['local_feed_id'],t)) for t in rows]
+            picks=[t for t in picks if t['lineup'] in reg and tuple(t['station'])==k]
+            if not picks:return None
+            if len({norm(t.get('market')) for t in picks})>1:return None
+            return sorted(picks,key=lambda t:(not bool(t.get('market')),not bool(re.search(r'-(?:DT|LD)',t.get('call',''))),t['feed']))[0]
+           def add(p,t,method,proposed=None):
+            sid=sval(p['stream_id'])
+            if sid in mapped:return True
+            f=t['feed'];e=sval(p.get('epg_channel_id')).strip()
+            # Reuse a shared existing EPG ID only if all existing owners are this exact feed.
+            good=e and (e not in allids or e==sid) and (epg_owners[e]=={sid} or owners.get(e)==f) and owners.get(e,f)==f
+            xid=e if good else sid
+            if not xid or owners.get(xid,f)!=f:return False
+            st=dict(stream_id=sid,name=p['name'],epg_id=e,method=method,xml_id=xid,method_id='epg_channel_id' if good else 'numeric stream_id (Sports convention)')
+            plan.setdefault(f,{'source':t,'streams':[]})['streams'].append(st)
+            owners[xid]=f;mapped.add(sid);known.setdefault(tuple(t['station']),t)
+            report.append(dict(stream_id=sid,name=p['name'],xml_id=xid,station=t['station'],source=t['name'],method=method))
+            return True
+           # Existing mappings always win. Newly matched rows may be appended without changing earlier IDs.
+           for f,g in base.items():
+            for st in g['streams']:
+             if st['stream_id'] not in mapped:
+              add(dict(stream_id=st['stream_id'],name=st['name'],epg_channel_id=st['epg_id']),known.get(tuple(g['source']['station']),g['source']),st['method'])
+           for p in pv:
+            sid=sval(p.get('stream_id'));n=norm(nameclean(p.get('name')))
+            if sid in mapped or not sid or not re.match(r'^(?:US |GO )?(?:ABC|CBS|FOX|NBC)\b|^(?:US )?FL WMBB ABC\b',n):continue
+            # Don't interpret arbitrary CITY or national network feeds as a local station.
+            label='ABC' if re.search(r'\bFL WMBB ABC\b',n) else re.match(r'^(?:US |GO )?(ABC|CBS|FOX|NBC)\b',n)[1]
+            hits={(c,sub,network) for l,pat,c,sub,network in RECOVERY_RULES if label==l and re.search(pat,n)}
+            if len(hits)!=1:continue
+            k=next(iter(hits));t=pick(k)
+            if t and add(p,t,'recovery: verified catalogue station; provider playback unverified'):continue
+            report.append(dict(stream_id=sid,name=p['name'],target=k,status='pending: exact catalogue source unavailable or ID conflict'))
+           miss=[x for x in miss if x['stream_id'] not in mapped]
+           return plan,miss,report
 
           class StopProvider(RuntimeError):pass
           class SafeRedirect(UR.HTTPRedirectHandler):
@@ -546,18 +639,44 @@ jobs:
            gzwrite(work/'render.json.gz',{'groups':groups,'coverage':coverage,'stats':dict(stats)},None)
            (work/'unique.xml').write_text('<tv>\n'+'\n'.join(unique.values())+'\n</tv>',encoding='utf-8')
            log('[PREPARE]',len(groups),'feeds',sum(map(len,groups.values())),'station airings',len(unique),'unique enrichment candidates')
+          def published_paths(prior):
+           files=[GUIDE/x['file'] for x in prior.get('files',[])]
+           if files and not all(f.is_file() for f in files):raise RuntimeError('Published guide file missing: refusing to drop existing channels')
+           return files
+          def read_published(prior,programs_too=False):
+           channels={};programs={}
+           for path in published_paths(prior):
+            with gzip.open(path,'rb') as h:
+             stack=[]
+             for event,elem in ET.iterparse(h,events=('start','end')):
+              if event=='start':stack.append(elem);continue
+              if len(stack)==2:
+               if elem.tag=='channel':
+                i=elem.get('id');channels[i]=ET.tostring(elem,encoding='utf-8');programs.setdefault(i,[])
+               elif elem.tag=='programme' and programs_too:
+                i=elem.get('channel');programs.setdefault(i,[]).append(ET.tostring(elem,encoding='utf-8'))
+               stack[-2].remove(elem)
+              stack.pop()
+           return channels,programs
+          def published_ids(prior):
+           return set(read_published(prior)[0])
           def render(plan,days,work):
            data=gzread(work/'render.json.gz');groups=data['groups'];coverage=data['coverage']
-           if not groups:raise RuntimeError('No data; old guide preserved')
-           prior=ROOT/'receipt.json'
-           if prior.exists():
-            old=json.loads(prior.read_text());lost={f for f,v in old.get('coverage',{}).items() if v.get('airings',0)>0 and f in plan and f not in groups}
+           prior=ROOT/'receipt.json';old=json.loads(prior.read_text()) if prior.exists() else {}
+           recovery=json.loads((work/'mode.json').read_text()).get('recovery',False)
+           if not recovery:
+            if not groups:raise RuntimeError('No data; old guide preserved')
+            lost={f for f,v in old.get('coverage',{}).items() if v.get('airings',0)>0 and f not in groups}
             if lost:raise RuntimeError('Prior stations lost; preserving old guide')
+           elif not groups:
+            log('[RECOVERY] No additional airings available; previous guide remains unchanged');return
            enriched={p.get('channel'):p.findtext('desc') for p in ET.parse(work/'unique.xml').getroot().findall('programme') if p.findtext('desc')}
-           channels={};programs={}
+           channels,programs=read_published(old,True) if recovery else ({},{})
+           previous_ids=set(channels) if recovery else published_ids(old)
            for fid,entries in groups.items():
             g=plan[fid];ids=C.defaultdict(set)
-            for st in g['streams']:ids[st['xml_id']].add(st['name'])
+            for st in g['streams']:
+             if not recovery or st['xml_id'] not in previous_ids:ids[st['xml_id']].add(st['name'])
             for i,names in ids.items():
              ch=ET.Element('channel',id=i);put(ch,'display-name',display(g['source']))
              for n in sorted(names):put(ch,'display-name',n)
@@ -569,6 +688,8 @@ jobs:
               if d is None:d=ET.SubElement(p,'desc')
               d.text=safe(desc)
              for i in ids:p.set('channel',i);programs[i].append(ET.tostring(p,encoding='utf-8'))
+           if not previous_ids.issubset(channels):raise RuntimeError('Existing XMLTV IDs would be lost; preserving old guide')
+           if recovery:coverage={**old.get('coverage',{}),**{f:v for f,v in coverage.items() if v.get('airings')}}
            stage=work/'out';stage.mkdir(exist_ok=True)
            for f in stage.glob('*.xml.gz'):f.unlink()
            def write(path,ids):
@@ -596,7 +717,7 @@ jobs:
              if not declared or not root.findall('programme') or any(p.get('channel') not in declared for p in root.findall('programme')):raise RuntimeError('Invalid XMLTV')
             shutil.copyfile(f,GUIDE/f.name)
            manifest=[{'file':f.name,'bytes':f.stat().st_size,'url':'https://raw.githubusercontent.com/festy1986/festy-programme-library/main/guides/'+f.name} for f in files]
-           receipt={'days':days,'history_hours':48,'matched_sources':len(plan),'sources_with_airings':len(groups),'xmltv_ids':len(ids),'programme_rows':sum(map(len,programs.values())),'files':manifest,'coverage':coverage,'complete':len(plan)==len(groups) and all(x['future_hours']>=days*24-.1 for x in coverage.values()),'stats':data['stats']}
+           receipt={'days':days,'history_hours':48,'matched_sources':len(plan),'sources_with_airings':sum(bool(v.get('airings')) for v in coverage.values()),'xmltv_ids':len(ids),'programme_rows':sum(map(len,programs.values())),'files':manifest,'coverage':coverage,'complete':len(plan)==sum(bool(v.get('airings')) for v in coverage.values()) and all(x['future_hours']>=days*24-.1 for x in coverage.values()),'stats':data['stats']}
            # ids above always refers to global channel list, not split-local argument.
            jswrite(ROOT/'receipt.json',receipt);jswrite(GUIDE/'Locals-manifest.json',manifest)
            push([*(GUIDE/f.name for f in files),GUIDE/'Locals-manifest.json',ROOT/'receipt.json',*sorted((ROOT/'synopsis-candidates').glob('*.json.gz'))],'Publish TitanTV provider locals')
@@ -606,10 +727,26 @@ jobs:
            work=P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'titantv-locals';work.mkdir(parents=True,exist_ok=True);ROOT.mkdir(parents=True,exist_ok=True);GUIDE.mkdir(exist_ok=True)
            if sys.argv[1]=='collect':
             reg=gzread(CAT/'titantv-nationwide-locals/providers.json.gz')
-            plan,miss=mapping(gzread(PROVIDER_SOURCE/'filtered-provider/streams/live-streams.json.gz'),csvread(CAT/'titantv-selected-locals/selected-local-feeds.csv.gz'),csvread(CAT/'titantv-priority-locals/priority-local-feeds.csv.gz'),reg,regional(csvread(CAT/'titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz')))
+            pv=gzread(PROVIDER_SOURCE/'filtered-provider/streams/live-streams.json.gz')
+            selected=csvread(CAT/'titantv-selected-locals/selected-local-feeds.csv.gz');priority=csvread(CAT/'titantv-priority-locals/priority-local-feeds.csv.gz')
+            base,miss=mapping(pv,selected,priority,reg,regional(csvread(CAT/'titantv-nationwide-locals/by-provider/b978dcf611b18cf448d6695137e0717d.csv.gz')))
+            old=load(ROOT/'mapping.json.gz',{'feeds':{},'unmatched':[]})
+            plan,miss,report=recover_mapping(pv,selected,priority,reg,base,miss,old)
             if not plan:raise RuntimeError('Empty mapping')
+            prior=json.loads((ROOT/'receipt.json').read_text()) if (ROOT/'receipt.json').exists() else {}
+            published=published_ids(prior)
+            recovery=os.environ.get('LOCALS_MODE','recovery')=='recovery' and bool(published)
+            target={f:{'source':g['source'],'streams':[st for st in g['streams'] if st['xml_id'] not in published]} for f,g in plan.items()} if recovery else plan
+            target={f:g for f,g in target.items() if g['streams']}
+            # Already published feeds can supply additional IDs from their existing cache.
+            fetch={f:g for f,g in target.items() if not recovery or not prior.get('coverage',{}).get(f,{}).get('airings')}
+            jswrite(work/'mode.json',{'recovery':recovery})
+            jswrite(ROOT/'recovery-report.json',{'mode':'recovery' if recovery else 'refresh','previous_xmltv_ids':len(published),'added_matches':report,'pending':miss,'target_feeds':len(target),'lineups_to_fetch':len({g['source']['lineup'] for g in fetch.values()})})
             gzwrite(ROOT/'mapping.json.gz',{'feeds':plan,'unmatched':miss});log('[MAPPING]',len(plan),'feeds',sum(len(g['streams']) for g in plan.values()),'stream entries',len(miss),'unresolved labels')
-            push([ROOT/'mapping.json.gz'],'TitanTV locals provider ID mapping');collect(plan,reg,days);prepare(plan,days,work)
+            log('[RECOVERY]',len(published),'existing XMLTV IDs preserved;',len(report),'new match decisions;',len(target),'target feeds;',len({g['source']['lineup'] for g in fetch.values()}),'lineups to fetch')
+            push([ROOT/'mapping.json.gz',ROOT/'recovery-report.json'],'TitanTV locals additive provider ID mapping')
+            if fetch:collect(fetch,reg,days)
+            prepare(target,days,work)
            elif sys.argv[1]=='render':render(gzread(ROOT/'mapping.json.gz')['feeds'],days,work)
            else:raise ValueError('Unknown command')
           if __name__=='__main__':main()
