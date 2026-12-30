@@ -1,0 +1,4615 @@
+{
+  "days": 14,
+  "history_hours": 48,
+  "matched_sources": 766,
+  "sources_with_airings": 764,
+  "xmltv_ids": 1376,
+  "programme_rows": 677826,
+  "files": [
+    {
+      "file": "Locals.xml.gz",
+      "bytes": 27620592,
+      "url": "https://raw.githubusercontent.com/festy1986/festy-programme-library/main/guides/Locals.xml.gz"
+    }
+  ],
+  "coverage": {
+    "feed-015bd4c0e82b0d86caec6f3136188183": {
+      "name": "New Haven - WTNH",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-018da6bfd7f3db39adfc4ad802efa0e6": {
+      "name": "San Antonio - KENS",
+      "airings": 483,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-02515db567dc0078f05194eb9edd2411": {
+      "name": "Tampa - WFTS",
+      "airings": 466,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-04ed88fb891745162d5e2c6afefc84f1": {
+      "name": "Hartford - WFSB",
+      "airings": 531,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-04fa1d93d36e200aa5a1bcffd2a8fa80": {
+      "name": "Seattle - KIRO",
+      "airings": 515,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-059ace87d2cc252d3072931258615ad3": {
+      "name": "Chicago - WFLD",
+      "airings": 388,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0716949ee5ef364d5346a0cb7fbbb026": {
+      "name": "Louisville - WHAS",
+      "airings": 434,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-071939d9a6c719b980982c5c85c86c45": {
+      "name": "Huntington - WSAZ",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0792f380317370e6f4880e56da9e7dfc": {
+      "name": "Portland - WGME",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-08a367b1af17f1928e8c22cdc9c78fb9": {
+      "name": "Bay City - WNEM",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-092cf27af72869c40fe20beea29ad124": {
+      "name": "Honolulu - KGMB",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0ab9952fe9da6d8992b457a0fb1c7f05": {
+      "name": "Springfield - KYTV",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0c190fe0b40753829f74dc0cd7c8c6b9": {
+      "name": "Buffalo - WKBW",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0c27f7fc118db00b54a10dead2a1ae79": {
+      "name": "Fresno - KGPE",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0c9c6fd71329d3666c62ac94e9310f9c": {
+      "name": "Chicago - WBBM",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0cd728b0e01e4e99d48f46a009ba29bc": {
+      "name": "Petersburg - WRIC",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0e044331cd8ec4e50e8f35df7d05236d": {
+      "name": "Rochester - WUHF",
+      "airings": 543,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0f8e8d8daf3efea7fb23ea6c635b67d4": {
+      "name": "Rochester - WROC",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-0fc42319dc53ddb8cc90c8bd0b4e33bb": {
+      "name": "Washington - WTTG",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1053ae43092c192ba1eb591c4f2b1df2": {
+      "name": "Albuquerque - KRQE",
+      "airings": 594,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1079b788b11dd0795205510b2d78c4c9": {
+      "name": "Greenville - WHNS",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-11360986970ee1128a24347e3f31a147": {
+      "name": "Syracuse - WSYR",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-12128fae116b34c5dd6914fb9364bcad": {
+      "name": "Portland - KOIN",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-139dce589ce70873a322c50a19b87f0b": {
+      "name": "Baton Rouge - WVLA",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-13e527ac09a11aa0d0c3849bfd55cc6b": {
+      "name": "Linden - WNJU",
+      "airings": 438,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1482cb959be6a1aae04b3e2defbd58e7": {
+      "name": "Denver - KDVR",
+      "airings": 542,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-14f7cd932458d7f91e5e6e273a0e759a": {
+      "name": "Cleveland - WEWS",
+      "airings": 464,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-15b9f209371703b841119ffe11092a2e": {
+      "name": "Buffalo - WIVB",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1602b722b4c66b20a8b5e05a6a714d36": {
+      "name": "Tuscon - KHRR",
+      "airings": 437,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-16111c46ba14729e3af9b3576f380ca6": {
+      "name": "San Francisco - KGO",
+      "airings": 434,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1646256a5f5a31352f4b19bbeb28dac2": {
+      "name": "Tacoma - KCPQ",
+      "airings": 489,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-168bc28c6b5c5d581b44b2927f8e459c": {
+      "name": "Champaign - WCIA",
+      "airings": 460,
+      "future_hours": 335.5,
+      "expected_hours": 336
+    },
+    "feed-16a0ae17eb6ef1333f7e09c5a95738a2": {
+      "name": "Hartford - WTIC",
+      "airings": 531,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-16d11d9f6c4d04981baf2717c5ddd218": {
+      "name": "Orlando - WFTV",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-17692f0cf370cf91d8043cd8b1ae50cb": {
+      "name": "South Bend - WSBT",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1c31265ef8e87458620e7aecc78bbe7e": {
+      "name": "Austin - KTBC",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1cd7ca53cd20c9f043597a21ebc4bba8": {
+      "name": "Flint - WJRT",
+      "airings": 453,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1cdd1eb09a5f77af0c586e234880d274": {
+      "name": "Saint. Paul - KSTP",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1e08e9cd83537e5847ada541b8ba9cb8": {
+      "name": "Charlotte - WCNC",
+      "airings": 505,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-1f10d20bf1da1343a242c34f7cff22a9": {
+      "name": "Des Moines - KDSM",
+      "airings": 587,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-201887a52a46d7230248487239b54841": {
+      "name": "Stockton - KQCA",
+      "airings": 543,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-205e0c032b1a3c707b2374409bc84951": {
+      "name": "Visalia - KMPH",
+      "airings": 566,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-238d8fea9ded7cfac34ba47e2c9160ad": {
+      "name": "Seattle - KING",
+      "airings": 437,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-24a169373cf318d75e759b4bf9111b9c": {
+      "name": "Cleveland - WKYC",
+      "airings": 430,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-26969600e854f6d4dde3569f0a7bb4cd": {
+      "name": "Davenport - KLJB",
+      "airings": 618,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2853ef449897ca390b3267fb2670f29c": {
+      "name": "Raleigh - WRAL",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-28ec94fe5e10fe465c47f474824383a8": {
+      "name": "Pensacola - WEAR",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-297f0c97e9d1bbb9a452612655f47c67": {
+      "name": "New Orleans - WDSU",
+      "airings": 426,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2a02ef4e27dbf3c22a47f2393b7ad3a0": {
+      "name": "South Bend - WNDU",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2a03655019eb267e68f4a5db0020b0be": {
+      "name": "Dallas - KDAF",
+      "airings": 566,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2a277efce9b2da40cfa1427fea8f5f74": {
+      "name": "Reno - KRXI",
+      "airings": 552,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2d754053bffb5c7753fc71fdf76b7e4a": {
+      "name": "Sacramento - KCRA",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2ddf4f36ecb61e02970010975b5000b7": {
+      "name": "Mobile - WKRG",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-2ffe6026a58ddca1d4faae2452da1bf8": {
+      "name": "Jacksonville - WCWJ",
+      "airings": 558,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3022eecc927209cc29c28e73479446aa": {
+      "name": "Saint Louis - KSDK",
+      "airings": 507,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3088bc2fe98bff3205e0f6d36a14e5d1": {
+      "name": "Thomasville - WCTV",
+      "airings": 499,
+      "future_hours": 335.5,
+      "expected_hours": 336
+    },
+    "feed-31437f33c1b3441a90383b2ea8ec19e9": {
+      "name": "Buffalo - WNLO",
+      "airings": 551,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-315aaf3902652e99ba0780b077b200b6": {
+      "name": "Baltimore - WNUV",
+      "airings": 628,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-31942ed14171d65dedfedab27c510f87": {
+      "name": "Baltimore - WBFF",
+      "airings": 516,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-31c9458fa5299fb983aba0a11963f979": {
+      "name": "Boston - WCVB",
+      "airings": 460,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-324e4b034ab9965fcd167a328850667d": {
+      "name": "Saint Louis - KMOV",
+      "airings": 517,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-333a4420268ed35007f436f9ebc5a8d5": {
+      "name": "Columbus - WSYX",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-33b9a5f7993bb25e39e4ea6d50b3b1be": {
+      "name": "Cincinnati - WCPO",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-36296fb7a9cbc78bfb4d3c99f953a57f": {
+      "name": "Springfield - WRSP",
+      "airings": 557,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3694b53ac00f421b400c7d88708a9368": {
+      "name": "Omaha - KMTV",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-370f0478a15b2b55783f3b9a75c837cb": {
+      "name": "New York - WNBC",
+      "airings": 439,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3717defde2d613b98bb86355c646b9e2": {
+      "name": "Atlanta - WAGA",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3995f57d72b2391a7bf5f4749afce322": {
+      "name": "Rochester - WHAM",
+      "airings": 481,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3c00818c3024d33c1d22b6c88ad28e25": {
+      "name": "Shreveport - KMSS",
+      "airings": 571,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3c6b4fc02a541258a0fb06b190696229": {
+      "name": "El Paso - KFOX",
+      "airings": 546,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3c94733dfa198914883105436968fdb2": {
+      "name": "Charleston - WCSC",
+      "airings": 456,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3ca404643c0130047a752813934beeca": {
+      "name": "Richmond - WWBT",
+      "airings": 480,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-3fe17d83cfe8bcd66609ae66365c4313": {
+      "name": "Clermont - WKCF",
+      "airings": 564,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-400475e335d5ef475a15fb6661448f72": {
+      "name": "El Paso - KTSM",
+      "airings": 423,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-41ebad4454bcec2dc8e2ce02894adb44": {
+      "name": "Green Bay - WFRV",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-421ea79ee6c6bacde7b0e6ff5a5d1911": {
+      "name": "Roanoke - WDBJ",
+      "airings": 481,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4341e846adac1232952686c92e9aa084": {
+      "name": "Winston-Salem - WXII",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-439230842f7c6bf6684aceecf3d4ceee": {
+      "name": "Portsmouth - WAVY",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-44a0b9a74cd9f1ec44e1bbc47af0ed0e": {
+      "name": "Columbus - WCMH",
+      "airings": 432,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-456ed08bc7182e2ea496538dbb4497b3": {
+      "name": "Kansas City - WDAF",
+      "airings": 519,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-478e99c4b1e0965b5b6d2d012792a42b": {
+      "name": "Portland - KGW",
+      "airings": 456,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-47e8cc2b96f9a18e207cf10245bd9285": {
+      "name": "New Haven - WCTX",
+      "airings": 621,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-481e04ce3a264ca753deb2a82a9331cc": {
+      "name": "Oklahoma City - KOCO",
+      "airings": 440,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-48b9a68fe94101d5efd728df7e1cc1be": {
+      "name": "Detroit - WWJ",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4a0db644aacbcc10e12ee7d11ba6a0a4": {
+      "name": "Pocatello - KPVI",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4ade8f790bdf6f701ebdf79b8713202e": {
+      "name": "Decatur - WAND",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4bae311e08955cb89067316d37e6d50d": {
+      "name": "Greenville - WYFF",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4c3117ab4f46f34e3e6d1b9eac750f0c": {
+      "name": "Philadelphia - WCAU",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4e3cf1088f97fcf83890501908ec5622": {
+      "name": "Las Vegas - KSNV",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-4ebc3885eb1e181f8b4cb800e1cdaaef": {
+      "name": "Cincinnati - WLWT",
+      "airings": 422,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-50450841158f3f706a25f4f5413285ba": {
+      "name": "Little Rock - KATV",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5095b54e75bf8bbbf6cbcb40cd0d43a3": {
+      "name": "Phoenix - KNXV",
+      "airings": 432,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-54282edb7caa4e054ccb236143fd1ebe": {
+      "name": "Galveston - KTMD",
+      "airings": 452,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-547229d05b1c3aa9f783938cf2b48139": {
+      "name": "Austin - KXAN",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-54e335cd5f4ac0b317a22a2f8510cbca": {
+      "name": "San Antonio - KSAT",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5580e24b7a31825e6eacecfb0db97bb5": {
+      "name": "Fresno - KSEE",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-578c8111e65ad07c7bb57f87665ec97f": {
+      "name": "Little Rock - KLRT",
+      "airings": 542,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-58672f3ed7aefa780734314bd4b6c814": {
+      "name": "Dayton - WKEF",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-58cc15a8e66105d91e5215af9107aa02": {
+      "name": "Denver - KUSA",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-59ae636448b0bfbdf0bee26efcfc6542": {
+      "name": "New York - WABC",
+      "airings": 408,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5a2d3f98924b3af4fa128f919b178f18": {
+      "name": "Rock Island - WHBF",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5a961fe608d086a8324e128ca077e0a3": {
+      "name": "Miami - WTVJ",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5ca0f27e725af1e652680e19c4b22f99": {
+      "name": "Poland Spring - WMTW",
+      "airings": 431,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5d946bf6d0fc8aff4c0453bc245502d7": {
+      "name": "New Orleans - WGNO",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5f2fedc29b3f528671218d8664abc85c": {
+      "name": "Portland - KPTV",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-5f9ace8ae89a7ec10f920a1db79b0792": {
+      "name": "Las Cruces - KTDO",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-621f03790dbdfa39c00cda537910af12": {
+      "name": "Austin - KEYE",
+      "airings": 507,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-62854f08fdedb36ac987f545431eea2a": {
+      "name": "Orlando - WOFL",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-651f9d3d3c5f2fd4974a4bf212aa5750": {
+      "name": "Indianapolis - WTHR",
+      "airings": 480,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6a25e177f6647ca6e33b3e9404fa9f72": {
+      "name": "Denver - KCNC",
+      "airings": 516,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6a361ae2123ba7ca9008fe963a8405fa": {
+      "name": "Phoenix - KSAZ",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6a36ede9b9ae80c9b7d940b0e34484fa": {
+      "name": "Florence - WBTW",
+      "airings": 499,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6c819486160815ed59311a4568ed13c8": {
+      "name": "Des Moines - WHO",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6cc471f64f0e0511b48829f5e5fdbd1a": {
+      "name": "High Point - WGHP",
+      "airings": 521,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6d1c957b2178eac95b85a1d83240ea04": {
+      "name": "Kansas City - KCTV",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6ee857746849a817b4e74c4f62b8f845": {
+      "name": "Los Angeles - KTTV",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6f08f265c7cb6ad083723e3624922a25": {
+      "name": "Wichita - KAKE",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-6fc8cc39dca87b9fd4a94df58d0a4eb6": {
+      "name": "Omaha - KETV",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-70202ed8312c533463456a145ef0833d": {
+      "name": "Tucson - KGUN",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-70764e6b1a7e3dbeeed4822193e0216f": {
+      "name": "Cadillac - WWTV",
+      "airings": 517,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-70b81bf54860db7e06c8602c73151dec": {
+      "name": "Tucson - KMSB",
+      "airings": 570,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-7199af7e49680c5ea4a019e0e5433966": {
+      "name": "Atlanta - WXIA",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-72c293ea13d2821d145c6d05d3400dfb": {
+      "name": "Tampa - WTVT",
+      "airings": 546,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-72e45cb8df86be19a1b99c610d1ec3f6": {
+      "name": "Henderson - KVVU",
+      "airings": 486,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-73a4d3db152a94d4d6f6483a8e815b10": {
+      "name": "Shreveport - KTBS",
+      "airings": 421,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-73fb187cb77f8ada8a723f54b1f51cc8": {
+      "name": "Detroit - WDIV",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-74d9bfbae271306f160f81a4d165ab47": {
+      "name": "Nashville - WZTV",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-74fabc18c45e7dad83720c1116164ca7": {
+      "name": "Corpus Christi - KAJA",
+      "airings": 422,
+      "future_hours": 335.5,
+      "expected_hours": 336
+    },
+    "feed-758b585a2356771ae80a8141c0b5eeea": {
+      "name": "Portland - KATU",
+      "airings": 442,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-75c585b82b865666ab025647dfa4e81e": {
+      "name": "Mobile - WALA",
+      "airings": 573,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-75c5c13735047aa2a340070091f3fd45": {
+      "name": "Boston - WGBH",
+      "airings": 573,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-766061f49566e04482380302393aa5b5": {
+      "name": "Nashua - WBTS",
+      "airings": 430,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-77bf86a55b1b6b58af86f0af43461946": {
+      "name": "Chicago - WMAQ",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-78b9a48a15fe2ebe8ac6b726538921f3": {
+      "name": "Springfield - WICS",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-797b5afc6f1b335fdcf8de3ff59624c2": {
+      "name": "El Paso - KDBC",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-7cc2c857958400e72cb2ba72e6043fe7": {
+      "name": "Belmont - WJZY",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-7e1317d818c8cfcaf86afd8a0773f33c": {
+      "name": "Sacramento - KXTV",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-7e1c0b4c57f29076ab99286b12b27bf2": {
+      "name": "Daytona Beach - WESH",
+      "airings": 397,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-7e39ee88c3f8560c2558d77c7d79fd6e": {
+      "name": "Chillicothe - WWHO",
+      "airings": 557,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-814611a7ae8f26f237af5df0ee67dd5b": {
+      "name": "Washington - WJLA",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-81f782d02149a7d456bf52e16753dc10": {
+      "name": "Baltimore - WBAL",
+      "airings": 429,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8205737620d30d1f7afb091c42f5aa75": {
+      "name": "Spokane - KAYU",
+      "airings": 564,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8268c4e6ba149e2f2af375f3264169fd": {
+      "name": "Houston - KPRC",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-84b77140bf7c70bf966748fe27f746bf": {
+      "name": "Atlanta - WPCH",
+      "airings": 649,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-84f6fb34bd3034959be6545c1e584fbd": {
+      "name": "Nashville - WSMV",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8512bf1d414815c872bf8d960cba93e2": {
+      "name": "Indianapolis - WRTV",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-85202feed28851411c78ada8b59f8f41": {
+      "name": "Washington - WUSA",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-85c908ff17dbaf83f32f4e107cfa53ae": {
+      "name": "Wichita - KSAS",
+      "airings": 594,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-872379335396a2c7fe082bbbea9c6bcf": {
+      "name": "Rapid City - KNBN",
+      "airings": 450,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8774c71037c7ccb1f9a4505c513f6de6": {
+      "name": "Cincinnati - WKRC",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8776ed919b77c7d1f373aa04ad3a7156": {
+      "name": "New Orleans - WWL",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-88551abc59c464972c9d129df71b5388": {
+      "name": "Atlanta - WSB",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-886cf56511b756200e4b2d7145f206b3": {
+      "name": "New Britain - WVIT",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8d15845d3aa22875fbd682e33cbb0712": {
+      "name": "Nashville - WKRN",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-8eb5f537b63c559c533f742437c70448": {
+      "name": "San Jose - KNTV",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9270ba5caf153d8061f24f020fc6e2a0": {
+      "name": "Lincoln - KFXL",
+      "airings": 566,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-92cd70c23a46bcf8748279cee0d181ea": {
+      "name": "Charleston - WCBD",
+      "airings": 453,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-92f59c2c2b23b7f38ba09a51258146b8": {
+      "name": "Richmond - WTVR",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9387c799557cc29709c9167f58726c46": {
+      "name": "Mesa - KPNX",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-945520e90496521ddeb0c890cfe1b165": {
+      "name": "Birmingham - WBRC",
+      "airings": 551,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9466a72f64587eb28c2c1399f0b5275e": {
+      "name": "Springfield - WWLP",
+      "airings": 505,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9615197d5bc6973bcf5ca3c08da04175": {
+      "name": "Suring - WCWF",
+      "airings": 561,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-96196a254b7d12fe34913507ef884186": {
+      "name": "Albany - WXXA",
+      "airings": 606,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-97211e616aa1c5d20d63448d44c33802": {
+      "name": "Burlington - KGCW",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-97e41f34f3a5a8af11b59a8ef074ba0b": {
+      "name": "Saint Louis - KPLR",
+      "airings": 628,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-99275a40dd23e65cf8b069c23edf35dd": {
+      "name": "Salt Lake City - KUTV",
+      "airings": 520,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9a8fbfd15c1b825db658e9c65b062014": {
+      "name": "Houston - KRIV",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9adb551268b58483fee1a60bc3c0c748": {
+      "name": "Honolulu - KHNL",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9c4a04a827071d06efce1beb80345f49": {
+      "name": "Schenectady - WRGB",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9d306e7372c43d2d72ea2b8857b9f786": {
+      "name": "Louisville - WLKY",
+      "airings": 463,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9eb84cc6f57ee7f7b5a6e5345678e7c6": {
+      "name": "Salt Lake City - KTVX",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-9ee429e364801f1e89a6ff537c76a0df": {
+      "name": "Huntington - WOWK",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a013eb6c7b0b328a2f76418ea40a0ee9": {
+      "name": "Springfield - KOLR",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a101ef52772e89698300c0ad12343ed6": {
+      "name": "Green Bay - WLUK",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a1b6dd2eb6a1d956cde5d77253c4f7ce": {
+      "name": "Fort Worth - KTVT",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a324909003cabce5d52abc7c8fe24fca": {
+      "name": "Minneapolis - WCCO",
+      "airings": 519,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a35a2c04f39cd6389a6ac6ba546c6fc7": {
+      "name": "Tequesta - WPBF",
+      "airings": 428,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a38cc1d1d9f105a3d85201ebd1b1228c": {
+      "name": "Ogden - KUCW",
+      "airings": 565,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a3bb33a2c32e1f628c041af180da42f0": {
+      "name": "Albuquerque - KOAT",
+      "airings": 416,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a3c08ff4fb5880c9e3c62c80bc570ac1": {
+      "name": "Little Rock - KARK",
+      "airings": 440,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a5d527732aa1a85158eeed9638ae9464": {
+      "name": "West Palm Beach - WFLX",
+      "airings": 662,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a6a8f77d0bb5b56c59a2602ac8617914": {
+      "name": "Syracuse - WSTM",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a6b7fcd8e2a07c6ff9afa4e8c55c052d": {
+      "name": "Pittsburgh - WPNT",
+      "airings": 577,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a81f111447095016c617c4c34ba69090": {
+      "name": "Boston - WFXT",
+      "airings": 439,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a826c0f2012bdf54e6b4784e07858b11": {
+      "name": "Pittsburgh - WTAE",
+      "airings": 428,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a91d04c87ff37a53e90a85c2c1c72acf": {
+      "name": "Boston - WBZ",
+      "airings": 532,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-a9c61c9a73bbbcd8e2ecf8f73cd75af3": {
+      "name": "New Orleans - WVUE",
+      "airings": 468,
+      "future_hours": 286.99,
+      "expected_hours": 336
+    },
+    "feed-aa040230ba78715f942af067cafeec81": {
+      "name": "Kansas City - KMBC",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-abd0914e1a47998a6d5df7f3b0ac98c1": {
+      "name": "Louisville - WAVE",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ac2c5590e3e5ebaa148f7caf1378dd3a": {
+      "name": "San Antonio - WOAI",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ac88ccab0f4bde447a4a028ff455777d": {
+      "name": "South Bend - WSBT.2",
+      "airings": 625,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ad5a8cce07008273d3a9959da49a1f12": {
+      "name": "Oakland - KTVU",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ada08f031ffa2508703adf38e542e16e": {
+      "name": "Houston - KIAH",
+      "airings": 587,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ade8a22dfbaa0b058700b80059821c33": {
+      "name": "Charlotte - WSOC",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ae4a5156886e6703370bad0c12b6a5b7": {
+      "name": "Texarkana - KTAL",
+      "airings": 486,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b22b3069476e186e67f27b96c4e5f707": {
+      "name": "Buffalo - WNYO",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b2dfa067fa3014ebb0e8db91c1c052ba": {
+      "name": "West Palm Beach - WPEC",
+      "airings": 534,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b404ac438d80278b7ef2e4cadde8fd26": {
+      "name": "Nashville - WTVF",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b51155e69e937b2de2a8f573b294c512": {
+      "name": "West Palm Beach - WPTV",
+      "airings": 462,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b69c2b8d69f0be3801afe93d97dc6a0e": {
+      "name": "Dayton - WDTN",
+      "airings": 447,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b8a2c712372f0279a5626151ac7c15e7": {
+      "name": "St. Petersburg - WTSP",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b92ad9db254fc1bbbfbf9687149a2382": {
+      "name": "Seattle - KZJO",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-b9e8e3cefd1d76ae4c3d7babdb0f2fcf": {
+      "name": "Denver - KWGN",
+      "airings": 585,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bae0b8f71151eff2ac73df06054f8bd4": {
+      "name": "Miami - WFOR",
+      "airings": 520,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bccfcb878954e078e07cd2f7d497e9a9": {
+      "name": "Oklahoma City - KOKH",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bd2002dda3161625f04504222a7bf2c0": {
+      "name": "Chicago - WGN",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bda4db4ca3d50eb8259a76e9ec2c6666": {
+      "name": "Las Vegas - KTNV",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bdde8378ae9fa116d54386e1740cdf31": {
+      "name": "Flint - WSMH",
+      "airings": 568,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-bfb48e8cfcebd64a994e2cef33267c56": {
+      "name": "Newport - WXIX",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c1f1c47ec6956e040f3b51d84e686461": {
+      "name": "Minneapolis - WUCW",
+      "airings": 570,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c3698228dd50045cb9d7e0e26ee1fbba": {
+      "name": "Stockton - KOVR",
+      "airings": 513,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c55ee58878714d4a6b403fee85707022": {
+      "name": "Des Moines - KCCI",
+      "airings": 452,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c69f0123f15d8de2ed1069af242672b6": {
+      "name": "Houston - KTRK",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c6d39078731ae46ea5a5ebca11dbdacd": {
+      "name": "Seattle - KOMO",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c6fb53b0d15525f9ccf44f57c55fea46": {
+      "name": "Lynchburg - WSET",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c7bd7b81eeedf304baf25f556d391f89": {
+      "name": "Salem - WBKI",
+      "airings": 644,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c7e4fd1ed5e60c7fe31e0a6b22024bea": {
+      "name": "Birmingham - WVTM",
+      "airings": 428,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-c8ed8a91ce7f2a7de4b986db5719feb8": {
+      "name": "Atlanta - WANF",
+      "airings": 600,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ca56778c4787da616ab10c4e5e11d183": {
+      "name": "Minneapolis - KMSP",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cc72bd2b5e2346566bc6abbb7c7226c3": {
+      "name": "Monterey - KION",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cc9f0a4f509a12e19dc99520a4ee3c69": {
+      "name": "Dallas - KDFW",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cd00c6c87c66f54d6d5d1fc8b7c70ee8": {
+      "name": "San Antonio - KABB",
+      "airings": 533,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cd6963f56834dda6b0ff6d4b4a56a855": {
+      "name": "Casper - KCWY",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cde565d834fbbc1941884a679c38816b": {
+      "name": "Sioux Falls - KDLT",
+      "airings": 517,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cdf62b30fc650395895a1d643aee1746": {
+      "name": "Philadelphia - WTXF",
+      "airings": 505,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ce29b2010467f9faaa833e912221aec9": {
+      "name": "San Francisco - KPIX",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ce870e40c558835b67d40744631079f9": {
+      "name": "Omaha - WOWT",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cea050f3b0e4aad951cf53c404f85478": {
+      "name": "Raleigh - WRAZ",
+      "airings": 553,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-cf40054ff0ce683f90359057c5f9c56d": {
+      "name": "Goldsboro - WNCN",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d04c35a8bf262f32d701548a646cd136": {
+      "name": "Charleston - WTAT",
+      "airings": 594,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d0b31ed057da59a428a10452bf50e0d5": {
+      "name": "Saint Louis - KTVI",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d15f52e5129137e0d1cd5b4cbf8148b8": {
+      "name": "Medford - KMVU",
+      "airings": 603,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d17c2d4029ee5c4d26ec1fce557ebf30": {
+      "name": "Phoenix - KTAZ",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d195ca3ad07dcd3a7867f0b312373352": {
+      "name": "Durham - WTVD",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d3fe7159e4a2e0873e81c1222bb34a76": {
+      "name": "Davenport - KWQC",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d46ffe5c6c2d060b245bf20833020424": {
+      "name": "Cleveland - WJW",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d5bc8c06e4e1241cbf8e45c12499b0b1": {
+      "name": "Minden - KPXJ",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d6a874a0c76f0625686c0b3476eea78d": {
+      "name": "Detroit - WJBK",
+      "airings": 431,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-d6b2037629465db0267d136843a8088a": {
+      "name": "Winston-Salem - WXLV",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-da5d1a4b160cd394c8addad7debe548f": {
+      "name": "Washington - WRC",
+      "airings": 418,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-da7f317c7d0dda03bef79265bb5f823c": {
+      "name": "Salt Lake City - KSTU",
+      "airings": 527,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-dd7d768bd0483e49d206afc5e22ee8ad": {
+      "name": "Springfield - WWLP.2",
+      "airings": 556,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-de8a0dd139ad33e168bdf2de65bd5296": {
+      "name": "Phoenix - KPHO",
+      "airings": 515,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-dea31334082f8ebff9c6ec796fb0ea41": {
+      "name": "Orlando - WKMG",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-dfa98560a79919dd4c97c870d7781eb8": {
+      "name": "Charlotte - WBTV",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e00e4d9f10090614aaeda7c60159b015": {
+      "name": "Green Bay - WBAY",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e08de5364a87fbce3ffd8dc7a9e0653f": {
+      "name": "Omaha - KPTM",
+      "airings": 538,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e366ffcfc309b0486a2806e49ecdc089": {
+      "name": "Kansas City - KSHB",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e4aebf2a45c0e178633b6a46ec4ec4bf": {
+      "name": "Philadelphia - WPVI",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e523f6bcedbe2f29efe7f1e14c0536dc": {
+      "name": "Las Vegas - KVCW",
+      "airings": 529,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e5fd36b6b65063c3ac131fb68e314d58": {
+      "name": "Hutchinson - KWCH",
+      "airings": 499,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e694c61b275fcf27bb0cacc20e632e3a": {
+      "name": "Los Angeles - KCBS",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e6c062e9a31e4d9a901424cb2cb328b5": {
+      "name": "Los Angeles - KNBC",
+      "airings": 447,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e8c87d4a8eeb256f0e55394b32bd440b": {
+      "name": "Rio Grande City - KTLM",
+      "airings": 436,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-e95789a8245c1d870133918ef859fe82": {
+      "name": "Salt Lake City - KJZZ",
+      "airings": 563,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ea6ab2a51d2b549760be5b0ecbe10de0": {
+      "name": "Paterson - WXTV",
+      "airings": 394,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-eac5a4af29ea2c3fae7952a59e3c11e3": {
+      "name": "Las Vegas - KLAS",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-eacd193144adbdcc64dc963e4d00c731": {
+      "name": "Virginia Beach - WVBT",
+      "airings": 525,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-eb048d4144cda8e6bf0138075f57d4f9": {
+      "name": "Richmond - WRLH",
+      "airings": 567,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ec2b7f5ab58489f79da7d3042afd0cbd": {
+      "name": "Grand Rapids - WOOD",
+      "airings": 438,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ed6ceaa726b6938e4fc0107ce38f9ba7": {
+      "name": "Dayton - WHIO",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-efbb479d30b9846dba69c5e5849c2756": {
+      "name": "Everett - KONG",
+      "airings": 539,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f2505c843215d9ae6cd97a11a0238e62": {
+      "name": "El Paso - KVIA",
+      "airings": 453,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f273bbcf705207513009637b68938bf5": {
+      "name": "Grand Rapids - WXMI",
+      "airings": 524,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f2abb7c21c3cf464e54db5691f7930ec": {
+      "name": "Tucson - KVOA",
+      "airings": 463,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f437d40e9e927696ec5ba7526a053b2e": {
+      "name": "Minneapolis - KARE",
+      "airings": 464,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f6933bd275848a9bcd7469825a98eea5": {
+      "name": "Eugene - KLSR",
+      "airings": 592,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f854ffebefcdb9367a92dde9741ce79e": {
+      "name": "Osage Beach - KRBK",
+      "airings": 563,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f8b47cef7747c3754845d25a4d91c0c2": {
+      "name": "New York - WCBS",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-f9ba76b6c0fe496a88c29473b2946a63": {
+      "name": "Detroit - WXYZ",
+      "airings": 435,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fa2667b6477c4f2bdbcb64ed215a0006": {
+      "name": "Clovis - KNSO",
+      "airings": 464,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fac223bfdc910fd6adbec7a834cbd90e": {
+      "name": "Roanoke - WSLS",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fadeb1f47a55c87bde31d00d725ef29b": {
+      "name": "Philadelphia - KYW",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fbd18baf63f678e3d9079378be069a6d": {
+      "name": "Springfield - KSPR",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fbf532cac8d1e9d3d40292c4c3a2ca3d": {
+      "name": "Windsor - KMGH",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fe20c0cd605e1275789698773fc51c96": {
+      "name": "Kalamazoo - WWMT",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fe79156f9553025656cf612503b5eb68": {
+      "name": "Tucson - KOLD",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-fe88b05d7c9da2afd1d092785aa5b36f": {
+      "name": "Asheville - WLOS",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "feed-ffafba4806702530943bdb7b9fb128a8": {
+      "name": "Pittsburgh - WPGH",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-001bbe95cff7c2c27267427716c6de28": {
+      "name": "Steubenville - WTOV.2",
+      "airings": 531,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-009355e2d9bbd166fd7b9b4fd82c9f4f": {
+      "name": "Montclair - WNJN",
+      "airings": 585,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0159c008cb765ab8356a92e14cbeb058": {
+      "name": "Bend - KBNZ.2",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-01840883c2186cc3ce10166b19e0fce0": {
+      "name": "Waco - KWTX",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-01b9f973656773dad85457071285f951": {
+      "name": "Lafayette - KPLC.2",
+      "airings": 555,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-01e167618585d434419f903c09ff42ed": {
+      "name": "Bangor - WLBZ",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-020793419a4264a869a5ed401e82995a": {
+      "name": "Jackson - WNBJ",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-026d0dcf7139826c5905b9d3fa585a20": {
+      "name": "Orlando - WTMO",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-03854a560a7ec4f5ae6d67ea288dec75": {
+      "name": "Butte - KXLF",
+      "airings": 449,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-038654b1e34c9f28c3a1785d1397eb29": {
+      "name": "Alexandria - KALB",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-03bbe9098f3400fd678770862bd2fd89": {
+      "name": "Dothan - WRGX",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-03f8dbb7645df36b511b205810e9b16a": {
+      "name": "Rochester - KTTC",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0409128a7ad21169d12214bac6e1eeab": {
+      "name": "Little Rock - KARZ",
+      "airings": 667,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0557a7b6ea6683b25867ddd6ae1c2100": {
+      "name": "Bryan - KAGS",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-05f6c790923256444f4de30fcbe6b013": {
+      "name": "Atlanta - WUPA",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0666cdee7ff7834d57cc313bee6314e0": {
+      "name": "Macon - WGXA",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-06b5e3184564899be9660f9cff0883ef": {
+      "name": "Lafayette - KLAF",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-070eceed92ded6bab5d1ea42d73f262b": {
+      "name": "Freeport - WIFR",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-07191ccabd6bf63ef1cbe8dfa00a0159": {
+      "name": "Indianapolis - WXIN",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-07da218e99268d87ed0392b7443ce850": {
+      "name": "Jonesboro - KAIT.2",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-07f8792b8d3bde0dd4f59af66e1db4be": {
+      "name": "Tulsa - KOTV",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-08a816c18ef601a29813fa248947726a": {
+      "name": "Waco - KWKT",
+      "airings": 609,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-08f4af932147aa76972776edf7ce12ef": {
+      "name": "Boise - KTVB",
+      "airings": 452,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-09d36f2691a25ef7f5fa641efc29f178": {
+      "name": "Fort Myers - WINK",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0ab671e4f24c2c50f91fe369c7caf3ed": {
+      "name": "Rockford - WREX",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0ae2494878845d43f0900b650e1ec28b": {
+      "name": "Temple - KCEN",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0bd8afa3edd7dd5e30865c92f1e06691": {
+      "name": "Harrisonburg - WSVF",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0bf47a08e86759fd4094a42e149c9d95": {
+      "name": "Huntsville - WZDX",
+      "airings": 589,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0c53194055b95062f660dc3b27a6cbca": {
+      "name": "Fort Wayne - WANE",
+      "airings": 489,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0c8aa7a85838e627a7a316426747eb9c": {
+      "name": "Pittsburgh - KDKA",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0ccc20bdf77ec7be820cd62220e12008": {
+      "name": "Salt Lake City - KTMW",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0d1406a38023b987a36afc0d4d8e0c14": {
+      "name": "Ocala - WOGX",
+      "airings": 464,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0e471a7ce83d8b6a025c3b7cd5645780": {
+      "name": "Terre Haute - WTHI",
+      "airings": 515,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-0f90a202928a3cd8b49fb0f0301a3f8c": {
+      "name": "Sherman - KXII",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-10fec1f032494813058277971ee1d50e": {
+      "name": "Bowling Green - WNKY",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-115569badeb0aec9e4b281d5ac300141": {
+      "name": "Augusta - WAGT",
+      "airings": 463,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-135c9ed744c90c55fcb06806eef87aba": {
+      "name": "Rogers - KNWA",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-15402511f6e948174951c02ac7817e5f": {
+      "name": "Memphis - WMC",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-175416834196c27a22f833cd96d9657c": {
+      "name": "Memphis - WHBQ",
+      "airings": 579,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-18337fedc7e164a41cde08e6b63ddfb1": {
+      "name": "Washington - WZDC",
+      "airings": 434,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-193c0f19d3c5ca3b46d0117c96e76306": {
+      "name": "Greenwood - WMAO",
+      "airings": 550,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1940b95e180ad8c7a9fde74cd19fd226": {
+      "name": "Odessa - KWES",
+      "airings": 452,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-19423d827ff1d9c09cc652ddb45a06ae": {
+      "name": "Lake Charles - KVHP.2",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1a995e3ffeba1a0ef0c8a5effb1eae87": {
+      "name": "Danville - WDKY",
+      "airings": 561,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1b0b21e181d5439670b70fc774bae971": {
+      "name": "Spokane - KHQ",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1b21b854bd1fdf29b6063d15cc6b1d1d": {
+      "name": "Scranton - WNEP",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1b9589940e2c0937f8725edb904e3a85": {
+      "name": "Hartford - WRDM",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1caa1ca5c0ecbebb0192a56f9164ec02": {
+      "name": "Lexington - WTVQ",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1d0c55a5b7c21bc3db04ebdbdc75aa96": {
+      "name": "Cape Girardeau - KFVS",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-1d79357813bb8279d2b2556dfa007e3e": {
+      "name": "Erie - WSEE",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2001cab4d8dbc7b87ad7940aa956e08a": {
+      "name": "Albuquerque-Santa Fe - KRQE.2",
+      "airings": 609,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2058649ca07982266841b3dbdcdd2fe2": {
+      "name": "Hazard - WYMT",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2059b945e66b37e33bcd4cc325776bfc": {
+      "name": "Monroe - KNOE",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-213c08f435c4a3060c44682df1747551": {
+      "name": "Jonesboro - KJNB.2",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-216add7a916b867516d3ea11e49fabcf": {
+      "name": "Reno - KTVN",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-220c45da7971d0963bf3d2afb2a8578d": {
+      "name": "Abilene - KTAB",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-23e7a8d662416a1ccd5a52d3bc2734fc": {
+      "name": "Lafayette - KADN",
+      "airings": 630,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-24a7bce9f1c2ca23ca0b3b582bd29fb5": {
+      "name": "Jackson - WDBD",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2532a6403f1e5f7a0c602f18e6e78827": {
+      "name": "Dothan - WTVY",
+      "airings": 514,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-26e8cf73738907e8a3f5d40c3eef5310": {
+      "name": "Chicago - WTTW",
+      "airings": 533,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-277c25e3f94da9de443b4ea186de53ee": {
+      "name": "Rockford - WTVO",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-27dbea6daa562f683eab729a6a3f0c03": {
+      "name": "Bakersfield - KERO",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-27e6f494394dd51980db84287a96dc06": {
+      "name": "Anchorage - KTUU",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-289eb924e40e54289176398791a211ff": {
+      "name": "Springfield - WGBY",
+      "airings": 361,
+      "future_hours": 280.99,
+      "expected_hours": 336
+    },
+    "local-29c33db2598bc16da029b22fa1b4948e": {
+      "name": "Elmira - WETM",
+      "airings": 453,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-29e95a9a07bfb849ba2716fd3c3bf719": {
+      "name": "Fort Myers-Naples - WWDT",
+      "airings": 448,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-29f889cdfabed02af921233f858b5820": {
+      "name": "Houston - KHOU",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2a2264011fb092d1fe4d5fdc5a2df40c": {
+      "name": "Amarillo - KAMR",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2a6496af5b5b21cb191504abcfe83e5c": {
+      "name": "Bakersfield - KBAK",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2b22553ec6a4c2af2349e24b8fb155ae": {
+      "name": "Missoula - KECI",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2c0e62b095c07ea2fcd71bb1ca98566b": {
+      "name": "Joplin - KODE",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2c2a5406a987cd2450268f685dd1cc46": {
+      "name": "Lexington - WKYT.2",
+      "airings": 595,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2cdae72975eb234698f0e05b6f1726af": {
+      "name": "Denver - KTVD",
+      "airings": 553,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2d55dbf918d4ec10606f3e1097c8c4b2": {
+      "name": "Augusta - WFXG",
+      "airings": 583,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2d7b4f73377389066d18d83c39debba4": {
+      "name": "Twin Falls - KMVT",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2e06de76fbbd10350299e73105194eff": {
+      "name": "Tampa-St Petersburg - WFLA",
+      "airings": 456,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-2f752b688ce99b640fd8557950ac850a": {
+      "name": "Cape Coral - WFTX",
+      "airings": 562,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-30037358dbba8c0ebc4a911048e177d2": {
+      "name": "Joplin - KSNF",
+      "airings": 455,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-302377d90f6cb8e4c547482cde6cf09a": {
+      "name": "Tallahassee - WTWC",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-30ef3f06b1c63cebdf5a024e2bc063a0": {
+      "name": "Jackson - WAPT",
+      "airings": 427,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-32317c68fe7096001c4cb91f5d41b29c": {
+      "name": "Rehoboth Beach - WRDE",
+      "airings": 499,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3233a4ea8c80ed8e4cba15edb0168ab8": {
+      "name": "San Diego - KFMB",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-32937f4988dceb7eb18347ad4572d106": {
+      "name": "Cedar Rapids - KGAN",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-32a6d6d7c444f45fdd88160e5c93244f": {
+      "name": "Medford - KTVL",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-331427d170943f5ae646be8f435b9bd1": {
+      "name": "Lansing - WLNS",
+      "airings": 518,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-33289e1d98dfca352bc48c5ba0088088": {
+      "name": "Grenada - WNBD",
+      "airings": 502,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-340b644600dad025dce30c8709b92f85": {
+      "name": "Macon - WMAZ",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-344b369f60c4db6e3e028f7cfca02a39": {
+      "name": "Buffalo - WUTV",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-35b0b403108ad023e2362dbe461f0c64": {
+      "name": "Shawnee - KTUZ",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-367f34fa804f6978b9458b2dba467215": {
+      "name": "Grand Junction - KREX",
+      "airings": 483,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3872eeaa378c6f4948959c6ab33165dd": {
+      "name": "Chattanooga - WTVC.2",
+      "airings": 576,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-387eb174cb64e4b39b0a31cc733479b6": {
+      "name": "Johnstown - WJAC",
+      "airings": 526,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-397c796ac6116e371a00beb11470124b": {
+      "name": "Norcross - WKTB",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-39a792461b4876fb96f5434d5da962ca": {
+      "name": "Bryan - KBTX",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3aa5251f1c3e9c95f12b20080f416186": {
+      "name": "St. Louis - KETC",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3ab29ac24ddd40c9798225497acfe63f": {
+      "name": "Toledo - WTVG",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3ab7fa36c89e50a8e02724384bcedaf9": {
+      "name": "Evansville - WEVV.2",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3afebcc90dc73a26e602c9f96a7fd780": {
+      "name": "Springfield - WSHM",
+      "airings": 525,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3ba2c8bc9b6ef5dbfd087f7d9d95b1c0": {
+      "name": "Baltimore - WJZ",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3c50f48a3374200ab00274eff8703c67": {
+      "name": "Pittsburg - KOAM",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3cb2968a3c1c1d363b97c08a3038bd90": {
+      "name": "South Bend - WCWW",
+      "airings": 536,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3ccaa36f69e2302d244739057d4b36bf": {
+      "name": "Hannibal - KHQA",
+      "airings": 455,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3cea05d39344245b8748fb356b237569": {
+      "name": "Macon - WGXA.2",
+      "airings": 448,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3d403d2537a070b807be65cee0aaaa68": {
+      "name": "Omaha - KOHA",
+      "airings": 423,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-3eb09847c547c338203d4e195fc82877": {
+      "name": "Abilene - KRBC",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-40a7f7031d531bc5390e7c842fa3543e": {
+      "name": "Eugene - KVAL",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-40ac966192804514e760acb2561f74e7": {
+      "name": "Spingfield - WGGB.2",
+      "airings": 633,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4105c0db1cf80986d5c3c49557c637ec": {
+      "name": "Parkersburg - WTAP.3",
+      "airings": 567,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4129bd2b38fb75491a98d672df31b682": {
+      "name": "Bowling Green - WBKO",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4132569bd6fcc786693ff9883e86e57d": {
+      "name": "Laredo - KGNS",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-413c16d11132d064e04c4c8ff5cc7fbb": {
+      "name": "Myrtle Beach - WMBF",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-41f3b7b1c6f8c1abc2a6c49d3a9a180b": {
+      "name": "Great Falls - KRTV",
+      "airings": 449,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-421775945f9755bd690e7ea499f00656": {
+      "name": "Bowling Green - WNKY.2",
+      "airings": 465,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-42b903399b30469c67e52d77369076d1": {
+      "name": "Baton Rouge - WAFB",
+      "airings": 480,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-44c07eed6d84d358cadb0806d467a83f": {
+      "name": "Cedar Rapids - KCRG",
+      "airings": 460,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4598cb73d8418ea7638a12ee2e0f66e7": {
+      "name": "Medford - KFBI.2",
+      "airings": 405,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-459f51589a1e02593b11c0c20fb8f617": {
+      "name": "Manchester - WMUR",
+      "airings": 417,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-46aa26d232d90fea3d748be21610d445": {
+      "name": "Provo - KUPX",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4765729c6b5c63376d60a372cefbe8c5": {
+      "name": "Great Falls - KTGF",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-476aae9fd0a684a7bfc6886ee4b8a811": {
+      "name": "Atlantic City - WWSI",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-47acdb876a58a8f4ad812d4a36e2baf6": {
+      "name": "Gary - WYIN",
+      "airings": 565,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4837bf72ae543588c113426cfd419d41": {
+      "name": "Wheeling - WTRF.3",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4870fb6a6076c01787017619cebaebc0": {
+      "name": "Nacogdoches - KYTX",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-49487274f997b1e9120a38ea514be408": {
+      "name": "Selma - WAKA",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-498a6815d90d8e3391682ae94bece75c": {
+      "name": "Bend - KTVZ",
+      "airings": 436,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-49c5cfc8e35ee9d0415c19f3ef499c19": {
+      "name": "Little Rock - KKYK",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-49e6ebe2a8b2f69302a70f2474136515": {
+      "name": "Seattle - KCTS",
+      "airings": 521,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-49ea5f26c5d00ad5d56837396a8064e9": {
+      "name": "Lexington - WKLE",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4a025b0196e28cfb1eba747a036ec235": {
+      "name": "Sioux City - KTIV",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4ac6f3bb7c66e62b7727801f36aede87": {
+      "name": "Sioux Falls - KELO",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4b77686cd06c510363d58c9cd5a03850": {
+      "name": "Lima - WOHL.2",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4ba5a0928e08ecb8f49605335401b102": {
+      "name": "Salt Lake City - KSL",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4c858f532ce18816eeda142fc2e03bd8": {
+      "name": "Syracuse - WSYT",
+      "airings": 628,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4d3011936ef849172ed76a602dd253f4": {
+      "name": "Detroit - WKBD",
+      "airings": 623,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4d6f603cf86f0af0454b9fae59727cba": {
+      "name": "Dallas - KERA",
+      "airings": 507,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4d963734413fe340d48b1ca6f5df687b": {
+      "name": "Tuskegee - WBMM",
+      "airings": 565,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4e768f05dbabaff7cc5fde2ea2a18d12": {
+      "name": "Bakersfield - KBFX",
+      "airings": 565,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4e8880229f404c7b9d934cf2f5f7baa9": {
+      "name": "Tampa - WRMD",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4f1e31f710009c1e3f4326678f342472": {
+      "name": "Youngstown - WYFX",
+      "airings": 606,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4f5dfd71c0eb947aedf45f8ba099eb97": {
+      "name": "Anchorage - KYUR",
+      "airings": 529,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-4f72e740eaf3ff8ee8e91ba00806e139": {
+      "name": "Milwaukee - WYTU",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-50e0dfa2777264b59deb0a6d58137cc8": {
+      "name": "Oklahoma City - KWTV",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-50ff9c99ce44b93ea7141905f2cda1a7": {
+      "name": "Greenville - WNCT",
+      "airings": 520,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-51408e3219e3021f22e22c5252d89e28": {
+      "name": "Washington - WITN",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-515cfecadfda3cdd06ca622fb8c0f47f": {
+      "name": "Panama City - WPGX",
+      "airings": 634,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-518583be911ddc5751fd34f31b130c20": {
+      "name": "Naples - WXCW",
+      "airings": 536,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-525cb84e1676aa4212c233f3cd7a851b": {
+      "name": "Corona - KVEA",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-52f9a540ecf0fc283b9112659e0c4015": {
+      "name": "Corpus Christi - KIII",
+      "airings": 486,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-53b1946de2b08168f84f2055d5998a95": {
+      "name": "Lafayette - KLFY",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-53c2570d02dc4308c8e342123000103f": {
+      "name": "Savannah - WSAV",
+      "airings": 465,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-53f54d556fde2e266fb0f7f3b8c1bdb3": {
+      "name": "Columbus - WCBI",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5408e2a6f1902189fb46f63e8ea359ea": {
+      "name": "Evansville - WFIE",
+      "airings": 489,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-540c3c96ff2d4c15224ebd1bc69c0284": {
+      "name": "Meridian - WMDN",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-54248a7177ac09cc5ecee68529dd16b8": {
+      "name": "Boston - WSBK",
+      "airings": 688,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5449583f76da5a45304b4b925bc43be6": {
+      "name": "Youngstown - WFMJ",
+      "airings": 454,
+      "future_hours": 335.95,
+      "expected_hours": 336
+    },
+    "local-545429244e49dc27f460faebcc4cc2b7": {
+      "name": "Sacramento-Stockton-Modesto - KTXL",
+      "airings": 543,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-559d83460d3091ae249ecde62d55da22": {
+      "name": "Cochran - WMUM",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-55cecb048ed11bbf3e08bd3714df1f0a": {
+      "name": "Honolulu - KHON",
+      "airings": 515,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-55f79e40a3d41cd2a0a7179324fdddf1": {
+      "name": "Fargo - KVRR",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5659da183360afe9aa941cdb354fa281": {
+      "name": "Marquette - WLUC.2",
+      "airings": 616,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5693653c1166317a85e955680ff80e11": {
+      "name": "Jacksonville FL-Brunswick - WJAX",
+      "airings": 541,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-56d7ca6c07535bfd6f2d18608f458370": {
+      "name": "Greenville - WXVT",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-570feed1f55495a4cffdd6a1eda8d80c": {
+      "name": "Toledo - WNWO",
+      "airings": 518,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-579a101ff1b7478f8b8c1268d01b0d14": {
+      "name": "Evansville - WEVV",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5859c3617b4df7a40e4618d29b0e608d": {
+      "name": "Jackson - WLBT",
+      "airings": 529,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-58a1b9542190cf8ae749bd1221b6eae6": {
+      "name": "Toledo - WTOL",
+      "airings": 442,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-58ba73d758abbf56e32702faa918c9d3": {
+      "name": "Peoria - WMBD",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-590d61414a92eed72e9dda169bff1202": {
+      "name": "Montgomery - WNCF",
+      "airings": 438,
+      "future_hours": 334.0,
+      "expected_hours": 336
+    },
+    "local-596967411309afde59f1e847efd9c389": {
+      "name": "Quincy - WGEM",
+      "airings": 447,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-598b1b8768b9af0122e49ec9fe9b5089": {
+      "name": "Columbia - WACH",
+      "airings": 544,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5ad0b7fbf926d0cc2a75bf9b6be11b09": {
+      "name": "Mankato - KMNF",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5b7fc8afa2ef175eb250b3e1b3fa1625": {
+      "name": "Clarksburg - WBOY",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5bbd08ca6f76678fc963cd632fc8253c": {
+      "name": "Los Angeles - KABC",
+      "airings": 440,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5c05689aa6cc7762d7eb7097a0a4a873": {
+      "name": "Savannah - WJCL",
+      "airings": 450,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5c1d8e8f6e7c5ebc01ddc5a445c23f64": {
+      "name": "Parkersburg - WTAP",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5cd630df212549e4ff2345bd492e6597": {
+      "name": "Lafayette - WLFI",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5ce8890d87b133ca319251174d109202": {
+      "name": "Columbus - WRBL",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5d03bc0ab1d90c61cdd71d7579a2923e": {
+      "name": "Wheeling - WTRF",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5d28d43f7afc726471187552b851c2b2": {
+      "name": "Rhinelander - WJFW",
+      "airings": 502,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5d40362f94bd000547bf42e3ef835d22": {
+      "name": "Milwaukee - WISN",
+      "airings": 426,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5d7fbadfd9ad471f6c2e20a24139d3c3": {
+      "name": "Wichita Falls - KFDX",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5da7aad14e459d940c50a6d33051062f": {
+      "name": "Johnson City - WJHL",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5dafe999ef0a7be0ef2210cd18e6fe70": {
+      "name": "San Jose - KSTS",
+      "airings": 463,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5e43e0d3b04b188973c15f8555d8bbed": {
+      "name": "Meridian - WGBC.2",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5e49824eeb395bb7219b9c9b1e502a70": {
+      "name": "Riverhead - WLNY",
+      "airings": 691,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5ee7388e4ce85446fa5a6b93ea188827": {
+      "name": "Albany - WNYT",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5ee86d75a08276dcfacaec5a577e8b49": {
+      "name": "Davenport - KQIN",
+      "airings": 548,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5f37870b762f36bc8abf0303d10e4ea0": {
+      "name": "Pueblo - KOAA",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5faff0f54f85b8c5672782c3c3388e52": {
+      "name": "Fort Lauderdale - WSCV",
+      "airings": 448,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5fc3147c86af69200a3d0ebfaeec6f04": {
+      "name": "San Luis Obispo - KSBY",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-5fde15e4809a4737c4985e994bb87d31": {
+      "name": "Macon - WMGT",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-60dc3de287bb6255c43cc4a2413e7438": {
+      "name": "Memphis - WATN",
+      "airings": 480,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-61786aded7be88c401ac48f2bb2944a3": {
+      "name": "Bismarck - KFYR",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-623d9f5aff36afd4d96daa55302b9221": {
+      "name": "Saint George - KMYU",
+      "airings": 572,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-625790024cc30f53b80b35fc8de44782": {
+      "name": "Traverse City - WPBN",
+      "airings": 528,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-625c1cdcba1bbb64ef1d042b2424c6e1": {
+      "name": "Providence - WNAC",
+      "airings": 549,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-62b3473d1aa41ced2891afcb4f665391": {
+      "name": "Colorado Springs - KKTV",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-62c60252ad3c04a34fe360a56e175d26": {
+      "name": "St. Joseph - KNPG",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-640fa2e21438787a827ace6b1f45f8e5": {
+      "name": "Baton Rouge - WGMB",
+      "airings": 606,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-64324d34abc851a2a624563707f956dc": {
+      "name": "Lake Charles - KSWL",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-64604d8acc1d6283202175950a902c64": {
+      "name": "Victoria - KMOL",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-651128df1f88970a01752cbe670a1581": {
+      "name": "Lubbock - KXTQ",
+      "airings": 462,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6543e7fb8a0c5731b0c63b28e52f7dc2": {
+      "name": "San Diego - KUAN",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-65867e744fb5639a97835ab468f2087f": {
+      "name": "Jacksonville - KETK",
+      "airings": 449,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6593bfc6dc36cb0ae6dfbbcd52a1db23": {
+      "name": "Columbia - WLTX",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-665ba680edeec20d167efcc0334a922c": {
+      "name": "Huntsville - WAFF",
+      "airings": 437,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-666e77f664b5c7f5bf8867a3092cc6b2": {
+      "name": "Albuquerque - KRQE",
+      "airings": 594,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-675accea4e03e8e1d5505a41c6b14f31": {
+      "name": "San Francisco - KQED",
+      "airings": 575,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-679036fb92d6f5f3b27a54e5de7d9550": {
+      "name": "Myrtle Beach - WFXB",
+      "airings": 596,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-68b08aedaa5017e4e1655c78f2f5e3c4": {
+      "name": "Birmingham - WABM.2",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-691dd50242168bc8913895aae2d59c5e": {
+      "name": "Plattsburg - WPTZ",
+      "airings": 432,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6ad12bbe82974a4323e07969973ac4cb": {
+      "name": "Madison - WMTV",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6b1334ec054f7cec442ac13211560d38": {
+      "name": "Lake Charles - KPLC",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6b71706a1de2e85009ca2facd51fcff2": {
+      "name": "Huntsville - WAAY",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6b9ee6750d1ce26dddd2cdef180159f2": {
+      "name": "Lima - WLIO",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6babfc85fcf262cc5f54d74908537666": {
+      "name": "Fargo - KVLY",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6bc17d1eac0942fc134737c2dbd80de5": {
+      "name": "Norfolk - WTKR",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6c0df5c8a65c0957a00ca88551924090": {
+      "name": "Columbus - WBNS",
+      "airings": 451,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6d40439e27b7cc27555145010881f51d": {
+      "name": "Burlington - WVNY",
+      "airings": 526,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6e4ad83ff796fd4c47f5ba34e269d72f": {
+      "name": "Tallahassee - WTXL",
+      "airings": 502,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6ea105ed95515c1885a45878b06207cb": {
+      "name": "Oklahoma City - KFOR",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6eed830ee9d5d4c26921348bcf0ca76f": {
+      "name": "Moline - WQAD",
+      "airings": 408,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6f4bdd6c87d1136393b9d316cc2f864d": {
+      "name": "Lafayette - KLPB",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-6fbbd58b6d6d883efc1d4958a4997fe5": {
+      "name": "Atlanta - WABE",
+      "airings": 529,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-701f8398ee1e39260c4cf862fe9f249b": {
+      "name": "Yakima - KNDO",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7153576a1cbf901e554e8658c923ac88": {
+      "name": "Peoria - WEEK",
+      "airings": 377,
+      "future_hours": 282.08,
+      "expected_hours": 336
+    },
+    "local-71cafe84555fd468186ee6332921744e": {
+      "name": "Jacksonville - WFOX",
+      "airings": 605,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7261d2566346211d4cb9f9aed521767a": {
+      "name": "Youngstown - WKBN",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-728368a0406a23f1c76f8a4b1b88c35b": {
+      "name": "Portland-Auburn - WPFO",
+      "airings": 456,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-72a9481f327c76ff6f1c54b01936f93a": {
+      "name": "Cape Girardeau - KBSI",
+      "airings": 581,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-731c380281465adc47a690a31ebd639d": {
+      "name": "Panama City - WJHG",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-74fea1a0b76380092f07b7c808d76f54": {
+      "name": "Salt Lake City - KUED",
+      "airings": 569,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7500988996c80329ba1dfbd753a2382b": {
+      "name": "Chico - KNVN.2",
+      "airings": 405,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7593f8500fce93441b90538b5d3661ab": {
+      "name": "Cheyenne - KGWN.2",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7595bb6f2ecd055f7eb2b6b814d5c828": {
+      "name": "Milwaukee - WTMJ",
+      "airings": 448,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7622646fe2ff71b89acfc88b464d3f2b": {
+      "name": "Grand Rapids - WZZM",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7795d972aa963e1286bc5ab93d139031": {
+      "name": "Binghamton - WBNG.2",
+      "airings": 580,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7901daa5ac7fe77ddac37925e63b4d6e": {
+      "name": "Memphis - WREG",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7a56a6b0d03ec7dacb55277ad5e06d24": {
+      "name": "Indianapolis - WPBI.2",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7bc5cb98f73f59bbfcfc808d30398232": {
+      "name": "New York - WNET",
+      "airings": 505,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7c6432f94895eb6c332d7335010a036e": {
+      "name": "Cheyenne - KGWN",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7cc49396829f5633dfaa71e7a187d6ce": {
+      "name": "Terre Haute - WTWO",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7cfd96eddc1ce6875e9ff744eaeebb2f": {
+      "name": "Superior - KBJR",
+      "airings": 507,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7d1124f42823afbb61424baacd1038d9": {
+      "name": "Knoxville - WBIR",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7d236a4e9886163d9f88560f1fc2c834": {
+      "name": "San Angelo - KLST",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7d7dad9849dfd185736eefdd070e76c3": {
+      "name": "San Francisco-Oakland-San Jose - KRON",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7db8af4905f26f543e1b9658a7b2c6a7": {
+      "name": "Savannah - WTOC",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7f1845f95141bd35ec532a0abfe91c06": {
+      "name": "Lubbock - KCBD",
+      "airings": 513,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-7f2e06bfe02ff78e0e86f01237a8b889": {
+      "name": "Boise - KBOI",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-816e6dc7ebbd30323214f8f13d78283a": {
+      "name": "Orange Park - WJXX",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-817032d2bb8d00b03c852c39a3a1bfa0": {
+      "name": "San Luis Obispo - KKFX",
+      "airings": 620,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-82eb7161c7cdfbeeb9814300885e7693": {
+      "name": "Gary - WPWR",
+      "airings": 636,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8310a0148ed08492d0705f6d899bee24": {
+      "name": "Amarillo - KFDA",
+      "airings": 512,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-83eb63db29298ab80c8fd7523c59dff2": {
+      "name": "Portland - WCSH",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-84935a89d1e87ab53ded9ca76d1ab9e2": {
+      "name": "Fort Smith - KFSM",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-84b08d906dc3779ecbc195d786cbbff9": {
+      "name": "Shreveport - KSLA",
+      "airings": 497,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-850a380fa9933caf663feb6804d2d002": {
+      "name": "Juneau-Douglas - KATH",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-85ab8a86c5e750d71ebbb9248b248c8a": {
+      "name": "Beaumont - KFDM",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-865c1b436bca1d87ab14a8e3ff3334c1": {
+      "name": "Milwaukee - WVTV",
+      "airings": 585,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-86d00a26efade5b24dff6bcdbf53728d": {
+      "name": "Cambridge - WLVI",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-86efa29ee1d5ecd2aa8d1e4b8e28aeda": {
+      "name": "Bristol - WCYB",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-86f5577bf3991fcc00161026080fa357": {
+      "name": "Jackson - WBBJ.3",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-88004f3f77ac616b1910f3d3578efe6f": {
+      "name": "Rockford - WQRF",
+      "airings": 585,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-882dd89332e6da0dc8ecbea580b82824": {
+      "name": "Longmont - KDEN",
+      "airings": 436,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-89002028413880fb611567b4bc0fd45d": {
+      "name": "Eureka - KIEM",
+      "airings": 505,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-894b33f8ebc337529780a5436cfec8bc": {
+      "name": "Wichita-Hutchinson - KSNW",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-89f6dfc0e9884f2d1c54cfe66be31a83": {
+      "name": "Weslaco - KRGV",
+      "airings": 465,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8a70199deb743869a65715cbd4391d1c": {
+      "name": "Corpus Christi - KRIS",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8b9aea0c37a0a626bd8f1130d773dfae": {
+      "name": "Cleveland - WFLI",
+      "airings": 563,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8bdc695de324bb93b82bca470e4d0d26": {
+      "name": "Jackson - WJKT",
+      "airings": 607,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8c047b3194f8b3f7ce1b93b5621eb7a4": {
+      "name": "Topeka - WIBW",
+      "airings": 515,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8c33ffc286ddfd50c4a6051bd356ddf2": {
+      "name": "Grand Junction - KKCO",
+      "airings": 489,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8cc4cfa5bba7758b25b7a9c4b353a6ad": {
+      "name": "Dallas - KDFI",
+      "airings": 661,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8d302ce1f7ad9b7f0d2b6e001539d1cb": {
+      "name": "Superior - KSNB",
+      "airings": 462,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8d5635b23df8364776c22eb9213689d5": {
+      "name": "San Diego - KGTV",
+      "airings": 455,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8e0d1c24729679b803a58e5c802ec504": {
+      "name": "Columbia - WIS",
+      "airings": 464,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8e79b3a8879c385914aee9c96b539230": {
+      "name": "Panama City - WECP",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8e98c740bc8e9b909125c15165efc3e8": {
+      "name": "Providence - WJAR",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8eef6a54b685831ebc258a32c3fd10a1": {
+      "name": "Chattanooga - WDEF",
+      "airings": 514,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8f1693e6af2f2bf76446c7929e6f3f57": {
+      "name": "Onondaga - WILX",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8f4851610c2b8e14918d0b0acc7b9088": {
+      "name": "La Crosse - WLAX",
+      "airings": 621,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-8f719e3b188bd5f63848091c45a157c5": {
+      "name": "Little Rock - KTHV",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-90a27315b1e60a5be8e8b55adf372016": {
+      "name": "Scranton - WYOU",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-90ac01c2b79f099637d78c8439a75d18": {
+      "name": "Tupelo - WTVA",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-91af2114c5331d08191fa82800565e6b": {
+      "name": "Albuquerque - KOB",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-92000fb9832e6d625d6c99abfc4d52bb": {
+      "name": "Zanesville - WHIZ",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9237b8f9fd7fcc0b89a959b62eb59f59": {
+      "name": "Gulfport - WXXV.2",
+      "airings": 450,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-93bfdae766f5a5e3c232a1704f55d4c0": {
+      "name": "Baltimore - WMAR",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-965bf876daefd1f8411cfcd3f06c4380": {
+      "name": "Joliet - WGBO",
+      "airings": 418,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-98d2403fc09196f58b19fb577b9953c6": {
+      "name": "Knoxville - WATE",
+      "airings": 493,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-98d37c890ff3534f86f701623412ae90": {
+      "name": "Montgomery - WSFA",
+      "airings": 510,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-98fbd37e01214ac49fe3710066521aad": {
+      "name": "Abilene - KXVA",
+      "airings": 573,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-99328f6e57f95c648e76566c43a8a031": {
+      "name": "Harrisburg - WHP",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9a4bb6b62ee764384a8b0b686643c7b6": {
+      "name": "Odessa - KOSA",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9ad18fd627664c8d47e1f30b386ddf43": {
+      "name": "Beaumont - KBMT.2",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9b50c71869fd9561dafe0c62f7ef61df": {
+      "name": "Columbia - KQFX",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9c5712bbd9cff4d05202799cc9282b2f": {
+      "name": "Paradise - KCVU",
+      "airings": 530,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9c8d2fc0d7c9426e9b1f2ef821abf3a2": {
+      "name": "Charlottesville - WVIR",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9cebc473b55defef010889106aacc366": {
+      "name": "Cleveland - WTCL",
+      "airings": 432,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9e472ab5be5946406a84131ce480e58f": {
+      "name": "Marquette - WLUC",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9ede640f38df00ac6ee2524fd036f836": {
+      "name": "Miami-Ft Lauderdale - WLTV",
+      "airings": 394,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9f1e23e728c6c6dbf70c66141e359a60": {
+      "name": "Corpus Christi - KSCC",
+      "airings": 590,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-9f5227c949e262ca337a2bf3fa2f0741": {
+      "name": "Chico - KHSL",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a085341ff22ed3626df341838da235fd": {
+      "name": "Milwaukee - WITI",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a10dc03fd7d156ee16f220986b7bb4fc": {
+      "name": "Meridian - WTOK",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a204c347a64f11d69ce71f7041b48c2d": {
+      "name": "Montgomery - WCOV",
+      "airings": 643,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a30a3110d18af8481e178eb451c26872": {
+      "name": "Green Bay - WPNE",
+      "airings": 574,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a3633b7d2eccf2631c55725c810e9a90": {
+      "name": "Miami - WSVN",
+      "airings": 593,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a3687976a60de0133a58f1176b4e9997": {
+      "name": "Fairbanks - KTVF",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a491c6b0b4fe26c87a0b62605be345e4": {
+      "name": "Eugene - KEPB",
+      "airings": 577,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a4c1e9d94901bf5fac77e882be145b13": {
+      "name": "La Crosse - WKBT",
+      "airings": 460,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a58b4cf33b20b28131a5413e6ee7000b": {
+      "name": "Dothan - WDHN",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a58dfe5b376bef8194deb50fe0041335": {
+      "name": "Garland - KUVN",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a65f7503a535f8724a2056858ebc1aa9": {
+      "name": "Burlington - WCAX",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a66e10be42c63e269a6a1fc2a5ef3eb8": {
+      "name": "Columbus - WLTZ",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a68965e90a99b5abb554af6b0967ad28": {
+      "name": "Wilkes-Barre - WBRE",
+      "airings": 439,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a6957c9ef0c0032e84e722e47b55df7a": {
+      "name": "Ozark - WDFX",
+      "airings": 637,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a74667274a808718766ff77211332712": {
+      "name": "Paducah - WPSD",
+      "airings": 486,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a7514cd7ec024c597df0172f5078e50e": {
+      "name": "Broomfield - KBDI",
+      "airings": 563,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a84ec87c999e58fc6baa9127a52ae4ba": {
+      "name": "Burlington - WFFF",
+      "airings": 614,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a8c8a5be4027f31921b72a30ad36c1ab": {
+      "name": "Merrimack - WNEU",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a929a74c4300c164847a04b2dfeaf731": {
+      "name": "Mason City - KIMT",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a94f343cc2ad354a15e4e0dddf553cf1": {
+      "name": "Rochester - WHEC",
+      "airings": 450,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a9686be34247d4f02b1934e6fd019c1d": {
+      "name": "Rapid City - KOTA",
+      "airings": 484,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-a9ded0af4e965995222e1ca148ca8e4d": {
+      "name": "Helena - KTVH",
+      "airings": 476,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-aa31511a8fb006bbafc535ce58fa9df7": {
+      "name": "San Francisco - KDTV",
+      "airings": 409,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ab19fa86db73e3c97736ef8c30252957": {
+      "name": "Twin Falls - KTFT",
+      "airings": 454,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ac250c76352943145dbc992f24a0806e": {
+      "name": "Salinas - KSBW",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ad50912663ae7689ebe52baea43004a9": {
+      "name": "Columbus - WTTE",
+      "airings": 590,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ad6afbbda9a74919b238443a926a7fb6": {
+      "name": "Lake Charles - KVHP",
+      "airings": 622,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ad72476ad257ab0fa2bd16c22b179409": {
+      "name": "Seattle-Tacoma - KUNS",
+      "airings": 504,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ae40ec1ee84f4deba12c531583ac6eee": {
+      "name": "San Jose - KICU",
+      "airings": 525,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-aea4594871eea7f4a110673514709ba4": {
+      "name": "Madison - WISC",
+      "airings": 430,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-aeec62c2d4114ca46dac101bd3798d03": {
+      "name": "Tulsa - KUTU.3",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-afa1e576ab47c018807dcf1f166cf577": {
+      "name": "Eugene - KMTR",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-afa26c7c7227f60ea69c3376424c1ca4": {
+      "name": "Lincoln - KOLN",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-afc4a8c904b823c8b423ee55fb4cc4e8": {
+      "name": "Columbus - WXTX",
+      "airings": 616,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b00e168a388e60a96ef0046152b97a87": {
+      "name": "Bluefield - WVVA",
+      "airings": 502,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b07e75d787162abca2acac0aa9b022f0": {
+      "name": "Fort Wayne - WPTA.2",
+      "airings": 480,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b0cabab53c72f5cb6aabbd3c208ddd78": {
+      "name": "Knoxville - WTNZ",
+      "airings": 535,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b0d14db097f762cf8515f48cb40dc097": {
+      "name": "Eugene - KEZI",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b15c3c4264a2650e36f2aec3c31075f5": {
+      "name": "Greensboro - WFMY",
+      "airings": 450,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b1cba9693d559adf4afc0ef24152a020": {
+      "name": "Fort Myers - WBBH",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b1e506433d3faf3b47bdb4046aed1841": {
+      "name": "Lake Charles - KLTL",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b1fc9f56a98e4cacb630ecf51719f407": {
+      "name": "Louisville - WDRB",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b3748cb77b55b470a18e955593bb1a9a": {
+      "name": "Albany - WALB",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b3dd980740c2cf42fbc1f9f9272b7a20": {
+      "name": "Toledo - WUPW",
+      "airings": 561,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b4221924e0c827956f56996a91a2e657": {
+      "name": "Columbia - KOMU",
+      "airings": 494,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b4a33ee3768e0b9b3b0f68a2e0bca1f1": {
+      "name": "Hilo - KSIX.3",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b601e178514dfc8ed30253167b6df152": {
+      "name": "Milwaukee - WDJT",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b60ed4620e6e7f23a5ffbd6a93ab1227": {
+      "name": "Harrisonburg - WSVF.2",
+      "airings": 482,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b62444dcf4b298333e09177a8070bbd1": {
+      "name": "San Angelo - KIDY",
+      "airings": 575,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b65a91e273e1b712b69a46a4f552ced5": {
+      "name": "Fort Worth - KTXA",
+      "airings": 653,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b73f832d06f65b3e2ae142164dfbafe9": {
+      "name": "Jacksonville - WTLV",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b7bb774ef11908f0e31d86b5c5c4f3b8": {
+      "name": "Biloxi - WLOX.2",
+      "airings": 498,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b7c0261b8315553443377ca7a5e5a2af": {
+      "name": "Paradise - KBLR",
+      "airings": 415,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b83e49d4472f55333d8e17370cee3484": {
+      "name": "Ada - KTEN",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b8abc829a1aaa3657be6f2afb632d7dd": {
+      "name": "Cathedral City - KPSP",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b8c0a13318b988776dd1f99f45cdda38": {
+      "name": "Jackson - WBBJ",
+      "airings": 478,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b92190f8587a645f1fe9def949bf3797": {
+      "name": "Yakima - KIMA",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b943ecd7ea4b1c8b87055f0272f6a595": {
+      "name": "Tacoma - KSTW",
+      "airings": 721,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b9666c3e675e2cbd16b0cdd7eac2ef60": {
+      "name": "Bakersfield - KGET",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-b9e276490d397bcc4e8c04747f79f8ff": {
+      "name": "Denver - KRMA",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ba23c2d69c9f7e06f96a626827383fd8": {
+      "name": "Longview - KFXK",
+      "airings": 578,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-bd1fde9feedd6738f3e0b052eb43556a": {
+      "name": "Buffalo - WGRZ",
+      "airings": 456,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-bd8abf3fec6ef6ee62eda17ddb8b48ed": {
+      "name": "New York - WNYW",
+      "airings": 525,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-be4c0a397ef29a2b7d8a5aecb0a66960": {
+      "name": "Sioux City - KBWF.2",
+      "airings": 423,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-bee448b8bafdb3661f0a3d6724037eed": {
+      "name": "Lexington - WLEX",
+      "airings": 470,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-bef9657e270848ea4af9672fab7e853e": {
+      "name": "Hazleton - WOLF",
+      "airings": 582,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c0279b8a915ad012562fed84442f9062": {
+      "name": "Dallas - KXTX",
+      "airings": 461,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c0b63d99c124f5c83c3f58f0a8039815": {
+      "name": "Alexandria - KALB.2",
+      "airings": 466,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c0b7dccd4c1dfd57e1f29d1614701577": {
+      "name": "Bloomington - WYZZ",
+      "airings": 507,
+      "future_hours": 286.99,
+      "expected_hours": 336
+    },
+    "local-c18c71d01df9ee930b5a39d8c03ffb49": {
+      "name": "Decatur - KFAA",
+      "airings": 507,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c2a67b6befc2e0c5b41348b4692879f9": {
+      "name": "Pittsburgh - WPXI",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c2b24b2f579f829d4129188682539d76": {
+      "name": "Jefferson City - KRCG",
+      "airings": 479,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c2e8b49ca061ff7fcd44a90f0ec5b74b": {
+      "name": "Boston - WHDH",
+      "airings": 593,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c342f2ced87575cfbe3ed169ea8392b7": {
+      "name": "Palm Springs - KMIR",
+      "airings": 520,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c36a0c91e80885120f78c35b5f9038cd": {
+      "name": "Fort Wayne - WFFT",
+      "airings": 546,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c44e250c49d614029c582c388e3354ad": {
+      "name": "Myrtle Beach-Florence - WPDE",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c483838d2052f452414d0d4af3ace3ef": {
+      "name": "Wittenberg - WZAW",
+      "airings": 655,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c4b3a694813a280c195985c512fc765d": {
+      "name": "Madison - WMSN",
+      "airings": 574,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c5a5a4e504777ae3ce262db6e3c36408": {
+      "name": "Presque Isle - WAGM.2",
+      "airings": 600,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c66b086c3a832b47de9cd4a11676321f": {
+      "name": "Lafayette - KATC",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c777a521800263ab7a0932e4e9762798": {
+      "name": "Huntsville - WHNT",
+      "airings": 453,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c792fa75e30a1a0bb3ee037af1a58774": {
+      "name": "Fargo - WDAY",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c7b808e73e7dd2768d62beb38c0f3c1f": {
+      "name": "Erie - WJET",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c872b477c81211304fab0b4a4bcafe01": {
+      "name": "North Platte - KNOP",
+      "airings": 461,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-c898efc9bb9eb8f7b53ce6e719e2814b": {
+      "name": "Laurel - WDAM",
+      "airings": 509,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ca14f1460a6c92b224064ffd596b637d": {
+      "name": "Lexington - WKYT",
+      "airings": 538,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ca2a7f734c7ea41db2ec1dd4db58de45": {
+      "name": "Hardin - KHMT",
+      "airings": 517,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cac7dbacf2c8cb0723228b358f7533b6": {
+      "name": "Wichita Falls - KAUZ",
+      "airings": 495,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-caeb4092df6af41da81a26967da85994": {
+      "name": "Medford - KOBI",
+      "airings": 462,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-caf094283580a0ee80e7c3b9c3f60687": {
+      "name": "Billings - KULR",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cb079a46dc6f1645388efabfce602c80": {
+      "name": "Providence - WPRI",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cb1ffe4e3e615e776145d01b527fda36": {
+      "name": "Waterloo - KWWL",
+      "airings": 474,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cb3d02a359fd03f6ba71a858e1c68349": {
+      "name": "Grand Junction - KFQX",
+      "airings": 577,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cbc46fae6f51cd5305bf3f2629c8a282": {
+      "name": "San Angelo - KSAN",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ccc7a39d21735b7331d50c828234a761": {
+      "name": "El Dorado - KTVE",
+      "airings": 461,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ce9cb441f52c895f8b1ced0dc02998a0": {
+      "name": "Madison - WKOW",
+      "airings": 467,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ce9ceccda9d10f67db65f0a4ca11ffde": {
+      "name": "San Antonio - KVDA",
+      "airings": 435,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-cf587d6d1703ea75d5a0883030521115": {
+      "name": "McAllen - KFXV",
+      "airings": 588,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d07deabda6ff299452911c3ea7f0e0be": {
+      "name": "Wilmington - WSFX",
+      "airings": 576,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d0d7bebde9d1fbc910b11df7630bc0d6": {
+      "name": "Tulsa - KJRH",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d0e410313f27aa899e8474652f410fe5": {
+      "name": "New York - WWOR.2",
+      "airings": 0,
+      "future_hours": 0.0,
+      "expected_hours": 336
+    },
+    "local-d1d89ba9cdded19f44222914e9f127a5": {
+      "name": "Binghamton - WICZ",
+      "airings": 612,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d1edcc7841f7779bb5e54b483489a266": {
+      "name": "Fort Worth - KXAS",
+      "airings": 442,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d3ffad5087b0a23c2a9b77f39fc5a513": {
+      "name": "Spokane - KREM",
+      "airings": 426,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d40451bc38e7cde56786f01170da2034": {
+      "name": "Meridian - WGBC",
+      "airings": 629,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d483fff40fb4ca66d5844940c68821e5": {
+      "name": "Augusta - WJBF",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d5014c2da958473a429a72e170f3ac39": {
+      "name": "Wilmington - WECT",
+      "airings": 485,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d52f8fe29bf67d97d644072fb642ba49": {
+      "name": "Caldwell - KNIN",
+      "airings": 571,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d55669bb0509d8665947a7964d022ad7": {
+      "name": "Augusta - WRDW",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d627382391d3c56dc1d98d0543d103f5": {
+      "name": "Reno - KXNV",
+      "airings": 433,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d7b854720a0c78c8bc2e515e15da1638": {
+      "name": "Riley - KQRE",
+      "airings": 405,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d7fd478dc58e6271533bc69f3b029e02": {
+      "name": "Binghamton - WSKG",
+      "airings": 548,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d8d8ee275dd31585bfacc95eb02937da": {
+      "name": "South Bend - WBND",
+      "airings": 496,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d95bb8e47f8c51441f3185f3bcdc6175": {
+      "name": "San Francisco - KPYX",
+      "airings": 661,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d9c6af30514cfa7588010689f7213cd1": {
+      "name": "San Diego - KNSD",
+      "airings": 457,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-d9ca058d7cc1c2498b01b85a0e133d9c": {
+      "name": "Green Bay - WGBA",
+      "airings": 475,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-da25d5c48d2a847aa5a857f2acf86199": {
+      "name": "Hammond - KGLA",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dac73f8f08103dcd382b3ccdb9a783d0": {
+      "name": "Altoona - WTAJ",
+      "airings": 500,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-db7f3f5e37261025059f98e78d81e826": {
+      "name": "Chicago - WCIU",
+      "airings": 656,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-db893bf70278aff4a160748a23065f8d": {
+      "name": "Chattanooga - WTCI",
+      "airings": 501,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dc832b641bd1bf1d6d82383daacd45df": {
+      "name": "Birmingham - WTBM",
+      "airings": 458,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dcd73a949cf3516b5e63de6110171bf5": {
+      "name": "Wilmington - WWAY.2",
+      "airings": 510,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dd4d9082450122485a645ab15ce89484": {
+      "name": "Binghamton - WIVT",
+      "airings": 516,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dd921fc38aa8f7a2797f4e4ab23781df": {
+      "name": "Ames - WOI",
+      "airings": 436,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dd9d1d8ba3ee8ef97b7298b281ce7f8a": {
+      "name": "Erie - WFXP",
+      "airings": 602,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ddf01e50262aa47a5565ed08711bdb99": {
+      "name": "Butte - KTVM",
+      "airings": 366,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ded541068a6b4b6b6e50907eb1d2f85a": {
+      "name": "York - WPMT",
+      "airings": 572,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-df5cdd30a16b0023b719026acb0bd192": {
+      "name": "Chattanooga - WTVC",
+      "airings": 449,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-dfaf1fd24a4ae5f31a885daf330ee8b7": {
+      "name": "Wausau - WSAW",
+      "airings": 510,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e56b1235a3d111687d970210040e7193": {
+      "name": "La Crosse-Eau Claire - WEAU",
+      "airings": 514,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e617cab655e9bb5ee9b5d134979fc24e": {
+      "name": "Springfield - WGGB",
+      "airings": 524,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e6ce38121590c66ba0ffd0ff742ef92b": {
+      "name": "Colorado Springs - KRDO.2",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e78dff4d08020a81cb268ae542e9f5d0": {
+      "name": "Little Rock - KETS",
+      "airings": 535,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e7ac2e5e70d94156c9a2da3bc0e661ef": {
+      "name": "Lubbock - KJTV",
+      "airings": 588,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e7b2fec13414d46351ebc8883d994b65": {
+      "name": "Durham - WENH",
+      "airings": 539,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e8d289923c4aa0b49a632e2ffba27406": {
+      "name": "Chicago - WLS",
+      "airings": 468,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e941fb17023a8c0d15765ceaaf31f8ea": {
+      "name": "Chico - KNVN",
+      "airings": 471,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e95cf89d5b68b485f49a53f82451f765": {
+      "name": "Baton Rouge - WBRZ",
+      "airings": 424,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-e9f8c595efb3c2b0626ed1e375e4eed1": {
+      "name": "Yuma - KYMA.2",
+      "airings": 488,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ea2f8067d0b0673fe0110671650323b2": {
+      "name": "Brownsville - KVEO",
+      "airings": 490,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ea6ba7972bb38d3732848f4d0171cac9": {
+      "name": "Knoxville - WVLT",
+      "airings": 483,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ea9c4083041955f4dedbb480b219ad6c": {
+      "name": "Fresno - KFSN",
+      "airings": 462,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ebc5390914fcaeece0147933d67a5be6": {
+      "name": "Dallas - WFAA.8",
+      "airings": 492,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ebcd304b6d50d75b86c3c25d172334af": {
+      "name": "Lincoln - KFDY",
+      "airings": 423,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ec4247f62a52fabaa828c1525c76f768": {
+      "name": "Sacramento - KCSO",
+      "airings": 463,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ed02c61b43e1b880fa304285eae239c5": {
+      "name": "Colorado Springs - KXRM",
+      "airings": 559,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ed04e9c424c382a3d1d19ca776fe22e2": {
+      "name": "Moline - WQPT",
+      "airings": 598,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ed570e85c50f53fcbb2ff24d83658031": {
+      "name": "Harrisburg - WSIL",
+      "airings": 460,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ed5c87f28ab0b8632cb0d987be102e83": {
+      "name": "Columbus - WTVM",
+      "airings": 506,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ee245840d1ffaa3bc22c2c5b7f7b45ce": {
+      "name": "Erie - WICU",
+      "airings": 469,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ee90232771178aef1e08256c140a9688": {
+      "name": "Binghamton - WBNG",
+      "airings": 514,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ef82f554b37b42e93b9da15c4938dea8": {
+      "name": "Athens - WUVG",
+      "airings": 403,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-eff56c9b9c2e88200bf10728a470a98d": {
+      "name": "Charlottesville - WCAV",
+      "airings": 511,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f0111c2cc556d0c14f9425a33d020199": {
+      "name": "Hardeeville - WTGS",
+      "airings": 631,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f0122f5c19927dfde4e06a0c3d2f8e04": {
+      "name": "Gainesville - WCJB",
+      "airings": 460,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f0c05c20bccbb0af6c1a3f0a10cfbcc3": {
+      "name": "Pendleton - KFFX.2",
+      "airings": 402,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f10602b28136acd1913ddedceeaf834e": {
+      "name": "Corpus Christi - KZTV",
+      "airings": 483,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f16fa30baeabe6a06d9500d64e8c74e6": {
+      "name": "Bloomington - WTTV",
+      "airings": 446,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f19c7df90907b74d1900c8cb47d5ab17": {
+      "name": "Chicago - WSNS",
+      "airings": 472,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f1fd24338281e29298144e29719e22e5": {
+      "name": "Chattanooga - WRCB",
+      "airings": 461,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f262d7f6020985cef1aa6b4796501066": {
+      "name": "Lancaster - WGAL",
+      "airings": 440,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f2f13941b4e2dd982b86e682c99d7f80": {
+      "name": "Greenville - WABG.2",
+      "airings": 623,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f341a1ad0ca2a053ed00a79c898bdeea": {
+      "name": "Topeka - KSNT",
+      "airings": 473,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f348de00ebf2edb61cea50ad2cedc369": {
+      "name": "Muskogee - KQCW",
+      "airings": 491,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f4952263b113a4cd59c16bacd5a49c0e": {
+      "name": "Lexington - WLJT",
+      "airings": 581,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f56769a70e4f74374b469fd6a4371552": {
+      "name": "Steubenville - WTOV",
+      "airings": 444,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f5ac5f0dc5b7084d771453601da849d3": {
+      "name": "Billings - KTVQ",
+      "airings": 449,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f853daec612f6e3474e5a3aeaf723cbc": {
+      "name": "Lawrence - KGKC",
+      "airings": 412,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f91415f1f903e6b156ad97f381561a06": {
+      "name": "Lansing - WSYM",
+      "airings": 555,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-f9353c838dec0af07e88dfb14b39efa9": {
+      "name": "Hattiesburg - WHLT",
+      "airings": 503,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fb82366d2d0bcf2865bef85bf37428e2": {
+      "name": "New York - WPIX",
+      "airings": 531,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fbbf3dfa89028bd3417aaaa5d668beb2": {
+      "name": "Seattle-Tacoma - KBTC",
+      "airings": 522,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fca4d615041549ff319ee2cc25038a55": {
+      "name": "Athens - WGTV",
+      "airings": 523,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fcfb82654a7e90711e9083019dc4b037": {
+      "name": "Roanoke - WFXR",
+      "airings": 558,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fd02825d9d4672b4840276f716f93ebd": {
+      "name": "Shaker Heights - WOIO.10",
+      "airings": 477,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fd14680205224bbc323ccafc74de61e5": {
+      "name": "Naples - WZVN",
+      "airings": 445,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fe8056eb522d2d4bd142e72826228895": {
+      "name": "Fort Smith - KFTA",
+      "airings": 616,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fec9daf8e410e06d52535f5f391818c6": {
+      "name": "Greenwood - WABG",
+      "airings": 452,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-fecdfc7a9bca4a38f4bb56e37988c2cf": {
+      "name": "Nashville - WTNX",
+      "airings": 459,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ff09ee334e8662d07f05bd80da395b96": {
+      "name": "Binghamton - WBGH",
+      "airings": 508,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ff4250255190ceb32858f0a5ca825e9d": {
+      "name": "Clarksburg - WVFX",
+      "airings": 646,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "local-ff71496bc45173dd3e9bf2f2f49e99ce": {
+      "name": "Cotati - KRCB",
+      "airings": 536,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "regional-NECNHD": {
+      "name": "New England Cable News HD",
+      "airings": 487,
+      "future_hours": 336.0,
+      "expected_hours": 336
+    },
+    "regional-NY1NEWHD": {
+      "name": "New York One News HD",
+      "airings": 0,
+      "future_hours": 0.0,
+      "expected_hours": 336
+    }
+  },
+  "complete": false,
+  "stats": {}
+}
