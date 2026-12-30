@@ -1,0 +1,1414 @@
+{
+  "mode": "recovery",
+  "previous_xmltv_ids": 1376,
+  "added_matches": [
+    {
+      "stream_id": "325899",
+      "name": "US: FL WMBB ABC 13",
+      "xml_id": "325899",
+      "station": [
+        "WMBB",
+        "1",
+        "ABC"
+      ],
+      "source": "WMBB-DT Panama City, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "412461",
+      "name": "US: CBS 42 BIRMINGHAM AL (WIAT) HD",
+      "xml_id": "412461",
+      "station": [
+        "WVTM",
+        "4",
+        "CBS"
+      ],
+      "source": "WVTM-DT4 (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820542",
+      "name": "US: NBC 7 (KRNV) RENO (D) ᴿᴬᵂ",
+      "xml_id": "1820542",
+      "station": [
+        "KRXI",
+        "2",
+        "NBC"
+      ],
+      "source": "KRXI-DT2 Reno, Nev. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820186",
+      "name": "US: NBC 7 (KRNV) RENO (H) ᴿᴬᵂ",
+      "xml_id": "1820186",
+      "station": [
+        "KRXI",
+        "2",
+        "NBC"
+      ],
+      "source": "KRXI-DT2 Reno, Nev. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820489",
+      "name": "US: NBC 9 (WNBW) GAINESVILLE (D) ᴿᴬᵂ",
+      "xml_id": "1820489",
+      "station": [
+        "WGFL",
+        "3",
+        "NBC"
+      ],
+      "source": "WGFL-DT3 High Springs, Fla. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820167",
+      "name": "US: NBC 9 (WNBW) GAINESVILLE (H) ᴿᴬᵂ",
+      "xml_id": "1820167",
+      "station": [
+        "WGFL",
+        "3",
+        "NBC"
+      ],
+      "source": "WGFL-DT3 High Springs, Fla. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820311",
+      "name": "US: NBC 15 (WPMI) MOBILE/ALABAMA (A) ᴿᴬᵂ",
+      "xml_id": "1820311",
+      "station": [
+        "WEAR",
+        "2",
+        "NBC"
+      ],
+      "source": "WEAR-DT2 Pensacola, Fla. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820190",
+      "name": "US: NBC 15 (WPMI) MOBILE/ALABAMA (H) ᴿᴬᵂ",
+      "xml_id": "1820190",
+      "station": [
+        "WEAR",
+        "2",
+        "NBC"
+      ],
+      "source": "WEAR-DT2 Pensacola, Fla. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1820561",
+      "name": "US: NBC 25 (WEYI) FLINT/SAGINAW/BAY CITY (D) ᴿᴬᵂ",
+      "xml_id": "1820561",
+      "station": [
+        "WSMH",
+        "2",
+        "NBC"
+      ],
+      "source": "WSMH-DT2 Flint, Mich. (NBC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429573",
+      "name": "US: FOX SPORTS SAN DIEGO HD",
+      "xml_id": "429573",
+      "station": [
+        "KSWB",
+        "1",
+        "FOX"
+      ],
+      "source": "KSWB-DT San Diego, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429555",
+      "name": "US: FOX SPORTS SAN DIEGO HD",
+      "xml_id": "429555",
+      "station": [
+        "KSWB",
+        "1",
+        "FOX"
+      ],
+      "source": "KSWB-DT San Diego, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429543",
+      "name": "US: FOX NET [APLENA]",
+      "xml_id": "429543",
+      "station": [
+        "WBKB",
+        "4",
+        "FOX"
+      ],
+      "source": "WBKB-DT4 Alpena, Mich. (FOX/MyNet)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429542",
+      "name": "US: FOX NET [BINGHAMPTON NY]",
+      "xml_id": "429542",
+      "station": [
+        "WICZ",
+        "1",
+        "FOX"
+      ],
+      "source": "WICZ-DT Binghamton, N.Y. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429540",
+      "name": "US: FOX NET [CHARLOTTESVILLE VA]",
+      "xml_id": "429540",
+      "station": [
+        "WCAV",
+        "2",
+        "FOX"
+      ],
+      "source": "WCAV-DT2 Charlottesville, Va. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429533",
+      "name": "US: FOX NET [MINOT MD]",
+      "xml_id": "429533",
+      "station": [
+        "KMOT",
+        "2",
+        "FOX"
+      ],
+      "source": "KMOT-DT2 (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429529",
+      "name": "US: FOX NET [RAPID CITY]",
+      "xml_id": "429529",
+      "station": [
+        "KEVN",
+        "1",
+        "FOX"
+      ],
+      "source": "KEVN-LD Rapid City, S. D. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429527",
+      "name": "US: FOX NET [SHERMAN TX]",
+      "xml_id": "429527",
+      "station": [
+        "KXII",
+        "3",
+        "FOX"
+      ],
+      "source": "KXII-DT3 Sherman, Texas (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429525",
+      "name": "US: FOX NET [WAUSAU]",
+      "xml_id": "429525",
+      "station": [
+        "WZAW",
+        "1",
+        "FOX"
+      ],
+      "source": "WZAW-LD Wittenberg, Wis. (FOX) ",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429515",
+      "name": "US: FOX (KFXA) CEDAR RAPIDS HD ",
+      "xml_id": "429515",
+      "station": [
+        "KGAN",
+        "2",
+        "FOX"
+      ],
+      "source": "KGAN-DT2 Cedar Rapids, Iowa (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429501",
+      "name": "US: FOX (WEMT) TRI-CITIES HD ",
+      "xml_id": "429501",
+      "station": [
+        "WCYB",
+        "3",
+        "FOX"
+      ],
+      "source": "WCYB-DT3 Bristol, Va. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429495",
+      "name": "US: FOX (WVAH) CHARLESTON HD",
+      "xml_id": "429495",
+      "station": [
+        "WCHS",
+        "2",
+        "FOX"
+      ],
+      "source": "WCHS-DT2 Charleston, W. Va. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429334",
+      "name": "US: FOX 5 HD [SAN DIEGO]",
+      "xml_id": "429334",
+      "station": [
+        "KSWB",
+        "1",
+        "FOX"
+      ],
+      "source": "KSWB-DT San Diego, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429333",
+      "name": "US: FOX 5 HD [SAN DIEGO]",
+      "xml_id": "429333",
+      "station": [
+        "KSWB",
+        "1",
+        "FOX"
+      ],
+      "source": "KSWB-DT San Diego, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429328",
+      "name": "US: FOX 9 PLUS HD [MINNEAPOLIS]",
+      "xml_id": "429328",
+      "station": [
+        "WFTC",
+        "2",
+        "MYNET"
+      ],
+      "source": "WFTC-DT Minneapolis, Minn. (Fox9+)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429327",
+      "name": "US: FOX 10 HD [ALABAMA]",
+      "xml_id": "429327",
+      "station": [
+        "WALA",
+        "1",
+        "FOX"
+      ],
+      "source": "WALA-DT Mobile, Ala. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429325",
+      "name": "US: FOX 10 XTRA HD [PHOENIX]",
+      "xml_id": "429325",
+      "station": [
+        "KUTP",
+        "1",
+        "MYNET"
+      ],
+      "source": "KUTP-DT Phoenix, Ariz. (FOX 10 XTRA)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429487",
+      "name": "US: FOX 11 (WVAH) CHARLESTON HD",
+      "xml_id": "WCHSDT2.us",
+      "station": [
+        "WCHS",
+        "2",
+        "FOX"
+      ],
+      "source": "WCHS-DT2 Charleston, W. Va. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429324",
+      "name": "US: FOX 13 HD [ALBUQUERQUE]",
+      "xml_id": "429324",
+      "station": [
+        "KRQE",
+        "1",
+        "FOX"
+      ],
+      "source": "KRQE-DT Albuquerque, N.M. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429473",
+      "name": "US: FOX 17 (KTTW) SIOUX FALLS HD",
+      "xml_id": "429473",
+      "station": [
+        "KDLT",
+        "2",
+        "FOX"
+      ],
+      "source": "KDLT-DT2 Sioux Falls, S.D. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429461",
+      "name": "US: FOX 23 (KOKI) TULSA HD",
+      "xml_id": "429461",
+      "station": [
+        "KTUL",
+        "2",
+        "FOX"
+      ],
+      "source": "KTUL-DT2 Tulsa, Okla. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429435",
+      "name": "US: FOX 35 (KCBA) SALINAS HD",
+      "xml_id": "KCBA.us",
+      "station": [
+        "KION",
+        "2",
+        "FOX"
+      ],
+      "source": "KION-DT2 Monterey, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429313",
+      "name": "US: FOX 41 HD [YAKIMA]",
+      "xml_id": "429313",
+      "station": [
+        "KIMA",
+        "3",
+        "FOX"
+      ],
+      "source": "KIMA-DT3 Yakima, Wash. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429411",
+      "name": "US: FOX 45 (WRGT) DAYTON HD",
+      "xml_id": "429411",
+      "station": [
+        "WKEF",
+        "2",
+        "FOX"
+      ],
+      "source": "WKEF-DT2 Dayton, Ohio (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "654915",
+      "name": "US: ABC (WPLG) Miami (D) HD",
+      "xml_id": "654915",
+      "station": [
+        "WSVN",
+        "2",
+        "ABC"
+      ],
+      "source": "WSVN-DT2 Miami, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "654919",
+      "name": "US: ABC 10 (WPLG) Miami (A) HD",
+      "xml_id": "WPLG.us",
+      "station": [
+        "WSVN",
+        "2",
+        "ABC"
+      ],
+      "source": "WSVN-DT2 Miami, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430010",
+      "name": "US: CBS 4 (KGBT) HARLINGEN HD",
+      "xml_id": "430010",
+      "station": [
+        "KVEO",
+        "2",
+        "CBS"
+      ],
+      "source": "KVEO-DT2 Brownsville, Texas (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429977",
+      "name": "US: CBS 5 (WTVH) SYRACUSE HD",
+      "xml_id": "429977",
+      "station": [
+        "WKOF",
+        "1",
+        "CBS"
+      ],
+      "source": "WKOF-DT Syracuse, N.Y. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429955",
+      "name": "US: CBS 7 (WSPA) SPARTANBURG HD",
+      "xml_id": "429955",
+      "station": [
+        "WYFF",
+        "3",
+        "CBS"
+      ],
+      "source": "WYFF-DT3 Greenville, S.C. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429945",
+      "name": "US: CBS 9 (KCAL) LOS ANGELES HD",
+      "xml_id": "429945",
+      "station": [
+        "KCAL",
+        "1",
+        "IND"
+      ],
+      "source": "KCAL-DT Los Angeles, Calif. (IND)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429944",
+      "name": "US: CBS 9 (KCAL) LOS ANGELES HD",
+      "xml_id": "429944",
+      "station": [
+        "KCAL",
+        "1",
+        "IND"
+      ],
+      "source": "KCAL-DT Los Angeles, Calif. (IND)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430110",
+      "name": "US: CBS 11 (KCLO) RAPID CITY HD",
+      "xml_id": "430110",
+      "station": [
+        "KNBN",
+        "2",
+        "CBS"
+      ],
+      "source": "KNBN-DT2 Rapid City, S.D. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430099",
+      "name": "US: CBS 12 (KCOY) SANTA MARIA HD",
+      "xml_id": "430099",
+      "station": [
+        "KEYT",
+        "2",
+        "CBS"
+      ],
+      "source": "KEYT-DT2 Santa Barbara, Calif. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430092",
+      "name": "US: CBS 12 (WJTV) JACKSON HD",
+      "xml_id": "430092",
+      "station": [
+        "WAPT",
+        "4",
+        "CBS"
+      ],
+      "source": "WAPT-DT4 Jackson, Miss. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430083",
+      "name": "US: CBS 13 (KXMC) MINOT HD",
+      "xml_id": "430083",
+      "station": [
+        "KMCY",
+        "2",
+        "CBS"
+      ],
+      "source": "KMCY-DT2 Minot, N.D. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430073",
+      "name": "US: CBS 14 (KMEG) SIOUX CITY HD",
+      "xml_id": "430073",
+      "station": [
+        "KPTH",
+        "3",
+        "CBS"
+      ],
+      "source": "KPTH-DT3 (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430021",
+      "name": "US: CBS 30 (KXJB) FARGO   (P) HD",
+      "xml_id": "430021",
+      "station": [
+        "KVLY",
+        "2",
+        "CBS"
+      ],
+      "source": "KVLY-DT2 Fargo, N.D. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430020",
+      "name": "US: CBS 30 (KXJB) FARGO HD",
+      "xml_id": "430020",
+      "station": [
+        "KVLY",
+        "2",
+        "CBS"
+      ],
+      "source": "KVLY-DT2 Fargo, N.D. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429997",
+      "name": "US: CBS 42 (WIAT) BIRMINGHAM HD",
+      "xml_id": "429997",
+      "station": [
+        "WVTM",
+        "4",
+        "CBS"
+      ],
+      "source": "WVTM-DT4 (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429994",
+      "name": "US: CBS 46 (WGCL) ATLANTA HD",
+      "xml_id": "WANF.us",
+      "station": [
+        "WUPA",
+        "1",
+        "CBS"
+      ],
+      "source": "WUPA-DT Atlanta, Ga. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429936",
+      "name": "US: CBS WLNY HD",
+      "xml_id": "429936",
+      "station": [
+        "WLNY",
+        "1",
+        "IND"
+      ],
+      "source": "WLNY-DT Riverhead, N.Y. (IND)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429930",
+      "name": "US: CBS (KTXA)",
+      "xml_id": "429930",
+      "station": [
+        "KTXA",
+        "1",
+        "IND"
+      ],
+      "source": "KTXA-DT Fort Worth, Texas (IND)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429921",
+      "name": "US: CBS (WGCL)",
+      "xml_id": "429921",
+      "station": [
+        "WUPA",
+        "1",
+        "CBS"
+      ],
+      "source": "WUPA-DT Atlanta, Ga. (CBS)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "429916",
+      "name": "US: CBS (WLNY)",
+      "xml_id": "429916",
+      "station": [
+        "WLNY",
+        "1",
+        "IND"
+      ],
+      "source": "WLNY-DT Riverhead, N.Y. (IND)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430259",
+      "name": "US: ABC 4 HD [HONOLULU]",
+      "xml_id": "430259",
+      "station": [
+        "KITV",
+        "1",
+        "ABC"
+      ],
+      "source": "KITV-DT Honolulu, Hawaii (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430260",
+      "name": "US: ABC 4 HD [CHARLESTON]",
+      "xml_id": "430260",
+      "station": [
+        "WCIV",
+        "2",
+        "ABC"
+      ],
+      "source": "WCIV-DT2 (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430252",
+      "name": "US: ABC 7 HD [FORT MYERS]",
+      "xml_id": "430252",
+      "station": [
+        "WZVN",
+        "1",
+        "ABC"
+      ],
+      "source": "WZVN-DT Naples, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430251",
+      "name": "US: ABC 7 HD [SARASOTA]",
+      "xml_id": "430251",
+      "station": [
+        "WWSB",
+        "1",
+        "ABC"
+      ],
+      "source": "WWSB-DT Sarasota, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430325",
+      "name": "US: ABC 10 (WPLG) MIAMI HD",
+      "xml_id": "430325",
+      "station": [
+        "WSVN",
+        "2",
+        "ABC"
+      ],
+      "source": "WSVN-DT2 Miami, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430245",
+      "name": "US:  ABC TAMPA (FL)",
+      "xml_id": "430245",
+      "station": [
+        "WFTS",
+        "1",
+        "ABC"
+      ],
+      "source": "WFTS-DT Tampa, Fla. (Tampa Bay 28+)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "1782811",
+      "name": "US: ABC 10 MiIAMI (WPLG)",
+      "xml_id": "1782811",
+      "station": [
+        "WSVN",
+        "2",
+        "ABC"
+      ],
+      "source": "WSVN-DT2 Miami, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430243",
+      "name": "US: ABC 13 HD [HAMPTON ROADS]",
+      "xml_id": "430243",
+      "station": [
+        "WVEC",
+        "1",
+        "ABC"
+      ],
+      "source": "WVEC-DT Hampton, Va. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430237",
+      "name": "US: ABC 25 HD [DISCTRICT OF COLUMBIA]",
+      "xml_id": "430237",
+      "station": [
+        "WJLA",
+        "1",
+        "ABC"
+      ],
+      "source": "WJLA-DT Washington, D.C. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430235",
+      "name": "US: ABC 27 HD [HARRISBURG]",
+      "xml_id": "430235",
+      "station": [
+        "WHTM",
+        "1",
+        "ABC"
+      ],
+      "source": "WHTM",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430317",
+      "name": "US: ABC 30 (KDNL) ST. LOUIS HD",
+      "xml_id": "430317",
+      "station": [
+        "KMOV",
+        "7",
+        "ABC"
+      ],
+      "source": "KMOV-DT7 Saint Louis, Mo. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430232",
+      "name": "US: ABC 33/40 HD [BIRMINGHAM]",
+      "xml_id": "430232",
+      "station": [
+        "WBMA",
+        "1",
+        "ABC"
+      ],
+      "source": "WBMA-LD Birmingham, Ala. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430293",
+      "name": "US: ABC (KDNL)",
+      "xml_id": "430293",
+      "station": [
+        "KMOV",
+        "7",
+        "ABC"
+      ],
+      "source": "KMOV-DT7 Saint Louis, Mo. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430274",
+      "name": "US: ABC (WPLG)",
+      "xml_id": "430274",
+      "station": [
+        "WSVN",
+        "2",
+        "ABC"
+      ],
+      "source": "WSVN-DT2 Miami, Fla. (ABC)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "430272",
+      "name": "US: ABC TAMPA NEWS (WFTS)",
+      "xml_id": "430272",
+      "station": [
+        "WFTS",
+        "1",
+        "ABC"
+      ],
+      "source": "WFTS-DT Tampa, Fla. (Tampa Bay 28+)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    },
+    {
+      "stream_id": "325010",
+      "name": "US: FOX SPORTS SAN DIEGO HD",
+      "xml_id": "325010",
+      "station": [
+        "KSWB",
+        "1",
+        "FOX"
+      ],
+      "source": "KSWB-DT San Diego, Calif. (FOX)",
+      "method": "recovery: verified catalogue station; provider playback unverified"
+    }
+  ],
+  "pending": [
+    {
+      "stream_id": "1597907",
+      "name": "US: MY LIFE WITH THE WALTER BOYS ᴿᴬᵂ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "1587183",
+      "name": "CITY: ABC KDNL COLUMBUS ᴿᴬᵂ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "926264",
+      "name": "US: SPECTRUM XCAST ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926263",
+      "name": "US: SPECTRUM XCAST 2 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926262",
+      "name": "US: SPECTRUM XCAST 3 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926257",
+      "name": "US: SPECTRUM SPORTS 1 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926256",
+      "name": "US: SPECTRUM SPORTS 2 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926254",
+      "name": "US: SPECTRUM OC16 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926251",
+      "name": "US: SPECTRUM NEWS SAN ANTONIO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926249",
+      "name": "US: SPECTRUM NEWS MO ST LOUIS- IP ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926247",
+      "name": "US: SPECTRUM NEWS AUSTIN ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926246",
+      "name": "US: SPECTRUM NEWS 13 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926245",
+      "name": "US: SPECTRUM NEWS 1 WORCESTER ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926244",
+      "name": "US: SPECTRUM NEWS 1 SPRINGFIELD ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926243",
+      "name": "US: SPECTRUM NEWS 1 SOUTHERN TIER ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926242",
+      "name": "US: SPECTRUM NEWS 1 ROTX ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926241",
+      "name": "US: SPECTRUM NEWS 1 ROCHESTER ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926240",
+      "name": "US: SPECTRUM NEWS 1 RALEIGH ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926239",
+      "name": "US: SPECTRUM NEWS 1 PITTSFIELD ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926238",
+      "name": "US: SPECTRUM NEWS 1 OHIO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926237",
+      "name": "US: SPECTRUM NEWS 1 KENTUCKY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926236",
+      "name": "US: SPECTRUM NEWS 1 KANSAS CITY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926235",
+      "name": "US: SPECTRUM NEWS 1 HUDSON VALLEY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926234",
+      "name": "US: SPECTRUM NEWS 1 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926233",
+      "name": "US: SPECTRUM NEWS 1 GREENSBORO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926231",
+      "name": "US: SPECTRUM NEWS 1 DALLAS ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926230",
+      "name": "US: SPECTRUM NEWS 1 CHARLOTTE ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926229",
+      "name": "US: SPECTRUM NEWS 1 CENTRAL NY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926228",
+      "name": "US: SPECTRUM NEWS 1 CAROLINAS MOUNTAIN ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926227",
+      "name": "US: SPECTRUM NEWS 1 BUFFALO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926226",
+      "name": "US: SPECTRUM NEWS 1 ALBANY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926225",
+      "name": "US: SPECTRUM NEWS 1 - TOLEDO/LIMA ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926224",
+      "name": "US: SPECTRUM NEWS 1 - SO CAL ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926222",
+      "name": "US: SPECTRUM NEWS 1 - EL PASO TEXAS ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926221",
+      "name": "US: SPECTRUM NEWS 1 - DAYTON ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926220",
+      "name": "US: SPECTRUM NEWS 1 - DALLAS -FT WORTH ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926219",
+      "name": "US: SPECTRUM NEWS 1 - COLUMBUS ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926218",
+      "name": "US: SPECTRUM NEWS 1 - CLEVELAND/AKRON ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926217",
+      "name": "US: SPECTRUM NEWS 1 - CINCINNATI ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926216",
+      "name": "US: SPECTRUM NEWS 1 - (MA) WORCESTER ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926215",
+      "name": "US: SPECTRUM NEWS 1 - (MA) SPRINGFIELD ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926214",
+      "name": "US: SPECTRUM NEWS 1 - (MA) PITTSFIELD ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926213",
+      "name": "US: SPECTRUM NEWS 1 - (KENTUCKY) LOUISVILLE ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926212",
+      "name": "US: SPECTRUM NEWS 1 - (KENTUCKY) LEXINGTON ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926211",
+      "name": "US: SPECTRUM NEWS 1 - (KENTUCKY) - EVANSVILLE ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926210",
+      "name": "US: SPECTRUM NEWS 1 - (KENTUCKY) - COVINGTON ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926208",
+      "name": "US: SPECTRUM NEWS 1 (CAROLINAS) - RALEIGH ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926207",
+      "name": "US: SPECTRUM NEWS 1 (CAROLINAS) - MOUNTAIN ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926206",
+      "name": "US: SPECTRUM NEWS 1 (CAROLINAS) - COASTAL ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926205",
+      "name": "US: SPECTRUM NEWS 1 (CAROLINAS) - CHARLOTTE ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926204",
+      "name": "US: SPECTRUM NEWS 1 (CAROLINAS) -  GREENSBORO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926200",
+      "name": "US: SPECTRUM NEWS - CENTRAL NY ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926199",
+      "name": "US: SPECTRUM NEWS - BUFFALO ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926198",
+      "name": "US: SPECTRUM NEWS - AUSTIN ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926197",
+      "name": "US: SPECTRUM NEWS - ALBANY CAPITAL REGION ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926196",
+      "name": "US: SPECTRUM NEWS - (NEW YORK) ROCHESTER ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "926190",
+      "name": "US: SPECTRUM BAY NEWS 9 ᴴᴰ",
+      "epg_id": "",
+      "reason": "regional not reconciled"
+    },
+    {
+      "stream_id": "927129",
+      "name": "US: TELEMUNDO 21 (KNPG) ST. JOSEPH ᴴᴰ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "927100",
+      "name": "US: TELEMUNDO (WQMC-DT3) BAY CITY ᴴᴰ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "927092",
+      "name": "US: TELEMUNDO TELEVISION NETWORK (WEST) ᴴᴰ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "412471",
+      "name": "US: CW 21 BIRMINGHAM AL (WTTO) HD",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "696104",
+      "name": "US: MY FAMILY 4K",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "696103",
+      "name": "US: MY LITTLE PONY 4K",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "696102",
+      "name": "US: MY NAME IS EARL 4K",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "1820468",
+      "name": "US: NBC E! (WEST) ᴿᴬᵂ",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "1820240",
+      "name": "US: NBC 2 (WLBZ/WCSH) BANGOR / PORTLAND, ME (D) ᴿᴬᵂ",
+      "epg_id": "",
+      "reason": "ambiguous"
+    },
+    {
+      "stream_id": "429526",
+      "name": "US: FOX NET [TWIN FALLS ID]",
+      "epg_id": "",
+      "reason": "ambiguous"
+    },
+    {
+      "stream_id": "429322",
+      "name": "US: FOX 14 HD [JACKSON]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429309",
+      "name": "US: FOX 50 HD",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "654921",
+      "name": "US: CW 39 (WSFL-TV) Miami (A) HD",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "654922",
+      "name": "US: MY 33 (WBFS) Miami (F) HD",
+      "epg_id": "WBFS.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429639",
+      "name": "US: CW (KOCB)",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429638",
+      "name": "US: CW (KSTW)",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429634",
+      "name": "US: CW (WPCW)",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429633",
+      "name": "US: CW (WPSG)",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429631",
+      "name": "US: CW 5 HD [PALM SPRINGS]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429630",
+      "name": "US: CW 8  HD [MISSOULA]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429629",
+      "name": "US: CW PIX 11 HD",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429628",
+      "name": "US: CW 11 HD [SEATTLE]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429627",
+      "name": "US: CW 13 HD [LAREDO]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429624",
+      "name": "US: CW 18 HD [DAYTONA BEACH]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429623",
+      "name": "US: CW 18 HD [CHARLOTTE]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429619",
+      "name": "US: CW 20 HD GREENSBORO/HIGH POINT/WINSTON-SALEM AREA",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429616",
+      "name": "US: CW 26 HD [CHICAGO]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429615",
+      "name": "US: CW 29 HD [KANSAS CITY]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429614",
+      "name": "US: CW 29 HD [KANSAS CITY]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429612",
+      "name": "US: CW 35 HD [SAN ANTONIO]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429611",
+      "name": "US: CW 36 (KICU) SAN JOSE HD",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429609",
+      "name": "US: CW 44 HD [ST. PETERSBURG]",
+      "epg_id": "WPCW.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429610",
+      "name": "US: CW 39 HD [MIAMI]",
+      "epg_id": "WSFL.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429608",
+      "name": "US: CW 44 HD [SAN FRANCISCO]",
+      "epg_id": "KBCW.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429607",
+      "name": "US: CW 44 HD [TAMPA]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429600",
+      "name": "US: CW 57 [PHILADELPHIA]",
+      "epg_id": "WPSG.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429598",
+      "name": "US: CW 58 [NASHVILLE]",
+      "epg_id": "WZTVDT2.us",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "429597",
+      "name": "US: CW 69 HD [ATLANTA]",
+      "epg_id": "",
+      "reason": "unresolved station/affiliation"
+    },
+    {
+      "stream_id": "430122",
+      "name": "US: CBS (WSBK) BOSTON HD",
+      "epg_id": "WBZ.us",
+      "reason": "unresolved station/affiliation"
+    }
+  ],
+  "target_feeds": 52,
+  "lineups_to_fetch": 39
+}
