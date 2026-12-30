@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 360
     env:
       DAYS: ${{ inputs.days || '14' }}
-      DETAIL_LIMIT: ${{ inputs.detail_limit || '40' }}
+      DETAIL_LIMIT: ${{ inputs.detail_limit || '0' }}
       REQUEST_RATE: '6'
       JOB_SECONDS: '14400'
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
