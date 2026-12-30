@@ -1,6 +1,6 @@
 {
   "lineups_total": 205,
-  "lineups_attempted": 204,
+  "lineups_attempted": 205,
   "results": [
     {
       "lineup": "037026a911b50afb0e5c643a3d7fc76f",
@@ -1981,6 +1981,15 @@
         "grid_days": 17,
         "events": 3198,
         "detail_deferred": 1027
+      },
+      "errors": []
+    },
+    {
+      "lineup": "fc719e99d09b70e4ca1af7ebb5d981a1",
+      "stats": {
+        "grid_days": 17,
+        "events": 2249,
+        "detail_deferred": 997
       },
       "errors": []
     }
