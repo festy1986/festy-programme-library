@@ -1,0 +1,352 @@
+name: TitanTV Locals Recovery Audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/Locals-Recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: titantv-locals-recovery
+  cancel-in-progress: false
+jobs:
+  recovery-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout existing locals guide reports and nationwide provider catalogue
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /channels/titantv-nationwide-locals/providers.json.gz
+            /channels/titantv-nationwide-locals/by-provider/
+            /channels/titantv-priority-locals/priority-local-feeds.csv.gz
+            /config/titantv-locals/mapping.json.gz
+            /config/titantv-locals/receipt.json
+            /config/titantv-locals/collection-progress.json
+      - name: Find alternate providers and verify sample schedules
+        shell: bash
+        env:
+          CATALOGUE: channels
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/locals-recovery.py" <<'PYTHON'
+          import collections as C, concurrent.futures as CF, csv, datetime as dt, gzip, hashlib, json, os, pathlib as P, re, shutil, subprocess, sys, threading, time, urllib.error as UE, urllib.parse as UP, urllib.request as UR, uuid, xml.etree.ElementTree as ET
+          from zoneinfo import ZoneInfo
+          BASE='https://www.titantv.com'
+          UTC=dt.timezone.utc
+          MAX_BODY=96*1024*1024
+          ROOT=P.Path('config/titantv-locals'); CACHE=ROOT/'schedule-cache'; GUIDE=P.Path('guides')
+          CAT=P.Path(os.environ.get('CATALOGUE','channels'))
+          PROVIDER_SOURCE=P.Path(os.environ.get('PROVIDER_SOURCE','provider-source'))
+          CAP=90*1024*1024
+          def log(*a):print(*a,flush=True)
+          def sval(x):return '' if x is None else str(x)
+          def compact(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))
+          def sha(x):return hashlib.sha256(compact(x).encode()).hexdigest()
+          def gzread(f):
+           with gzip.open(f,'rt',encoding='utf-8') as h:return json.load(h)
+          def csvread(f):
+           with gzip.open(f,'rt',encoding='utf-8',newline='') as h:return list(csv.DictReader(h))
+          def load(f,default):
+           try:return gzread(f)
+           except FileNotFoundError:return default
+          def gzwrite(f,o,limit=CAP):
+           f.parent.mkdir(parents=True,exist_ok=True);tmp=f.with_suffix('.tmp')
+           with gzip.open(tmp,'wt',encoding='utf-8',compresslevel=6) as h:json.dump(o,h,ensure_ascii=False,separators=(',',':'))
+           if limit and tmp.stat().st_size>limit:tmp.unlink();raise RuntimeError('Oversize cache '+str(f))
+           tmp.replace(f)
+          def jswrite(f,o):
+           f.parent.mkdir(parents=True,exist_ok=True);tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(o,indent=2,ensure_ascii=False)+'\n');tmp.replace(f)
+          def norm(s):
+           s=sval(s).upper().replace('&',' AND ');s=re.sub(r'\bST\b','SAINT',s);s=re.sub(r'\bMT\b','MOUNT',s)
+           return re.sub(r'[^A-Z0-9]+',' ',s).strip()
+          def nameclean(s):return re.sub(r'[ᴿᴬᵂᴴᴰ⁶⁰ᶠᵖˢᵁˢᴰ]+','',sval(s)).strip().upper()
+          def clean(s):return re.sub(r'\s+',' ',sval(s)).strip()
+          def tokens(n):return re.findall(r'(?<![A-Z0-9])([KW][A-Z]{2,3})(?:-?(?:DT|LD|CD|TV|HD|NG|D)([0-9]*)|([2-9]))?(?![A-Z0-9])',n)
+          def net(n):return {'CWPLUS':'CW','TELEMUNDO':'TELEMUND','UNIVISION':'UNIVIS','MY':'MYNET'}.get(n.upper(),n.upper())
+          def station(t):
+           c=t['station_callsign'];sub=t['subchannel'] or '1'
+           if not c:
+            m=re.match(r'([KW][A-Z]{2,3})-(?:DT|CD|LD|TV|NG|HD)([0-9]+)?\b',t['display_names'])
+            if m:c=m[1];sub=m[2] or '1'
+           return c,sub,net(t['network'])
+          def source(t):return dict(feed=t.get('priority_feed_id') or t['local_feed_id'],lineup=t['primary_lineup_key'],channel=t['primary_channel_id'],index=t['primary_channel_index'],call=t['primary_call_sign'],name=t['display_names'].split('|')[0],station=station(t),network=net(t['network']),market=t.get('broadcast_markets','').split('|')[0])
+          class StopProvider(RuntimeError):pass
+          class SafeRedirect(UR.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  u=UP.urlsplit(newurl)
+                  if u.scheme!='https' or u.hostname!='www.titantv.com' or u.port not in (None,443) or u.username or u.password:
+                      raise RuntimeError('Unexpected API redirect')
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          
+          class HTTP:
+              def __init__(self,deadline,rate=3.0):
+                  self.deadline=deadline;self.rate=rate;self.lock=threading.Lock();self.next=0.;self.paused_until=0.;self.stopped=threading.Event();self.reason=None
+              def halt(self,reason):self.reason=reason;self.stopped.set()
+              def wait(self,cleanup=False):
+                  while True:
+                      if self.stopped.is_set():raise StopProvider(self.reason or 'Provider paused')
+                      if time.monotonic()>=self.deadline and not cleanup:raise StopProvider('Job budget reached')
+                      with self.lock:
+                          t=time.monotonic();wait=max(self.next,self.paused_until)-t
+                          if wait<=0:self.next=t+1/self.rate;return
+                      self.stopped.wait(min(wait,.5))
+              def request(self,path,method='GET',payload=None,cleanup=False):
+                  # The guest bootstrap GET creates a session. Never replay mutation requests.
+                  attempts=3 if method=='GET' and path!='/api/user/guest' else 1
+                  data=json.dumps(payload).encode() if payload is not None else None
+                  headers={'User-Agent':'TitanTV-guide-inventory/1.0','Accept':'application/json','Referer':BASE+'/'}
+                  if data is not None:headers['Content-Type']='application/json'
+                  for attempt in range(attempts):
+                      self.wait(cleanup)
+                      try:
+                          req=UR.Request(BASE+path,data=data,headers=headers,method=method)
+                          with UR.build_opener(SafeRedirect()).open(req,timeout=60) as r:
+                              raw=r.read(MAX_BODY+1)
+                              if len(raw)>MAX_BODY:raise RuntimeError('API response exceeds 96 MiB limit')
+                              if method=='DELETE':return {}
+                              obj=json.loads(raw)
+                              if not isinstance(obj,dict):raise RuntimeError('Expected JSON object')
+                              if obj.get('errorCode') not in (None,0,'0'):
+                                  if str(obj.get('errorCode'))=='-1' and attempt+1<attempts:
+                                      time.sleep(2**attempt);continue
+                                  raise RuntimeError('TitanTV API error '+sval(obj.get('errorCode')))
+                              return obj
+                      except UE.HTTPError as e:
+                          if e.code in (401,403):
+                              self.halt('HTTP '+str(e.code)+' access denied');raise StopProvider(self.reason) from None
+                          if e.code==429:
+                              try:delay=int(e.headers.get('Retry-After','30'))
+                              except ValueError:delay=30
+                              if attempt+1>=attempts or delay>120:
+                                  self.halt('HTTP 429 rate limit');raise StopProvider(self.reason) from None
+                              with self.lock:self.paused_until=max(self.paused_until,time.monotonic()+max(10,delay));self.rate=max(1.,self.rate/2)
+                              continue
+                          if e.code not in (408,500,502,503,504) or attempt+1>=attempts:raise RuntimeError('HTTP '+str(e.code)) from None
+                      except (OSError,ValueError,TimeoutError):
+                          if attempt+1>=attempts:raise RuntimeError('API network or JSON failure') from None
+                      time.sleep(2**attempt)
+                  raise RuntimeError('API request failed')
+              def guest(self):
+                  r=self.request('/api/user/guest');uid=str(uuid.UUID(sval(r.get('userId'))))
+                  if os.environ.get('GITHUB_ACTIONS')=='true':log('::add-mask::'+uid)
+                  u=self.request('/api/user/'+uid)
+                  if u.get('isAnonymous') is not True:raise RuntimeError('Guest verification failed')
+                  return uid
+              def lineup(self,uid,p):
+                  payload={'providerId':p['providerId'],'deviceTypeCode':p['deviceTypeCode'],'lineupName':p['providerName'],'utcOffset':p['utcOffset'],'observesDST':p['observesDst']}
+                  r=None
+                  try:r=self.request('/api/lineup/'+uid,'PUT',payload)
+                  except StopProvider:raise
+                  except Exception as e:log('[LINEUP WRITE]',str(e))
+                  rows=array(self.request('/api/lineup/'+uid),'lineups')
+                  candidates=[v for v in rows if sval(v.get('providerId'))==sval(p['providerId']) and sval(v.get('deviceTypeCode') or v.get('deviceType'))==p['deviceTypeCode'] and v.get('lineupName') in (p['providerName'],p['providerName'][:50])]
+                  if len(candidates)!=1:raise RuntimeError('Could not verify exactly one owned lineup')
+                  lid=str(uuid.UUID(sval(candidates[0].get('lineupId'))))
+                  return lid
+              def schedule(self,uid,lid,date,duration=1440,idx=None,count=10):
+                  token=date.strftime('%Y%m%d')+'0000'
+                  path=f'/api/schedule/{uid}/{lid}/{token}/{duration}'
+                  if idx is not None:path+='/7?'+UP.urlencode({'channelIndex':idx,'channelCount':count})
+                  return self.request(path)
+              def detail(self,uid,lid,idx,eventid):return self.request(f'/api/detail/{uid}/{lid}/{idx}/{eventid}')
+              def cleanup(self,uid,lid):
+                  self.request(f'/api/lineup/{uid}/{lid}',method='DELETE',cleanup=True)
+                  if any(sval(x.get('lineupId'))==lid for x in array(self.request('/api/lineup/'+uid,cleanup=True),'lineups')):raise RuntimeError('Lineup cleanup unverified')
+          def array(obj,key):
+              v=obj.get(key)
+              if not isinstance(v,list) or any(not isinstance(x,dict) for x in v):raise RuntimeError('Invalid '+key+' array')
+              return v
+          
+          def zone(p):
+           offset=int(p['utcOffset'])
+           if not p['observesDst']:return dt.timezone(dt.timedelta(minutes=offset))
+           return ZoneInfo({-300:'America/New_York',-360:'America/Chicago',-420:'America/Denver',-480:'America/Los_Angeles',-540:'America/Anchorage'}[offset])
+          def stamp(t):return dt.datetime.fromtimestamp(t,UTC).strftime('%Y%m%d%H%M%S +0000')
+          def epoch(x,tz):
+           d=dt.datetime.fromisoformat(sval(x).replace('Z','+00:00'))
+           if not d.tzinfo:d=d.replace(tzinfo=tz)
+           return int(d.timestamp())
+          def number(x):
+           try:return int(x) if str(x).isdigit() else None
+           except:return None
+          # This audit never rewrites the current guide, mapping, or existing schedule caches.
+          ROOT=P.Path('config/titantv-locals')
+          RAW=P.Path('channels/titantv-nationwide-locals/by-provider')
+          OUT=P.Path(os.environ.get('RUNNER_TEMP','/tmp'))/'locals-recovery'
+          OUT.mkdir(parents=True,exist_ok=True)
+          mapping_data=gzread(ROOT/'mapping.json.gz')
+          receipt=json.loads((ROOT/'receipt.json').read_text())
+          progress=json.loads((ROOT/'collection-progress.json').read_text())
+          reg=gzread(CAT/'titantv-nationwide-locals/providers.json.gz')
+          priority=csvread(CAT/'titantv-priority-locals/priority-local-feeds.csv.gz')
+          plan=mapping_data['feeds']
+          pri={r['priority_feed_id']:r for r in priority}
+          # An alias is a search lead, not evidence that two schedules are identical.
+          aliases=[{'WGCL','WANF'},{'WPCW','WPKD'},{'KBCW','KPYX'}]
+          def basecall(s):
+           m=re.match(r'^([KW][A-Z]{2,3})(?=$|[-0-9])',sval(s).upper())
+           return m[1] if m else sval(s).upper()
+          def widen(calls):
+           calls=set(calls)
+           for a in aliases:
+            if calls&a:calls|=a
+           return calls
+          def stationcalls(s):
+           return {a for a in re.findall(r'(?<![A-Z0-9])([KW][A-Z]{2,3})(?=[^A-Z]|$)',s.upper())}
+          def split(r,k):
+           return {v for v in r.get(k,'').split('|') if v}
+          targets={}
+          for fid,v in receipt['coverage'].items():
+           if v['future_hours']>=335.9:continue
+           g=plan[fid]; t=g['source'];r=pri.get(fid,{})
+           targets[fid]={'coverage':v,'source':t,'stream_ids':[s['xml_id'] for s in g['streams']],
+            'channel_ids':sorted({t['channel']}|split(r,'channel_ids')),
+            'station_keys':sorted({fid}|split(r,'legacy_station_keys')|split(r,'source_master_ids')),
+            'calls':sorted(widen({basecall(t['call']),t['station'][0]})),
+            'missing_dates':sorted({e['date'] for q in progress['results'] if q['lineup']==t['lineup'] for e in q['errors'] if t['channel'] in e.get('missing_channels',[])})}
+          # Identify candidate priority feeds for each unmatched provider label.
+          unmatched=[]
+          for m in mapping_data['unmatched']:
+           n=nameclean(m['name']); calls=stationcalls(n); epcalls=stationcalls(m.get('epg_id','')); exact=widen(calls)
+           hinted=widen(epcalls)
+           network_m=re.search(r'^(?:US:|CITY:|GO:)\s*(NBC|ABC|CBS|FOX|CW|PBS|TELEMUNDO|UNIVISION|MYNET|MY)\b',n)
+           netw=net(network_m[1]) if network_m else ''
+           # Never treat a conflicting EPG ID as equivalent to an explicit call sign.
+           allowed=exact if exact else hinted
+           options=[]
+           for r in priority:
+            same=bool(netw and net(r['network'])==netw)
+            if r['station_callsign'] in allowed:
+             status='exact_callsign' if r['station_callsign'] in calls else 'alias_or_epg_hint'
+            else:
+             # A city/network/channel-number match is a lead even if the station changed identity.
+             city_match=re.search(r'\[([^\]]+)\]',n)
+             city=norm(city_match[1]) if city_match else ''
+             city=re.sub(r' (?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)$','',city)
+             major=re.search(r'\b(?:NBC|ABC|CBS|FOX|CW|PBS|TELEMUNDO|UNIVISION|MYNET|MY)\s+(\d+)\b',n)
+             if not (same and len(city)>=4 and re.search(r'\b'+re.escape(city)+r'\b',norm(r['display_names']+' '+r['broadcast_markets'])) and (not major or major[1]==r['broadcast_major'])):continue
+             status='city_network_number_review'
+            options.append({'feed':r['priority_feed_id'],'callsign':r['station_callsign'],'network':r['network'],'subchannel':r['subchannel'],'name':r['display_names'],'channel_ids':r['channel_ids'],'lineup':r['primary_provider_name'],'lineup_count':r['lineup_count'],'status':status,'network_agrees':same,'already_mapped':r['priority_feed_id'] in plan})
+           options.sort(key=lambda a:(not a['network_agrees'],a['status']!='exact_callsign',not a['already_mapped'],a['subchannel']!='1'))
+           # Region-only names use raw catalogue exact city words below; ambiguous name changes remain a review case.
+           unmatched.append({'stream':m,'calls':sorted(allowed),'network':netw,'conflicting_epg_calls':sorted(epcalls-calls) if calls else [],'priority_candidates':options[:15],'raw_candidates':[]})
+          # Select regional search terms from the actual requested label; do not guess a station from network alone.
+          def region_terms(n):
+           n=norm(n)
+           if 'SPECTRUM' not in n:return []
+           n=re.sub(r'\b(?:US|SPECTRUM|NEWS|HD|IP|1|MA|TEXAS|KENTUCKY|CAROLINAS|NEW YORK|REGION|CAPITAL)\b',' ',n)
+           return [x for x in n.split() if len(x)>2]
+          def rowview(r):
+           return {k:r.get(k,'') for k in ('lineup_key','provider_name','channel_id','channel_index','station_key','call_sign','network','display_name','classification','major','minor','site_id')}
+          def rank(t,r):
+           if r['channel_id']==t['source']['channel']:return 0
+           if r['channel_id'] in t['channel_ids'] or (r['station_key'] and r['station_key'] in t['station_keys']):return 1
+           if r['call_sign']==t['source']['call']:return 2
+           if basecall(r['call_sign']) in t['calls']:return 3
+           if t['source']['call']=='NY1NEWHD' and ('NEW YORK ONE' in norm(r['display_name']) or 'NY1' in norm(r['display_name']).split()):return 3
+           return None
+          def add_unique(items,entry,limit=60):
+           key=(entry['lineup_key'],entry['channel_id'],entry['channel_index'])
+           if any((x['lineup_key'],x['channel_id'],x['channel_index'])==key for x in items):return
+           items.append(entry)
+           if len(items)>limit:
+            items.sort(key=lambda r:(r.get('rank',9),r.get('classification')!='confirmed',r['provider_name']))
+            del items[limit:]
+          for t in targets.values():t['candidates']=[]
+          calls_index=C.defaultdict(list)
+          region_index=[]
+          for m in unmatched:
+           for c in m['calls']:calls_index[c].append(m)
+           terms=region_terms(m['stream']['name'])
+           if terms:region_index.append((terms,m))
+          files=sorted(RAW.glob('*.csv.gz'))
+          if not files:raise RuntimeError('No raw provider catalogue files')
+          for i,p in enumerate(files):
+           for r in csvread(p):
+            if r['lineup_key'] not in reg:continue
+            for t in targets.values():
+             score=rank(t,r)
+             if score is not None:
+              x=rowview(r);x['rank']=score;add_unique(t['candidates'],x)
+            for m in calls_index.get(basecall(r['call_sign']),[]):
+             x=rowview(r);x['rank']=0 if r['network']==m['network'] else 2;add_unique(m['raw_candidates'],x,25)
+            n=norm(r['display_name'])
+            if 'NEWS' in n or 'SPECTRUM' in n:
+             for terms,m in region_index:
+              if all(word in n.split() for word in terms):
+               x=rowview(r);x['rank']=1;add_unique(m['raw_candidates'],x,25)
+           if (i+1)%100==0:log('[CATALOGUE]',i+1,'/',len(files))
+          # Probe small samples for the failed mapped stations only. Candidate names are not proof of identity.
+          http=HTTP(time.monotonic()+1800,rate=6)
+          def probe(r,dates):
+           p=reg[r['lineup_key']];uid=lid=None
+           result={'candidate':r,'days':[]}
+           try:
+            uid=http.guest();lid=http.lineup(uid,p)
+            rows=array(http.request(f'/api/channel/{uid}/{lid}'),'channels')
+            matches=[v for v in rows if sval(v.get('channelId'))==r['channel_id']]
+            exact=[v for v in matches if sval(v.get('channelIndex'))==r['channel_index']]
+            row=exact[0] if len(exact)==1 else matches[0] if len(matches)==1 else None
+            if not row:raise RuntimeError('Channel identity/index not uniquely verified')
+            idx=number(row.get('channelIndex'))
+            if idx is None:raise RuntimeError('Native index missing')
+            result['verified_index']=idx
+            for day in dates:
+             events=[]
+             for ch in array(http.schedule(uid,lid,day),'channels'):
+              if number(ch.get('channelIndex'))!=idx:continue
+              if ch.get('channelId') and sval(ch['channelId'])!=r['channel_id']:continue
+              for d in array(ch,'days'):
+               for e in array(d,'events'):
+                if not clean(e.get('title')) or e.get('errorCode') not in (None,0,'0'):continue
+                events.append({'title':e.get('title'),'start':e.get('startTimeUTC') or e.get('startTime'),'stop':e.get('endTimeUTC') or e.get('endTime'),'programId':e.get('programId')})
+             result['days'].append({'date':day.isoformat(),'events':len(events),'sample':events[:12]})
+           except Exception as e:result['error']=str(e)[:200]
+           finally:
+            if uid and lid:
+             try:http.cleanup(uid,lid)
+             except Exception as e:result['cleanup']=str(e)[:150]
+           return result
+          for fid,t in targets.items():
+           original=t['source']; candidates=t['candidates']
+           candidates.sort(key=lambda r:(r['rank'],r['lineup_key']==original['lineup'],r['classification']!='confirmed',r['provider_name']))
+           # Include one current source, two same-ID alternatives, and one different identity if available.
+           original_rows=[r for r in candidates if r['lineup_key']==original['lineup'] and r['channel_id']==original['channel']]
+           same=[r for r in candidates if r['channel_id']==original['channel'] and r['lineup_key']!=original['lineup']]
+           alternate=[r for r in candidates if r['channel_id']!=original['channel']]
+           picked=original_rows[:1]+same[:2]+alternate[:2]
+           if not picked and os.environ.get('RECOVERY_OFFLINE')!='1':
+            picked=[{'lineup_key':original['lineup'],'provider_name':reg[original['lineup']]['providerName'],'channel_id':original['channel'],'channel_index':original['index'],'call_sign':original['call'],'display_name':original['name'],'rank':0}]
+           t['probes']=[]
+           if os.environ.get('RECOVERY_OFFLINE')=='1':continue
+           for r in picked:
+            if http.stopped.is_set() or time.monotonic()>=http.deadline:break
+            today=dt.datetime.now(zone(reg[r['lineup_key']])).date()
+            future_missing=[dt.date.fromisoformat(v) for v in t['missing_dates'] if today<=dt.date.fromisoformat(v)<=today+dt.timedelta(days=14)]
+            dates=list(dict.fromkeys([today]+future_missing[-1:])) if future_missing else [today,today+dt.timedelta(days=13)]
+            result=probe(r,dates);t['probes'].append(result)
+            log('[PROBE]',t['coverage']['name'],r['provider_name'],r['channel_id'],[(x['date'],x['events']) for x in result['days']],result.get('error',''))
+           jswrite(OUT/'recovery-report.json',{'coverage_targets':targets,'unmatched':unmatched,'catalogue_files':len(files),'probe_pause':http.reason})
+          report={'coverage_targets':targets,'unmatched':unmatched,'catalogue_files':len(files),'probe_pause':http.reason}
+          jswrite(OUT/'recovery-report.json',report)
+          summary={'coverage_targets':len(targets),'unmatched_labels':len(unmatched),'unmatched_with_priority_candidates':sum(bool(x['priority_candidates']) for x in unmatched),'unmatched_with_raw_candidates':sum(bool(x['raw_candidates']) for x in unmatched),'probes':sum(len(t['probes']) for t in targets.values()),'catalogue_files':len(files)}
+          jswrite(OUT/'summary.json',summary)
+          log('[AUDIT COMPLETE]',summary)
+
+          PYTHON
+          python "$RUNNER_TEMP/locals-recovery.py"
+      - name: Save recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TitanTV-Locals-Recovery-Report
+          path: ${{ runner.temp }}/locals-recovery/
+          if-no-files-found: warn
+          retention-days: 14
